@@ -1,10 +1,10 @@
 from mailroom import count_subscribers, count_by_group
 
-PATH = "data/subscribers.csv"
+PATH: str = "data/subscribers.csv"
 
 assert count_subscribers(PATH) == 24
 
-groups = count_by_group(PATH)
+groups: dict[str, int] = count_by_group(PATH)
 assert groups["new-boiler-enquiry"] == 8
 assert groups["landlord"] == 8
 assert groups["annual-service"] == 8

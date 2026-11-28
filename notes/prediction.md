@@ -31,3 +31,13 @@ Before running any code, write your guess here. After running it, add what actua
 - `uv run mailroom.py subscribers` printed `Total subscribers: 24` and then one line per group: `new-boiler-enquiry: 8`, `landlord: 8`, `annual-service: 8`.
 
 **Was I right?** Counts: yes, 24 in total and 8 per group. Checks passing: yes. Wrong that asserts print "true", and wrong that mailroom.py prints nothing. Run directly, `__name__` is `"__main__"`, so main() runs. It is on import that main() does not run.
+
+## Step 2 fix: add type hints
+
+**Command:** `uv run checks.py` and `uv run mailroom.py subscribers`
+
+**My prediction:** checks.py prints "All checks passed." `def main() -> None:` means mailroom.py returns None, so it prints nothing.
+
+**Actual result:** checks.py printed `All checks passed.` mailroom.py printed the same four lines as before: `Total subscribers: 24` and 8 for each group.
+
+**Was I right?** Checks: yes. mailroom.py: no. `-> None` only says main() gives no value back to whoever calls it. The `print()` calls inside it still show text on the screen. Type hints don't change what the code does.
