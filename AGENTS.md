@@ -34,8 +34,8 @@ Read this whole file before doing anything. These rules apply to every change.
 
 ## 4. How the user learns (very important)
 
-The user is learning Python. They know everything up to and including this lesson:
-https://agentfactory.panaversity.org/building-ai-workers/programming-fundamentals/lists-and-dictionaries/
+The user is learning Python. They know everything up to and including lesson 13.8 (Text from a file):
+https://agentfactory.panaversity.org/building-ai-workers/programming-fundamentals/text-dates-files/
 
 - Before writing code, list in short form **what the user already knows** that the project will use.
 - When a step needs something **new** (not covered up to that lesson), stop before writing it and give:
