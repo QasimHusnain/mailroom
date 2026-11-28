@@ -7,7 +7,8 @@ Read this whole file before doing anything. These rules apply to every change.
 - The business is **Safe Plumbing and Heating Ltd**, a UK heating company in Bradford / West Yorkshire.
 - Services are **heating only**: boiler installation, boiler servicing and repair, central heating system installation, radiators, and only the plumbing a heating system needs (pipework to boilers, radiators, cylinders).
 - **Out of scope:** kitchen, bathroom or toilet plumbing, taps, drains, and leaks that are not part of a heating system. Newsletter content and sample data must never mention these.
-- Never put a real person's name in code, data or content. Use the company name only.
+- Never put a real, identifiable person's name in code, data or content. Newsletter content uses the company name only.
+- **Fictional sample names are allowed** in sample data such as the subscriber list (e.g. `data/subscribers.csv`), as long as each one is paired with a fake `@example.com`, `@example.org` or `@example.net` email.
 
 ## 2. What we are building
 
