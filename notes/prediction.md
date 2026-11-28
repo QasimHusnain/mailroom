@@ -24,6 +24,10 @@ Before running any code, write your guess here. After running it, add what actua
 
 **My prediction:** 24 subscribers in total, and 8 in each of the three groups (new-boiler-enquiry, landlord, annual-service).
 
-**Actual result:**
+**Guess after mailroom.py was written:** checks.py prints "true true true" and then "All checks passed."; `mailroom.py subscribers` prints nothing because main() only runs on import; not sure what the `subscribers` word does.
 
-**Was I right?**
+**Actual result:**
+- `uv run checks.py` printed only `All checks passed.` (an assert that passes prints nothing).
+- `uv run mailroom.py subscribers` printed `Total subscribers: 24` and then one line per group: `new-boiler-enquiry: 8`, `landlord: 8`, `annual-service: 8`.
+
+**Was I right?** Counts: yes, 24 in total and 8 per group. Checks passing: yes. Wrong that asserts print "true", and wrong that mailroom.py prints nothing. Run directly, `__name__` is `"__main__"`, so main() runs. It is on import that main() does not run.
