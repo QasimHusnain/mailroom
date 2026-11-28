@@ -1,0 +1,7 @@
+[project]
+name = "mailroom"
+version = "0.1.0"
+description = "Newsletter CLI for Safe Plumbing and Heating Ltd"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = []
