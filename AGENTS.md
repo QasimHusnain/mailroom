@@ -28,6 +28,7 @@ Read this whole file before doing anything. These rules apply to every change.
   - Agents never add or change this value. Only the user edits it.
 - **Use uv for everything:** `uv init`, `uv add`, `uv run`, `uv python`. Never use pip, venv or poetry directly.
 - **Python 3.13**, pinned with uv (`.python-version`).
+- **Type hints everywhere:** the user studies modern, type-first Python. Every function has typed parameters and a return type (`-> None` when it returns nothing), and variables are typed when they are created (e.g. `count: int = 0`, `groups: dict[str, int] = {}`).
 - **Secrets:** API keys go in `.env` only. `.env` is in `.gitignore`. `.env.example` holds fake values and is committed. This repo is **public**: run `git status` before every commit and never commit a key.
 - **After every step: commit, then push.** One step = one commit with a clear message (e.g. `step 3: read subscribers from CSV`). Never batch several steps into one commit.
 - Work in small steps. Finish one, show the user, and wait for them to say "next".
