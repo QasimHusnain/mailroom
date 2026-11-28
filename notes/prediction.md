@@ -36,8 +36,8 @@ Before running any code, write your guess here. After running it, add what actua
 
 **Command:** `uv run checks.py` and `uv run mailroom.py subscribers`
 
-**My prediction:** checks.py prints "All checks passed." `def main() -> None:` means mailroom.py returns None, so it prints nothing.
+**My prediction:** checks.py prints "All checks passed."; mailroom.py prints nothing, because `def main() -> None` returns nothing.
 
-**Actual result:** checks.py printed `All checks passed.` mailroom.py printed the same four lines as before: `Total subscribers: 24` and 8 for each group.
+**Actual result:** checks.py printed `All checks passed.` and mailroom.py printed the same four lines as before (total 24, then 8 per group).
 
-**Was I right?** Checks: yes. mailroom.py: no. `-> None` only says main() gives no value back to whoever calls it. The `print()` calls inside it still show text on the screen. Type hints don't change what the code does.
+**Was I right?** Checks: yes. mailroom.py: no. `-> None` means main() *returns* nothing, not that it *prints* nothing. `print` still shows text. Type hints don't change what the code does.
