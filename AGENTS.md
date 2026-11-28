@@ -15,19 +15,23 @@ Read this whole file before doing anything. These rules apply to every change.
 
 1. Reads the subscriber list.
 2. Checks a newsletter issue before sending.
-3. Sends the issue to each subscriber through a **practice mail server only**: Resend's test recipients (`delivered@resend.dev`, `bounced@resend.dev`, `complained@resend.dev`) or a local catcher such as Mailpit. Ask the user which one before building the sender.
+3. Sends the issue to each subscriber through a **practice mail server only**: Resend's test recipients (`delivered@resend.dev`, `bounced@resend.dev`, `complained@resend.dev`) or a local catcher such as Mailpit, plus the owner's own inbox only if it is listed in `ALLOWED_RECIPIENTS` (see section 3). Ask the user which one before building the sender.
 4. Has a `--dry-run` mode that prints what would be sent and sends nothing.
 
 ## 3. Hard rules (never break these)
 
-- **Never use a real person's email address.** Fake subscribers use `@example.com`, `@example.org` or `@example.net`. Real sends go only to `@resend.dev` test addresses.
+- **Never use a real person's email address in code, data or committed files.** Fake subscribers use `@example.com`, `@example.org` or `@example.net`.
+- **Recipient guard in code:** the sender must refuse, with an error and before sending anything, any address that is not an `@resend.dev` test address or listed in `ALLOWED_RECIPIENTS`.
+  - `ALLOWED_RECIPIENTS` lives in `.env` only (never committed). `.env.example` shows it with a fake `@example.com` value.
+  - It may hold only the email the Resend account was signed up with. While no domain is verified, Resend delivers only to that address, so nothing else belongs there.
+  - Agents never add or change this value. Only the user edits it.
 - **Use uv for everything:** `uv init`, `uv add`, `uv run`, `uv python`. Never use pip, venv or poetry directly.
 - **Python 3.13**, pinned with uv (`.python-version`).
 - **Secrets:** API keys go in `.env` only. `.env` is in `.gitignore`. `.env.example` holds fake values and is committed. This repo is **public**: run `git status` before every commit and never commit a key.
 - **After every step: commit, then push.** One step = one commit with a clear message (e.g. `step 3: read subscribers from CSV`). Never batch several steps into one commit.
 - Work in small steps. Finish one, show the user, and wait for them to say "next".
 
-## 5. How the user learns (very important)
+## 4. How the user learns (very important)
 
 The user is learning Python. They know everything up to and including this lesson:
 https://agentfactory.panaversity.org/building-ai-workers/programming-fundamentals/lists-and-dictionaries/
