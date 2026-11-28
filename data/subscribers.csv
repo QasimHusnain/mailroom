@@ -1,0 +1,25 @@
+first_name,last_name,email,group,joined_on,consent
+Customer,01,customer01@example.com,annual-service,2026-07-26,waitlist form
+Customer,02,customer02@example.com,annual-service,2026-08-03,waitlist form
+Customer,03,customer03@example.com,annual-service,2026-08-21,waitlist form
+Customer,04,customer04@example.com,annual-service,2026-09-05,waitlist form
+Customer,05,customer05@example.com,annual-service,2026-10-15,waitlist form
+Customer,06,customer06@example.com,annual-service,2026-10-20,waitlist form
+Customer,07,customer07@example.com,annual-service,2026-11-03,waitlist form
+Customer,08,customer08@example.com,annual-service,2026-11-19,waitlist form
+Customer,09,customer09@example.com,landlord,2026-07-19,waitlist form
+Customer,10,customer10@example.com,landlord,2026-08-29,waitlist form
+Customer,11,customer11@example.com,landlord,2026-09-09,waitlist form
+Customer,12,customer12@example.com,landlord,2026-09-22,waitlist form
+Customer,13,customer13@example.com,landlord,2026-10-05,waitlist form
+Customer,14,customer14@example.com,landlord,2026-10-11,waitlist form
+Customer,15,customer15@example.com,landlord,2026-10-28,waitlist form
+Customer,16,customer16@example.com,landlord,2026-11-14,waitlist form
+Customer,17,customer17@example.com,new-boiler-enquiry,2026-07-08,waitlist form
+Customer,18,customer18@example.com,new-boiler-enquiry,2026-08-17,waitlist form
+Customer,19,customer19@example.com,new-boiler-enquiry,2026-09-14,waitlist form
+Customer,20,customer20@example.com,new-boiler-enquiry,2026-09-30,waitlist form
+Customer,21,customer21@example.com,new-boiler-enquiry,2026-10-02,waitlist form
+Customer,22,customer22@example.com,new-boiler-enquiry,2026-10-21,waitlist form
+Customer,23,customer23@example.com,new-boiler-enquiry,2026-11-09,waitlist form
+Customer,24,customer24@example.com,new-boiler-enquiry,2026-11-17,waitlist form
