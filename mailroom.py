@@ -1,39 +1,46 @@
-import csv
-import sys
+from pathlib import Path
 
 PATH: str = "data/subscribers.csv"
 
 
 def count_subscribers(path: str) -> int:
+    text: str = Path(path).read_text(encoding="utf-8")
+    lines: list[str] = text.split("\n")
     count: int = 0
-    with open(path) as f:
-        for row in csv.DictReader(f):
-            count = count + 1
+    is_header: bool = True
+    for line in lines:
+        if is_header:
+            is_header = False
+            continue
+        if line.strip() == "":
+            continue
+        count = count + 1
     return count
 
 
 def count_by_group(path: str) -> dict[str, int]:
+    text: str = Path(path).read_text(encoding="utf-8")
+    lines: list[str] = text.split("\n")
     groups: dict[str, int] = {}
-    with open(path) as f:
-        for row in csv.DictReader(f):
-            group: str = row["group"]
-            groups[group] = groups.get(group, 0) + 1
+    is_header: bool = True
+    for line in lines:
+        if is_header:
+            is_header = False
+            continue
+        if line.strip() == "":
+            continue
+        parts: list[str] = line.strip().split(",")
+        group: str = parts[3]
+        groups[group] = groups.get(group, 0) + 1
     return groups
 
 
-def main() -> None:
-    if len(sys.argv) < 2:
-        print("Usage: uv run mailroom.py subscribers")
-        return
+# Checks (lesson 13.6): expected answers from the user
+assert count_subscribers(PATH) == 24
 
-    command: str = sys.argv[1]
-    if command == "subscribers":
-        print(f"Total subscribers: {count_subscribers(PATH)}")
-        for group, count in count_by_group(PATH).items():
-            print(f"{group}: {count}")
-    else:
-        print(f"Unknown command: {command}")
+groups: dict[str, int] = count_by_group(PATH)
+assert groups["new-boiler-enquiry"] == 8
+assert groups["landlord"] == 8
+assert groups["annual-service"] == 8
 
-
-if __name__ == "__main__":
-    main()
+print("All checks passed.")

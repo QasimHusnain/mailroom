@@ -41,3 +41,17 @@ Before running any code, write your guess here. After running it, add what actua
 **Actual result:** checks.py printed `All checks passed.` and mailroom.py printed the same four lines as before (total 24, then 8 per group).
 
 **Was I right?** Checks: yes. mailroom.py: no. `-> None` means main() *returns* nothing, not that it *prints* nothing. `print` still shows text. Type hints don't change what the code does.
+
+## Step 2 rewrite: count with book tools (lesson 13.8)
+
+**Pathlib demo:** guessed `lines[0]` prints the header line. Right. Guessed `len(lines)` is 25: it was 26, because the file ends with a newline and `split("\n")` leaves an empty `""` last item (guessed correctly that `lines[25]` is empty). Guessed that removing `from pathlib import Path` gives "Path is not defined" on line 3: right error (`NameError`), but line 2, because deleting line 1 moved every line up.
+
+**Command:** `uv run python mailroom.py`
+
+**Checks with placeholder functions:** guessed it stops at line 15 with an error. Right: `AssertionError` at line 15, `assert count_subscribers(PATH) == 24`.
+
+**My prediction (real code):** it finishes and prints `All checks passed.`; `parts[3]` is the group column.
+
+**Actual result:** `All checks passed.`
+
+**Was I right?** Yes, all of it.

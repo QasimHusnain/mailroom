@@ -11,15 +11,29 @@ Status:
 
 | Concept | One-line meaning | Step | Status |
 | ------- | ---------------- | ---- | ------ |
-| `assert` | Does nothing if true, stops with an error if false; a passing assert prints nothing | 2 | confirmed (prediction.md, Step 2) |
-| Importing from your own file | `from mailroom import ...` needs `mailroom.py` to exist, or you get `ModuleNotFoundError` on that line | 2 | confirmed (prediction.md, Step 2) |
-| `if __name__ == "__main__":` | Runs `main()` when the file is run directly, not when it is imported | 2 | confirmed (prediction.md, Step 2) |
+| `assert` | Does nothing if true, stops with `AssertionError` if false; a passing assert prints nothing | 2 | confirmed (prediction.md, Step 2 and Step 2 rewrite) |
+| Checks in the same file (13.6) | Asserts at the bottom of `mailroom.py` run every time the file runs | 2 rewrite | confirmed (prediction.md, Step 2 rewrite) |
 | Return type `-> None` | The function returns nothing; it can still `print` | 2 fix | confirmed (prediction.md, Step 2 fix) |
 | Type hints | Labels for the kind of data (`int`, `str`, `dict[str, int]`); they do not change what the code does | 2 fix | confirmed (prediction.md, Step 2 fix) |
-| `csv.DictReader` | Reads a CSV file row by row, each row as a dict keyed by the header names | 2 | used, not confirmed |
-| `sys.argv` | The list of words typed after `uv run mailroom.py` on the command line | 2 | used, not confirmed |
-| `dict.get(key, default)` | Gets the value for a key, or `default` if the key is missing | 2 | used, not confirmed |
-| `.items()` on a dict | Loops over a dict as (key, value) pairs | 2 | used, not confirmed |
+| `from pathlib import Path` | Takes the `Path` tool out of the `pathlib` module so the file can use it | 2 rewrite | confirmed (pathlib demo) |
+| `.split("\n")` on file text | Cuts the text at every newline, so each line becomes one list item; `[0]` is the header | 2 rewrite | confirmed (pathlib demo) |
+| Empty last item after `.split("\n")` | The file ends with a newline, so the list has one extra `""` item at the end (26 items, not 25) | 2 rewrite | confirmed (guessed `lines[25]` is empty) |
+| `NameError` | Using a name Python doesn't know, e.g. `Path` without its import | 2 rewrite | confirmed (pathlib demo) |
+| `.split(",")` and `parts[3]` | Cuts one CSV line into fields; index 3 is the `group` column | 2 rewrite | confirmed (prediction.md, Step 2 rewrite) |
+| `dict.get(key, default)` (13.7) | Gets the value for a key, or `default` if the key is missing | 2 rewrite | used, not confirmed |
+| Skipping with `continue` and a `bool` flag | `is_header` skips the first line once; `line.strip() == ""` skips empty lines | 2 rewrite | used, not confirmed |
+
+## Seen before the rewrite (no longer in the code)
+
+The first Step 2 used these before you had been asked "Learn it now, or skip?". They were removed in the Step 2 rewrite. When a step needs one again, it gets the learn-or-skip question first.
+
+| Concept | What you saw | Status |
+| ------- | ------------ | ------ |
+| Importing from your own file | `from mailroom import ...` failed with `ModuleNotFoundError` before `mailroom.py` existed | confirmed (prediction.md, Step 2) |
+| `if __name__ == "__main__":` | Runs `main()` when the file is run directly, not when it is imported | confirmed (prediction.md, Step 2) |
+| `csv.DictReader`, `with open(...)` | Another way to read the CSV | not taught |
+| `sys.argv` | The words typed after the file name on the command line | not taught |
+| `.items()` on a dict | Loops over a dict as (key, value) pairs | not taught |
 
 ## Skipped (come back later)
 
@@ -31,8 +45,9 @@ Likely concepts for the coming steps. Confirm each one when its step starts.
 
 | Concept | Why it will be needed | Step |
 | ------- | --------------------- | ---- |
+| Looping over a dict | Printing the count for every group | next |
 | `isinstance()` | Checking a value's data type in an `assert` (not in the book up to 13.8) | later |
 | Raising errors (`raise`) | Recipient guard must stop with an error before sending | sender |
 | Reading `.env` values | `ALLOWED_RECIPIENTS` and the API key live in `.env` | sender |
 | Sending through a practice mail server | Resend test addresses or Mailpit (you choose before building) | sender |
-| Command-line flags | `--dry-run` mode | dry run |
+| Command-line words and flags (`sys.argv`) | `--dry-run` mode | dry run |
