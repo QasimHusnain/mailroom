@@ -31,7 +31,7 @@ Likely concepts for the coming steps. Confirm each one when its step starts.
 
 | Concept | Why it will be needed | Step |
 | ------- | --------------------- | ---- |
-| `isinstance()` | Checking data types in `checks.py` (in progress, not committed yet) | 2 checks |
+| `isinstance()` | Checking a value's data type in an `assert` (not in the book up to 13.8) | later |
 | Raising errors (`raise`) | Recipient guard must stop with an error before sending | sender |
 | Reading `.env` values | `ALLOWED_RECIPIENTS` and the API key live in `.env` | sender |
 | Sending through a practice mail server | Resend test addresses or Mailpit (you choose before building) | sender |
