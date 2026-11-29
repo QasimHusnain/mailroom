@@ -62,3 +62,15 @@ Every new piece of code in a step goes through these five stages, in order. The 
 5. **Make:** the user says what their own version should do. Follow behaviors first: the user gives the expected answers, the agent writes failing `assert` checks in `checks.py`, then writes the code, then runs the checks to verify. Nothing is accepted on faith, and code is untrusted until a check passes.
 
 The user may say **skip modify** to go straight from Investigate to Make for a step. Never skip Predict.
+
+### Learning log (`notes/learned.md`)
+
+`notes/learned.md` records what the user has learned in this project beyond the course baseline, what they skipped, and what comes next. Every session loads it through `CLAUDE.md`. Read it before teaching, and never re-teach a **confirmed** concept unless the user asks. Update it, without being asked, at these moments:
+
+- The user says **learn** and the concept is taught: add it to **Learned** as "used, not confirmed".
+- The user says **skip**: add it to **Skipped**.
+- A guess or check about a concept is correct, or a wrong guess is corrected at Investigate: mark it **confirmed** and name the `prediction.md` entry.
+- End of a step: add any new concepts the step used and refresh **Next to learn**. Put the log update in the same commit as the step.
+- The user says **log this**: add what they name.
+
+Only the evidence above marks a concept as confirmed. Using it in code does not.
