@@ -50,3 +50,15 @@ https://agentfactory.panaversity.org/building-ai-workers/programming-fundamental
 - **Behaviors first:** the user gives the expected answers. The agent writes them as `assert` checks (in `checks.py`), runs them and shows them failing, and only then writes the code that makes them pass.
 - **Explain only when asked.** Do not explain every line. If the user asks about a specific line, explain just that line.
 - Keep replies short and direct. Honest corrections, no flattery.
+
+### PRIMM-AI+ loop (build the habit)
+
+Every new piece of code in a step goes through these five stages, in order. The rules above are the parts of this loop; this section ties them together. Label each stage in replies (e.g. **Predict**, **Run**) so the user learns the habit.
+
+1. **Predict:** follow the guess-first rule. Ask the guiding questions, then stay quiet until the user has guessed.
+2. **Run:** run the code and show the real output, unchanged.
+3. **Investigate:** ask the user one short question: "Where did your guess match the output, and where did it differ?" Do not explain unless they ask (explain-only-when-asked still applies). A wrong guess is useful: it shows which part of their understanding needs fixing.
+4. **Modify:** ask the user to pick **one** small change, predict its effect, then run it again (back to Predict). Modify runs are practice inside the current step: undo them afterwards unless the user wants to keep the change. They are not separate commits.
+5. **Make:** the user says what their own version should do. Follow behaviors first: the user gives the expected answers, the agent writes failing `assert` checks in `checks.py`, then writes the code, then runs the checks to verify. Nothing is accepted on faith, and code is untrusted until a check passes.
+
+The user may say **skip modify** to go straight from Investigate to Make for a step. Never skip Predict.
