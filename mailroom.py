@@ -33,14 +33,3 @@ def count_by_group(path: str) -> dict[str, int]:
         group: str = parts[3]
         groups[group] = groups.get(group, 0) + 1
     return groups
-
-
-# Checks (lesson 13.6): expected answers from the user
-assert count_subscribers(PATH) == 24
-
-groups: dict[str, int] = count_by_group(PATH)
-assert groups["new-boiler-enquiry"] == 8
-assert groups["landlord"] == 8
-assert groups["annual-service"] == 8
-
-print("All checks passed.")

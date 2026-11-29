@@ -12,7 +12,9 @@ Status:
 | Concept | One-line meaning | Step | Status |
 | ------- | ---------------- | ---- | ------ |
 | `assert` | Does nothing if true, stops with `AssertionError` if false; a passing assert prints nothing | 2 | confirmed (prediction.md, Step 2 and Step 2 rewrite) |
-| Checks in the same file (13.6) | Asserts at the bottom of `mailroom.py` run every time the file runs | 2 rewrite | confirmed (prediction.md, Step 2 rewrite) |
+| Checks in `checks.py` | The asserts live in their own file and run with `uv run python checks.py`; every check must pass before the next step | 2 checks move | confirmed (prediction.md, Step 2 checks move) |
+| Importing from your own file | Every `.py` file is a module; `from mailroom import ...` runs `mailroom.py` once and takes out the names listed; a missing file gives `ModuleNotFoundError` | 2 checks move | confirmed (taught; guessed both runs right) |
+| A file with only functions prints nothing | `def` only defines a function; nothing runs until something calls it | 2 checks move | confirmed (guessed `mailroom.py` prints nothing) |
 | Return type `-> None` | The function returns nothing; it can still `print` | 2 fix | confirmed (prediction.md, Step 2 fix) |
 | Type hints | Labels for the kind of data (`int`, `str`, `dict[str, int]`); they do not change what the code does | 2 fix | confirmed (prediction.md, Step 2 fix) |
 | `from pathlib import Path` | Takes the `Path` tool out of the `pathlib` module so the file can use it | 2 rewrite | confirmed (pathlib demo) |
@@ -29,7 +31,6 @@ The first Step 2 used these before you had been asked "Learn it now, or skip?". 
 
 | Concept | What you saw | Status |
 | ------- | ------------ | ------ |
-| Importing from your own file | `from mailroom import ...` failed with `ModuleNotFoundError` before `mailroom.py` existed | confirmed (prediction.md, Step 2) |
 | `if __name__ == "__main__":` | Runs `main()` when the file is run directly, not when it is imported | confirmed (prediction.md, Step 2) |
 | `csv.DictReader`, `with open(...)` | Another way to read the CSV | not taught |
 | `sys.argv` | The words typed after the file name on the command line | not taught |

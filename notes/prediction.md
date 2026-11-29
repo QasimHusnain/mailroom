@@ -55,3 +55,13 @@ Before running any code, write your guess here. After running it, add what actua
 **Actual result:** `All checks passed.`
 
 **Was I right?** Yes, all of it.
+
+## Step 2 checks move: checks back in checks.py
+
+**Command:** `uv run python checks.py`, then `uv run python mailroom.py`
+
+**My prediction:** checks.py prints `All checks passed.`; mailroom.py prints nothing.
+
+**Actual result:** checks.py printed `All checks passed.`; mailroom.py printed nothing. Both finished with no error.
+
+**Was I right?** Yes. mailroom.py now holds only `PATH` and two functions, and nothing calls them, so it prints nothing. No `__name__` guard is needed yet.

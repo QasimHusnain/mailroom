@@ -47,7 +47,7 @@ https://agentfactory.panaversity.org/building-ai-workers/programming-fundamental
 - **Guess-first rule:** before running any code, the user guesses what it will do. **Stay quiet while they guess**: no hints, no corrections. After they guess, run it and show the output.
   - **Guiding questions:** before each run, ask 1–3 short, neutral questions that point at what matters most to predict, for example: "What gets printed, and in what order?", "Does it finish, or stop with an error? If it stops, where?", "What exact numbers or text appear?"
   - The questions name *what* to predict, never *what the answer is*. "What happens at line 1?" is fine. "Will the import fail?" is a hint and is not allowed.
-- **Behaviors first:** the user gives the expected answers. The agent writes them as `assert` checks at the bottom of the same file as the function they test (as in lesson 13.6), runs them and shows them failing, and only then writes the code that makes them pass.
+- **Behaviors first:** the user gives the expected answers. The agent writes them as `assert` checks in `checks.py`, which imports the functions it tests from `mailroom.py`. It runs them (`uv run python checks.py`) and shows them failing, and only then writes the code that makes them pass. Every check must pass before the next step starts.
 - **Book tools first:** write code the way the lessons do (for example `Path(...).read_text()` and `.split()`, not `open()` or `csv`). Use something the lessons haven't taught only after the user has answered "Learn it now, or skip?" for it.
 - **Explain only when asked.** Do not explain every line. If the user asks about a specific line, explain just that line.
 - Keep replies short and direct. Honest corrections, no flattery.
@@ -60,7 +60,7 @@ Every new piece of code in a step goes through these five stages, in order. The 
 2. **Run:** run the code and show the real output, unchanged.
 3. **Investigate:** ask the user one short question: "Where did your guess match the output, and where did it differ?" Do not explain unless they ask (explain-only-when-asked still applies). A wrong guess is useful: it shows which part of their understanding needs fixing.
 4. **Modify:** ask the user to pick **one** small change, predict its effect, then run it again (back to Predict). Modify runs are practice inside the current step: undo them afterwards unless the user wants to keep the change. They are not separate commits.
-5. **Make:** the user says what their own version should do. Follow behaviors first: the user gives the expected answers, the agent writes failing `assert` checks at the bottom of the same file, then writes the code, then runs the checks to verify. Nothing is accepted on faith, and code is untrusted until a check passes.
+5. **Make:** the user says what their own version should do. Follow behaviors first: the user gives the expected answers, the agent writes failing `assert` checks in `checks.py`, then writes the code, then runs the checks to verify. Nothing is accepted on faith, and code is untrusted until a check passes.
 
 The user may say **skip modify** to go straight from Investigate to Make for a step. Never skip Predict.
 
