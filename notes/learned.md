@@ -30,6 +30,8 @@ Status:
 | `==` on text is case-sensitive | `"Subscribers" == "subscribers"` is `False`, so a capital S gives `Unknown command` | 3 | confirmed (Modify run, `Subscribers`) |
 | Joining text with `+` | `"Unknown command: " + word` sticks two strings together | 3 | confirmed (Modify run, `hello`) |
 | Looping over a dict | `for key in d:` visits each key in the order they were added; `d[key]` gets its value | 3 Make | confirmed (dict loop demo, corrected at Investigate) |
+| A second input catches a faked answer | One check can pass with code that just returns 24; a different input (the 6-row copy) shows the code really counts | 3 test | confirmed (subscriber count retest, Question 1) |
+| A mismatch means recheck both | If code and check disagree, redo your own count first, then look at the code; never change the check to make it pass | 3 test | confirmed (subscriber count retest, Question 2) |
 | Expected answers before code | A check must use a number found without the code (e.g. counting the CSV yourself); copying the code's output into the check would pass even if the code is wrong | 3 | confirmed (subscriber count test, answered both questions) |
 | `dict.get(key, default)` (13.7) | Gets the value for a key, or `default` if the key is missing | 2 rewrite | used, not confirmed |
 | Skipping with `continue` and a `bool` flag | `is_header` skips the first line once; `line.strip() == ""` skips empty lines | 2 rewrite | used, not confirmed |
