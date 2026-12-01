@@ -1,3 +1,4 @@
+import sys
 from pathlib import Path
 
 PATH: str = "data/subscribers.csv"
@@ -33,3 +34,27 @@ def count_by_group(path: str) -> dict[str, int]:
         group: str = parts[3]
         groups[group] = groups.get(group, 0) + 1
     return groups
+
+
+def run_command(args: list[str]) -> str:
+    if len(args) < 2:
+        return ""
+    word: str = args[1]
+    if word == "subscribers":
+        total: int = count_subscribers(PATH)
+        return "Total subscribers: " + str(total)
+    if word == "groups":
+        groups: dict[str, int] = count_by_group(PATH)
+        text: str = ""
+        for group in groups:
+            if text != "":
+                text = text + "\n"
+            text = text + group + ": " + str(groups[group])
+        return text
+    return "Unknown command"
+
+
+if __name__ == "__main__":
+    output: str = run_command(sys.argv)
+    if output != "":
+        print(output)

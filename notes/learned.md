@@ -24,6 +24,12 @@ Status:
 | `.split(",")` and `parts[3]` | Cuts one CSV line into fields; index 3 is the `group` column | 2 rewrite | confirmed (prediction.md, Step 2 rewrite) |
 | `import sys` and `sys.argv` | `sys.argv` is the list of words on the command line; `[0]` is the file, `[1]` the first word after it; lets one program do different jobs | 3 | confirmed (argv demo) |
 | `IndexError` | Asking for a list position that doesn't exist, e.g. `sys.argv[1]` with no word typed | 3 | confirmed (argv demo, corrected at Investigate) |
+| `ImportError` (cannot import name) | The file exists but doesn't have the name you asked for, so `from mailroom import run_command` stops at line 1 | 3 | confirmed (guessed the Step 3 failing run exactly) |
+| `len(args) < 2` guard | Checks there is a word after the file name before using `args[1]`, so no word means no `IndexError` | 3 | confirmed (guessed `uv run mailroom.py` prints nothing) |
+| A message is not an error | `return "Unknown command"` is ordinary text that gets printed; the program still finishes normally. Only a traceback means an error | 3 | confirmed (corrected at Investigate, `hello` run) |
+| `==` on text is case-sensitive | `"Subscribers" == "subscribers"` is `False`, so a capital S gives `Unknown command` | 3 | confirmed (Modify run, `Subscribers`) |
+| Joining text with `+` | `"Unknown command: " + word` sticks two strings together | 3 | confirmed (Modify run, `hello`) |
+| Looping over a dict | `for key in d:` visits each key in the order they were added; `d[key]` gets its value | 3 Make | confirmed (dict loop demo, corrected at Investigate) |
 | Expected answers before code | A check must use a number found without the code (e.g. counting the CSV yourself); copying the code's output into the check would pass even if the code is wrong | 3 | confirmed (subscriber count test, answered both questions) |
 | `dict.get(key, default)` (13.7) | Gets the value for a key, or `default` if the key is missing | 2 rewrite | used, not confirmed |
 | Skipping with `continue` and a `bool` flag | `is_header` skips the first line once; `line.strip() == ""` skips empty lines | 2 rewrite | used, not confirmed |
@@ -48,9 +54,9 @@ Likely concepts for the coming steps. Confirm each one when its step starts.
 
 | Concept | Why it will be needed | Step |
 | ------- | --------------------- | ---- |
-| Looping over a dict | Printing the count for every group | next |
+| Checking a newsletter issue | Step 4 of the plan: check an issue before sending (rules to be stated by you) | next |
 | `isinstance()` | Checking a value's data type in an `assert` (not in the book up to 13.8) | later |
 | Raising errors (`raise`) | Recipient guard must stop with an error before sending | sender |
 | Reading `.env` values | `ALLOWED_RECIPIENTS` and the API key live in `.env` | sender |
 | Sending through a practice mail server | Resend test addresses or Mailpit (you choose before building) | sender |
-| Command-line words and flags (`sys.argv`) | `--dry-run` mode | dry run |
+| Flags like `--dry-run` in `sys.argv` | `sys.argv` is known; a flag is just another word to look for | dry run |
