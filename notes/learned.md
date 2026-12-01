@@ -22,6 +22,9 @@ Status:
 | Empty last item after `.split("\n")` | The file ends with a newline, so the list has one extra `""` item at the end (26 items, not 25) | 2 rewrite | confirmed (guessed `lines[25]` is empty) |
 | `NameError` | Using a name Python doesn't know, e.g. `Path` without its import | 2 rewrite | confirmed (pathlib demo) |
 | `.split(",")` and `parts[3]` | Cuts one CSV line into fields; index 3 is the `group` column | 2 rewrite | confirmed (prediction.md, Step 2 rewrite) |
+| `import sys` and `sys.argv` | `sys.argv` is the list of words on the command line; `[0]` is the file, `[1]` the first word after it; lets one program do different jobs | 3 | confirmed (argv demo) |
+| `IndexError` | Asking for a list position that doesn't exist, e.g. `sys.argv[1]` with no word typed | 3 | confirmed (argv demo, corrected at Investigate) |
+| Expected answers before code | A check must use a number found without the code (e.g. counting the CSV yourself); copying the code's output into the check would pass even if the code is wrong | 3 | confirmed (subscriber count test, answered both questions) |
 | `dict.get(key, default)` (13.7) | Gets the value for a key, or `default` if the key is missing | 2 rewrite | used, not confirmed |
 | Skipping with `continue` and a `bool` flag | `is_header` skips the first line once; `line.strip() == ""` skips empty lines | 2 rewrite | used, not confirmed |
 
@@ -33,7 +36,6 @@ The first Step 2 used these before you had been asked "Learn it now, or skip?". 
 | ------- | ------------ | ------ |
 | `if __name__ == "__main__":` | Runs `main()` when the file is run directly, not when it is imported | confirmed (prediction.md, Step 2) |
 | `csv.DictReader`, `with open(...)` | Another way to read the CSV | not taught |
-| `sys.argv` | The words typed after the file name on the command line | not taught |
 | `.items()` on a dict | Loops over a dict as (key, value) pairs | not taught |
 
 ## Skipped (come back later)
