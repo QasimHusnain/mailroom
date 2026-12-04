@@ -65,3 +65,47 @@ Before running any code, write your guess here. After running it, add what actua
 **Actual result:** checks.py printed `All checks passed.`; mailroom.py printed nothing. Both finished with no error.
 
 **Was I right?** Yes. mailroom.py now holds only `PATH` and two functions, and nothing calls them, so it prints nothing. No `__name__` guard is needed yet.
+
+## Step 4: checks before the code
+
+**Command:** `uv run python checks.py` (Step 4 checks written, `count_joined_since` and `next_send` not in `mailroom.py` yet)
+
+**My prediction:** error at line 1; "not defined" for `count_joined_since` and `next_send`.
+
+**Actual result:** stopped at line 1 with `ImportError: cannot import name 'count_joined_since' from 'mailroom'`.
+
+**Was I right?** Line: yes. Error type: no, it is `ImportError`, not a "not defined" (`NameError`). Python stops at the first missing name, so only `count_joined_since` is named, not `next_send`.
+
+## Step 4: date demo (lesson 13.9 tools)
+
+**My prediction:** `2026-10-21`, `True`, `True`, `0` (thought 1 Dec 2026 is a Monday), `2026, 12, 7`.
+
+**Actual result:** `2026-10-21`, `True`, `False`, `1`, `2026-12-07`.
+
+**Was I right?** `back` and the first comparison: yes. `2026-10-20 >= 2026-10-21` is `False`, because the 20th is one day before the cut-off. `1` means Tuesday, so 1 Dec 2026 is a Tuesday. `str(date)` gives ISO text with dashes, `2026-12-07`, not the numbers you pass to `date(...)`.
+
+**Modify run:** run date `2026-11-30`, back 20 days; compare `2026-11-10` and `2026-11-11`; `first = date(2026, 12, 5)`.
+
+**My prediction:** `2026-11-10`, `True`, `False`, `0`, `2026-12-11`.
+
+**Actual result:** `2026-11-10`, `True`, `True`, `5`, `2026-12-11`.
+
+**Was I right?** Lines 1, 2 and 5: yes (ISO dashes right this time). Line 3: no. The 11th is after the 10th, so `>=` is `True`, which I saw at Investigate. Line 4: 5 December 2026 is a Saturday (`5`), four days after Tuesday the 1st.
+
+## Step 4: checks after the code
+
+**Command:** `uv run python checks.py` (`count_joined_since` and `next_send` now in `mailroom.py`)
+
+**My prediction:** finishes; prints `True` three times, and no other line prints.
+
+**Actual result:** printed only `All checks passed.`, no error (exit code 0). Ran twice, same output both times.
+
+**Was I right?** "No print statement": fair, because the agent showed only part of `checks.py` and left out line 37, `print("All checks passed.")`. That was the agent's mistake. "`True` three times": no. A passing `assert` prints nothing.
+
+**Modify run:** line 37 removed for one run, then put back.
+
+**My prediction:** nothing will print.
+
+**Actual result:** no output, exit code 0.
+
+**Was I right?** Yes. Passing asserts print nothing, so the only output ever came from line 37.

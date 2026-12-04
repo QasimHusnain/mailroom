@@ -1,4 +1,4 @@
-from mailroom import count_subscribers, count_by_group, run_command
+from mailroom import count_subscribers, count_by_group, run_command, count_joined_since, next_send
 
 PATH: str = "data/subscribers.csv"
 
@@ -22,5 +22,16 @@ assert run_command(["mailroom.py", "hello"]) == "Unknown command"
 # Step 3 Make rule (from the user):
 # "groups" prints every group with its member count, one line each, in CSV order.
 assert run_command(["mailroom.py", "groups"]) == "new-boiler-enquiry: 8\nlandlord: 8\nannual-service: 8"
+
+# Step 4 rule (from the user):
+# A subscriber joined "in the last N days" if joined_on is from (run date - N days) up to the run date.
+# The day exactly N days back counts.
+# The run date is passed in; the logic never reads today's date.
+assert count_joined_since(PATH, "2026-11-20", 30) == 7
+
+# Step 4 rule (from the user):
+# The next send is the first Monday of the month after the run date.
+assert next_send("2026-11-20") == "2026-12-07"
+assert next_send("2026-12-07") == "2027-01-04"
 
 print("All checks passed.")

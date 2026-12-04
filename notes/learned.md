@@ -11,7 +11,7 @@ Status:
 
 | Concept | One-line meaning | Step | Status |
 | ------- | ---------------- | ---- | ------ |
-| `assert` | Does nothing if true, stops with `AssertionError` if false; a passing assert prints nothing | 2 | confirmed (prediction.md, Step 2 and Step 2 rewrite) |
+| `assert` | Does nothing if true, stops with `AssertionError` if false; a passing assert prints nothing (no `True`) | 2 | confirmed (prediction.md, Step 2, Step 2 rewrite, and Step 4 checks after the code, Modify run) |
 | Checks in `checks.py` | The asserts live in their own file and run with `uv run python checks.py`; every check must pass before the next step | 2 checks move | confirmed (prediction.md, Step 2 checks move) |
 | Importing from your own file | Every `.py` file is a module; `from mailroom import ...` runs `mailroom.py` once and takes out the names listed; a missing file gives `ModuleNotFoundError` | 2 checks move | confirmed (taught; guessed both runs right) |
 | A file with only functions prints nothing | `def` only defines a function; nothing runs until something calls it | 2 checks move | confirmed (guessed `mailroom.py` prints nothing) |
@@ -33,6 +33,14 @@ Status:
 | A second input catches a faked answer | One check can pass with code that just returns 24; a different input (the 6-row copy) shows the code really counts | 3 test | confirmed (subscriber count retest, Question 1) |
 | A mismatch means recheck both | If code and check disagree, redo your own count first, then look at the code; never change the check to make it pass | 3 test | confirmed (subscriber count retest, Question 2) |
 | Expected answers before code | A check must use a number found without the code (e.g. counting the CSV yourself); copying the code's output into the check would pass even if the code is wrong | 3 | confirmed (subscriber count test, answered both questions) |
+| `from datetime import date, timedelta` (13.9) | Brings in the calendar-day type and the "number of days" type | 4 | used, not confirmed |
+| `date.fromisoformat(text)` | Turns ISO text like `"2026-11-20"` into a real date | 4 | confirmed (prediction.md, Step 4 date demo) |
+| `date ± timedelta(days=N)` | Moves a date by N days, crossing month and year ends correctly | 4 | confirmed (prediction.md, Step 4 date demo) |
+| Comparing dates with `<=` / `>=` | Earlier dates are "smaller"; the answer is `True` or `False` | 4 | confirmed (Step 4 date demo, corrected at Investigate) |
+| `.weekday()` | Day of the week as a number: Monday 0 … Sunday 6 | 4 | confirmed (Step 4 date demo, corrected at Investigate) |
+| `date(y, m, d)` and `str(d)` | Builds a date from numbers; `str` turns it back into `"YYYY-MM-DD"` text | 4 | confirmed (Step 4 date demo, corrected at Investigate) |
+| `while day.weekday() != 0:` | Keeps adding a day until it reaches Monday; used in `next_send` | 4 | used, not confirmed |
+| Rolling month 12 to 13 | `if month == 13:` sets the month to 1 and adds 1 to the year | 4 | used, not confirmed |
 | `dict.get(key, default)` (13.7) | Gets the value for a key, or `default` if the key is missing | 2 rewrite | used, not confirmed |
 | Skipping with `continue` and a `bool` flag | `is_header` skips the first line once; `line.strip() == ""` skips empty lines | 2 rewrite | used, not confirmed |
 
@@ -61,4 +69,5 @@ Likely concepts for the coming steps. Confirm each one when its step starts.
 | Raising errors (`raise`) | Recipient guard must stop with an error before sending | sender |
 | Reading `.env` values | `ALLOWED_RECIPIENTS` and the API key live in `.env` | sender |
 | Sending through a practice mail server | Resend test addresses or Mailpit (you choose before building) | sender |
+| `--run-date` on the command line | AGENTS.md: only the command-line code may read today's date, and only when `--run-date` is not given | when the date commands reach `run_command` |
 | Flags like `--dry-run` in `sys.argv` | `sys.argv` is known; a flag is just another word to look for | dry run |
