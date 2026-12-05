@@ -209,3 +209,15 @@ Before running any code, write your guess here. After running it, add what actua
 **Actual result:** `All checks passed.`, exit code 0.
 
 **Was I right?** Yes, exactly.
+
+## Reading a traceback (quiz)
+
+**Traceback:** a made-up one from `uv run mailroom.py subscribers --since-days thirty`, ending in `ValueError: invalid literal for int() with base 10: 'thirty'`, with line 58 (`days: int = int(args[position + 1])`) just above it.
+
+**Q1, which line first?** My answer: the line that names the error type (`TypeError`, `AssertionError`). Right idea, but it is always the **last** line, not "line 3".
+
+**Q2, where next?** My answer: the line just above it, with the file and line number. Correct.
+
+**Q3, error type and failing line?** My answer: `ValueError`, line 58. Correct.
+
+**Q4, where was the bad value made?** My answer: the bad value is `'thirty'` (should be `30`). Half right: the value was made on the command line (`--since-days thirty`) and came in through `sys.argv`; line 58 is only where it broke. Fix the input, not line 58.

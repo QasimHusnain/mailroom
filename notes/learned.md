@@ -51,6 +51,7 @@ Status:
 | Skipping with `continue` and a `bool` flag | `is_header` skips the first line once; `line.strip() == ""` skips empty lines | 2 rewrite | used, not confirmed |
 | `int(text)` for a flag value | Turns the word after `--since-days` (text like `"30"`) into a number | 6 | used, not confirmed |
 | Two flags in one command | `subscribers --since-days N --run-date DATE` reads both flags the same way; `--run-date` falls back to today | 6 | confirmed (prediction.md, Step 6 checks after the code, rerun) |
+| Reading a traceback (13.10) | Read the last line first (error type and message); just above it are the failing code line and its `File ..., line N`; then trace the bad value back to where it was made (e.g. typed on the command line) | quiz after Step 6 | confirmed (prediction.md, Reading a traceback quiz; origin of the bad value corrected at Investigate) |
 
 ## Seen before the rewrite (no longer in the code)
 
