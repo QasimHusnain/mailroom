@@ -171,3 +171,13 @@ Before running any code, write your guess here. After running it, add what actua
 **Actual result:** `Next send: 2027-01-04`
 
 **Was I right?** Yes. No `--run-date`, so the `else` branch used today's date (2026-12-05), and the first Monday of January 2027 is 2027-01-04.
+
+## Checks after restoring Jonas's date
+
+**Command:** `uv run python checks.py` (Jonas's `joined_on` restored from git to `2026-10-15` after testing a hand-typed `2026-02-30`)
+
+**My prediction:** it finishes and prints that all checks pass.
+
+**Actual result:** `All checks passed.`, exit code 0.
+
+**Was I right?** Yes, exactly.
