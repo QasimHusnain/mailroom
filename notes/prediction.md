@@ -261,3 +261,33 @@ Before running any code, write your guess here. After running it, add what actua
 **Actual result:** stopped at line 62 (the `TAP` check) with `AssertionError`.
 
 **Was I right?** Yes. Without `.lower()`, `"tap"` is not inside `"TAP"`, so `check_issue` returned `OK`.
+
+## Before Step 8: running the existing checks
+
+**Command:** `uv run python checks.py` (21 checks, nothing changed)
+
+**My prediction:** it finishes and prints `All checks passed.`
+
+**Actual result:** `All checks passed.`
+
+**Was I right?** Yes, exactly.
+
+## Step 8: checks before the code
+
+**Command:** `uv run python checks.py` (Step 8 `check` checks added, no `check` branch in `run_command` yet)
+
+**My prediction:** an import error.
+
+**Actual result:** stopped at line 69 (`check data/issue.txt`) with `AssertionError`.
+
+**Was I right?** No. The import line only names `check_issue` and `run_command`, and both already exist, so the import works. `run_command` had no `check` branch, so it returned `Unknown command`, which is not `OK`. An `ImportError` comes only when a name in the `from mailroom import ...` line is missing.
+
+## Step 8: checks after the code
+
+**Command:** `uv run python checks.py` (with the `check` branch in `run_command`)
+
+**My prediction:** it finishes and prints `All checks passed.`
+
+**Actual result:** `All checks passed.`
+
+**Was I right?** Yes, exactly.

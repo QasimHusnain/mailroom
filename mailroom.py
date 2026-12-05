@@ -117,6 +117,12 @@ def run_command(args: list[str]) -> str:
         else:
             run_date = str(date.today())
         return "Next send: " + next_send(run_date)
+    if word == "check":
+        if len(args) < 3:
+            return "Missing file name"
+        issue_path: str = args[2]
+        issue_text: str = Path(issue_path).read_text(encoding="utf-8")
+        return check_issue(issue_text)
     return "Unknown command"
 
 

@@ -63,4 +63,11 @@ assert check_issue("Subject: Radiator tips\n\nWe also fix a leaking TAP.") == "N
 assert check_issue("Subject: Drain your radiators?\n\nBleed them first.") == "Not OK: out-of-scope word: drain"
 assert check_issue("Subject: Tips\n\nOur winter mixtape for engineers.") == "Not OK: out-of-scope word: tap"
 
+# Step 8 rule (from the user):
+# "check FILE" reads the file named after "check" and returns exactly what check_issue returns for its text.
+# "check" with no file name returns "Missing file name".
+assert run_command(["mailroom.py", "check", "data/issue.txt"]) == "OK"
+assert run_command(["mailroom.py", "check", "data/issue_no_subject.txt"]) == "Not OK: subject missing"
+assert run_command(["mailroom.py", "check"]) == "Missing file name"
+
 print("All checks passed.")
