@@ -85,6 +85,13 @@ def run_command(args: list[str]) -> str:
                 text = text + "\n"
             text = text + group + ": " + str(groups[group])
         return text
+    if word == "next_send":
+        if "--run-date" in args:
+            position: int = args.index("--run-date")
+            run_date: str = args[position + 1]
+        else:
+            run_date = str(date.today())
+        return "Next send: " + next_send(run_date)
     return "Unknown command"
 
 

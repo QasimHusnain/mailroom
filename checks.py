@@ -34,4 +34,11 @@ assert count_joined_since(PATH, "2026-11-20", 30) == 7
 assert next_send("2026-11-20") == "2026-12-07"
 assert next_send("2026-12-07") == "2027-01-04"
 
+# Step 5 rule (from the user):
+# "next_send" returns "Next send: " + the next newsletter send date (first Monday of the month after the run date).
+# The run date comes from "--run-date YYYY-MM-DD" on the command line.
+# If "--run-date" is not given, it uses today's date from the machine.
+assert run_command(["mailroom.py", "next_send", "--run-date", "2026-12-04"]) == "Next send: 2027-01-04"
+assert run_command(["mailroom.py", "next_send", "--run-date", "2026-11-20"]) == "Next send: 2026-12-07"
+
 print("All checks passed.")

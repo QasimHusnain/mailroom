@@ -109,3 +109,65 @@ Before running any code, write your guess here. After running it, add what actua
 **Actual result:** no output, exit code 0.
 
 **Was I right?** Yes. Passing asserts print nothing, so the only output ever came from line 37.
+
+## Step 5: `date.today()` demo
+
+**My prediction:** `2026-12-04`, `2026-12-04`, `Friday`.
+
+**Actual result:** `2026-12-04`, `Run date: 2026-12-04`, `4` (run on 2026-12-04).
+
+**Was I right?** Line 1: yes, `date.today()` gives today's date as ISO text when printed. Line 2: no, I left out the `"Run date: "` text joined in front. Line 3: no, `.weekday()` gives a number, and Friday is `4` (Monday is 0).
+
+**Modify run:** `date.today("saturday")`
+
+**My prediction:** an error, because `today()` takes no argument and I gave one.
+
+**Actual result:** stopped at line 3 with `TypeError: date.today() takes no arguments (1 given)`.
+
+**Was I right?** Yes. `today()` only reads the machine's clock and accepts no input. To use a date of my choice, pass it as text and use `date.fromisoformat()`, which is what `--run-date` will do.
+
+## Step 5: `--run-date` flag demo
+
+**Command:** `uv run python flag_demo.py next_send --run-date 2026-12-04`
+
+**My prediction:** line 1 not guessed; `Position: 2`; `Run date: 2026-12-04`; with no date given, the `else` block runs.
+
+**Actual result:** `['next_send', '--run-date', '2026-12-04']`, `Position: 2`, `Run date: 2026-12-04`.
+
+**Was I right?** Lines 2 and 3: yes. `args.index("--run-date")` is 2 because `args[0]` is the file name, and `args[position + 1]` is the date. Line 1 was skipped: `args[1:]` is the list without the file name.
+
+**Modify run:** same command without `--run-date 2026-12-04`.
+
+**My prediction:** the `else` block runs.
+
+**Actual result:** `['next_send']`, `No --run-date given`.
+
+**Was I right?** Yes. `"--run-date" in args` is `False`, so the `else` block runs.
+
+## Step 5: checks before the code
+
+**Command:** `uv run python checks.py` (Step 5 checks added, `mailroom.py` unchanged)
+
+**My prediction:** the first Step 5 check passes; the second gives an error because the date doesn't match the 30-day interval.
+
+**Actual result:** stopped at line 41 (the first Step 5 check) with `AssertionError`. `All checks passed.` was not printed.
+
+**Was I right?** No. The first check failed, not the second, and the second never ran because the run stops at the first failing assert. Corrected at Investigate: `run_command` has no `next_send` branch yet, so it returns `"Unknown command"`, which is not `"Next send: 2027-01-04"`. The 30-day interval belongs to `count_joined_since`, not to this check.
+
+## Step 5: checks after the code
+
+**Command:** `uv run python checks.py` (with the `next_send` branch in `run_command`)
+
+**My prediction:** `Next send:` with a date 30 days from today; the `else` (today) block runs; nothing else appears because there is no print for passing checks.
+
+**Actual result:** `All checks passed.`, exit code 0.
+
+**Was I right?** Partly. Corrected at Investigate: both checks pass `--run-date`, so the `if` branch ran, not the `else` (today) branch. `run_command` only returns `"Next send: ..."`; it prints nothing, and the assert compares the text silently. `All checks passed.` comes from the `print` on the last line of `checks.py`, which runs only when every assert above it passes.
+
+**Modify run:** `uv run mailroom.py next_send` (no `--run-date`, run on 2026-12-05)
+
+**My prediction:** `Next send: 2027-01-04`
+
+**Actual result:** `Next send: 2027-01-04`
+
+**Was I right?** Yes. No `--run-date`, so the `else` branch used today's date (2026-12-05), and the first Monday of January 2027 is 2027-01-04.

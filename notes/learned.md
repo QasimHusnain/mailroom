@@ -39,6 +39,12 @@ Status:
 | Comparing dates with `<=` / `>=` | Earlier dates are "smaller"; the answer is `True` or `False` | 4 | confirmed (Step 4 date demo, corrected at Investigate) |
 | `.weekday()` | Day of the week as a number: Monday 0 … Sunday 6 | 4 | confirmed (Step 4 date demo, corrected at Investigate) |
 | `date(y, m, d)` and `str(d)` | Builds a date from numbers; `str` turns it back into `"YYYY-MM-DD"` text | 4 | confirmed (Step 4 date demo, corrected at Investigate) |
+| `date.today()` | Reads today's date from the computer's clock; allowed only in the command-line code, never in the logic | 5 | confirmed (prediction.md, Step 5 `date.today()` demo) |
+| Reading a flag from `sys.argv` | `"--run-date" in args` checks it's there, `args.index(...)` finds its position, `args[position + 1]` is the value after it | 5 | confirmed (prediction.md, Step 5 `--run-date` flag demo) |
+| `TypeError` (wrong arguments) | Calling a function with arguments it doesn't take, e.g. `date.today("saturday")` gives `takes no arguments (1 given)` | 5 | confirmed (prediction.md, Step 5 Modify run) |
+| Checks stop at the first failing `assert` | The run stops at the first `AssertionError`; the checks below it never run | 5 | confirmed (prediction.md, Step 5 checks before the code, corrected at Investigate) |
+| `return` does not print | `run_command` only hands text back; the assert compares it silently, and only `mailroom.py`'s `print(output)` shows it | 5 | confirmed (prediction.md, Step 5 checks after the code, corrected at Investigate) |
+| `--run-date` with a today fallback | `next_send` uses `--run-date` if given, otherwise `str(date.today())`; only `run_command` reads today's date | 5 | confirmed (prediction.md, Step 5 Modify run, no `--run-date`) |
 | `while day.weekday() != 0:` | Keeps adding a day until it reaches Monday; used in `next_send` | 4 | used, not confirmed |
 | Rolling month 12 to 13 | `if month == 13:` sets the month to 1 and adds 1 to the year | 4 | used, not confirmed |
 | `dict.get(key, default)` (13.7) | Gets the value for a key, or `default` if the key is missing | 2 rewrite | used, not confirmed |
@@ -69,5 +75,4 @@ Likely concepts for the coming steps. Confirm each one when its step starts.
 | Raising errors (`raise`) | Recipient guard must stop with an error before sending | sender |
 | Reading `.env` values | `ALLOWED_RECIPIENTS` and the API key live in `.env` | sender |
 | Sending through a practice mail server | Resend test addresses or Mailpit (you choose before building) | sender |
-| `--run-date` on the command line | AGENTS.md: only the command-line code may read today's date, and only when `--run-date` is not given | when the date commands reach `run_command` |
-| Flags like `--dry-run` in `sys.argv` | `sys.argv` is known; a flag is just another word to look for | dry run |
+| Flags like `--dry-run` in `sys.argv` | `sys.argv` is known; a flag is just another word to look for. Your idea for its output: "Would send to N subscribers on DATE" | dry run |
