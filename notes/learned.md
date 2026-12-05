@@ -12,7 +12,7 @@ Status:
 | Concept | One-line meaning | Step | Status |
 | ------- | ---------------- | ---- | ------ |
 | `assert` | Does nothing if true, stops with `AssertionError` if false; a passing assert prints nothing (no `True`) | 2 | confirmed (prediction.md, Step 2, Step 2 rewrite, and Step 4 checks after the code, Modify run) |
-| Checks in `checks.py` | The asserts live in their own file and run with `uv run python checks.py`; every check must pass before the next step | 2 checks move | confirmed (prediction.md, Step 2 checks move) |
+| Checks in `checks.py` | The asserts live in their own file and run with `uv run python checks.py`; every check must pass before the next step. Replaced by pytest (`test_mailroom.py`) after Step 8 | 2 checks move | confirmed (prediction.md, Step 2 checks move) |
 | Importing from your own file | Every `.py` file is a module; `from mailroom import ...` runs `mailroom.py` once and takes out the names listed; a missing file gives `ModuleNotFoundError` | 2 checks move | confirmed (taught; guessed both runs right) |
 | A file with only functions prints nothing | `def` only defines a function; nothing runs until something calls it | 2 checks move | confirmed (guessed `mailroom.py` prints nothing) |
 | Return type `-> None` | The function returns nothing; it can still `print` | 2 fix | confirmed (prediction.md, Step 2 fix) |
@@ -58,6 +58,8 @@ Status:
 | `.startswith("...")` | `True` if the text begins with exactly that; case-sensitive like `==` | 7 | confirmed (prediction.md, Step 7 string tools demo) |
 | `ImportError` vs `AssertionError` | `ImportError` only when a name in the import line is missing; if every name exists but a function gives the wrong answer (e.g. no `check` branch, so `Unknown command`), the run stops at that `assert` with `AssertionError` | 8 | confirmed (prediction.md, Step 8 checks before the code, corrected at Investigate) |
 | A file name as a command-line word | `check FILE` takes the path from `args[2]`; `len(args) < 3` guards against no file name | 8 | used, not confirmed |
+| pytest (13.11) | `uv run pytest` finds every `test_...` function in `test_*.py` files, runs each one separately and reports a pass/fail count; one dot per passing test | pytest move | confirmed (prediction.md, pytest move, first run) |
+| One test per behaviour, named for it | Each `assert` gets its own `def test_<behaviour>() -> None:`; a failing test shows its name, and the other tests still run | pytest move | confirmed (prediction.md, pytest move, Modify 1 and Modify 2, corrected at Investigate) |
 
 ## Seen before the rewrite (no longer in the code)
 

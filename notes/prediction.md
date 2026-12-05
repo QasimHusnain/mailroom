@@ -291,3 +291,33 @@ Before running any code, write your guess here. After running it, add what actua
 **Actual result:** `All checks passed.`
 
 **Was I right?** Yes, exactly.
+
+## pytest move: first run
+
+**Command:** `uv run pytest` (24 tests in `test_mailroom.py`, one per assert in `checks.py`)
+
+**My prediction:** 24 tests found, all 24 pass, the last line says `24 passed`.
+
+**Actual result:** `collected 24 items`, 24 dots, `24 passed in 0.63s`.
+
+**Was I right?** Yes, exactly.
+
+## pytest move: Modify 1, no `.lower()`
+
+**Change:** `small: str = text` instead of `small: str = text.lower()` in `check_issue` (undone afterwards).
+
+**My prediction:** 23 pass, 1 fails: `test_capital_tap_in_body_is_out_of_scope`.
+
+**Actual result:** `2 failed, 22 passed`. Failed: `test_capital_tap_in_body_is_out_of_scope` and `test_drain_in_subject_is_out_of_scope`, each showing `assert 'OK' == 'Not OK: ...'`.
+
+**Was I right?** Partly. I missed the drain test: `Drain` has a capital D, so without `.lower()` `"drain"` is not found either. pytest kept running after the first failure and listed both.
+
+## pytest move: Modify 2, `if month == 12:`
+
+**Change:** `if month == 12:` instead of `if month == 13:` in `next_send` (undone afterwards).
+
+**My prediction:** only `test_next_send_from_december_rolls_into_next_year` fails; all the others pass.
+
+**Actual result:** `4 failed, 20 passed`. Two failed with `AssertionError` (November run date now gives `2027-01-04` instead of `2026-12-07`): `test_next_send_is_first_monday_of_next_month`, `test_next_send_command_with_november_run_date`. Two failed with `ValueError: month must be in 1..12` (December run date makes month 13, which never rolls over): `test_next_send_from_december_rolls_into_next_year`, `test_next_send_command_with_december_run_date`.
+
+**Was I right?** Partly. I missed the November test and both command tests: `run_command` calls `next_send`, so a bug in `next_send` breaks the command tests too. Two kinds of failure: a wrong answer (`AssertionError`) and a crash inside the code (`ValueError`).

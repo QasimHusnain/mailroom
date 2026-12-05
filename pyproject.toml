@@ -5,3 +5,8 @@ description = "Newsletter CLI for Safe Plumbing and Heating Ltd"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = []
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
