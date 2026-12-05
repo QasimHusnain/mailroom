@@ -1,4 +1,4 @@
-from mailroom import count_subscribers, count_by_group, run_command, count_joined_since, next_send
+from mailroom import count_subscribers, count_by_group, run_command, count_joined_since, next_send, check_issue
 
 PATH: str = "data/subscribers.csv"
 
@@ -47,5 +47,20 @@ assert run_command(["mailroom.py", "next_send", "--run-date", "2026-11-20"]) == 
 # Plain "subscribers" with no "--since-days" stays "Total subscribers: 24".
 assert run_command(["mailroom.py", "subscribers", "--since-days", "30", "--run-date", "2026-11-20"]) == "Joined in last 30 days: 7"
 assert run_command(["mailroom.py", "subscribers", "--since-days", "60", "--run-date", "2026-11-20"]) == "Joined in last 60 days: 14"
+
+# Step 7 rule (from the user):
+# An issue is "Subject: ..." line, a blank line, then the body.
+# It is OK unless, checking in this order and stopping at the first problem:
+#   1. there is no "Subject:" line              -> "Not OK: subject missing"
+#   2. the "Subject:" line has nothing after it -> "Not OK: subject empty"
+#   3. the subject or body contains toilet, tap or drain, ignoring capitals,
+#      even inside another word (mixtape)       -> "Not OK: out-of-scope word: <word in small letters>"
+# Otherwise -> "OK"
+assert check_issue("Subject: Winter boiler check\n\nBook your boiler service before the cold.") == "OK"
+assert check_issue("Winter boiler check\n\nBook your boiler service.") == "Not OK: subject missing"
+assert check_issue("Subject:\n\nBook your boiler service.") == "Not OK: subject empty"
+assert check_issue("Subject: Radiator tips\n\nWe also fix a leaking TAP.") == "Not OK: out-of-scope word: tap"
+assert check_issue("Subject: Drain your radiators?\n\nBleed them first.") == "Not OK: out-of-scope word: drain"
+assert check_issue("Subject: Tips\n\nOur winter mixtape for engineers.") == "Not OK: out-of-scope word: tap"
 
 print("All checks passed.")

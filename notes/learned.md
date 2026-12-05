@@ -51,7 +51,11 @@ Status:
 | Skipping with `continue` and a `bool` flag | `is_header` skips the first line once; `line.strip() == ""` skips empty lines | 2 rewrite | used, not confirmed |
 | `int(text)` for a flag value | Turns the word after `--since-days` (text like `"30"`) into a number | 6 | used, not confirmed |
 | Two flags in one command | `subscribers --since-days N --run-date DATE` reads both flags the same way; `--run-date` falls back to today | 6 | confirmed (prediction.md, Step 6 checks after the code, rerun) |
+| `not` with `.startswith()` | `if not first.startswith("Subject:")` is true when the first line does NOT begin with `Subject:` | 7 | used, not confirmed |
 | Reading a traceback (13.10) | Read the last line first (error type and message); just above it are the failing code line and its `File ..., line N`; then trace the bad value back to where it was made (e.g. typed on the command line) | quiz after Step 6 | confirmed (prediction.md, Reading a traceback quiz; origin of the bad value corrected at Investigate) |
+| `.lower()` | Gives a small-letter copy of the text; the original variable is unchanged | 7 | confirmed (prediction.md, Step 7 string tools demo) |
+| `in` on text | `"tap" in text` is `True` if the piece appears anywhere, even inside another word (`mixtape`) | 7 | confirmed (prediction.md, Step 7 string tools demo, corrected at Investigate) |
+| `.startswith("...")` | `True` if the text begins with exactly that; case-sensitive like `==` | 7 | confirmed (prediction.md, Step 7 string tools demo) |
 
 ## Seen before the rewrite (no longer in the code)
 
@@ -73,7 +77,7 @@ Likely concepts for the coming steps. Confirm each one when its step starts.
 
 | Concept | Why it will be needed | Step |
 | ------- | --------------------- | ---- |
-| Checking a newsletter issue | Job 2 in `AGENTS.md` section 2: check an issue before sending (rules to be stated by you) | next |
+| A `check` command reading `data/issue.txt` | `check_issue` (Step 7) works on text; Step 8 reads the issue file and runs it from the command line (rule to be stated by you) | next |
 | Reading a real traceback from bad data | A hand-typed `2026-02-30` now reaches `date.fromisoformat` through `subscribers --since-days`; Step 6 Modify was skipped, so this is still to try | later |
 | `isinstance()` | Checking a value's data type in an `assert` (not in the book up to 13.10) | later |
 | Raising errors (`raise`) | Recipient guard must stop with an error before sending | sender |

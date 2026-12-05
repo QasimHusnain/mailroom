@@ -70,6 +70,21 @@ def next_send(run_date: str) -> str:
     return str(day)
 
 
+def check_issue(text: str) -> str:
+    lines: list[str] = text.split("\n")
+    first: str = lines[0]
+    if not first.startswith("Subject:"):
+        return "Not OK: subject missing"
+    if first.strip() == "Subject:":
+        return "Not OK: subject empty"
+    small: str = text.lower()
+    words: list[str] = ["toilet", "tap", "drain"]
+    for word in words:
+        if word in small:
+            return "Not OK: out-of-scope word: " + word
+    return "OK"
+
+
 def run_command(args: list[str]) -> str:
     if len(args) < 2:
         return ""

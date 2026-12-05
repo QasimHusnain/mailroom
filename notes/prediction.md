@@ -221,3 +221,43 @@ Before running any code, write your guess here. After running it, add what actua
 **Q3, error type and failing line?** My answer: `ValueError`, line 58. Correct.
 
 **Q4, where was the bad value made?** My answer: the bad value is `'thirty'` (should be `30`). Half right: the value was made on the command line (`--since-days thirty`) and came in through `sys.argv`; line 58 is only where it broke. Fix the input, not line 58.
+
+## Step 7: string tools demo (`.lower()`, `in` on text, `.startswith()`)
+
+**Code:** `subject = "Subject: Fix the TAP"`, then printed `subject.lower()`, `subject`, `"tap" in subject`, `"tap" in subject.lower()`, `subject.startswith("Subject:")`, `subject.startswith("subject:")`, `"tap" in "Our winter mixtape"`.
+
+**My prediction:** `subject: fix the tap`, `Subject: Fix the TAP` (`.lower()` does not change `subject`), `False`, `True`, `True`, `False`, `False`.
+
+**Actual result:** `subject: fix the tap`, `Subject: Fix the TAP`, `False`, `True`, `True`, `False`, `True`.
+
+**Was I right?** Six of seven. The last one is `True`: `in` matches a piece of text, and `tap` is inside `mixtape`.
+
+## Step 7: checks before the code
+
+**Command:** `uv run python checks.py` (Step 7 checks added, no `check_issue` in `mailroom.py` yet)
+
+**My prediction:** stops at line 1 with `ImportError: cannot import name 'check_issue'`.
+
+**Actual result:** stopped at line 1 with `ImportError: cannot import name 'check_issue' from 'mailroom'`.
+
+**Was I right?** Yes, exactly.
+
+## Step 7: checks after the code
+
+**Command:** `uv run python checks.py` (with `check_issue` in `mailroom.py`)
+
+**My prediction:** it finishes and prints `All checks passed.`
+
+**Actual result:** `All checks passed.`, exit code 0.
+
+**Was I right?** Yes, exactly.
+
+## Step 7: Modify run, no `.lower()`
+
+**Change:** `small: str = text` instead of `small: str = text.lower()` (undone afterwards).
+
+**My prediction:** the `tap` check fails.
+
+**Actual result:** stopped at line 62 (the `TAP` check) with `AssertionError`.
+
+**Was I right?** Yes. Without `.lower()`, `"tap"` is not inside `"TAP"`, so `check_issue` returned `OK`.
