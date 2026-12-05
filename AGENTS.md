@@ -54,6 +54,7 @@ This includes 13.8 (Text from a file), 13.9 (Dates: `date`, `date.fromisoformat(
 - **Behaviors first:** the user gives the expected answers. The agent writes them as `assert` checks in `checks.py`, which imports the functions it tests from `mailroom.py`. It runs them (`uv run python checks.py`) and shows them failing, and only then writes the code that makes them pass. Every check must pass before the next step starts.
   - **Never change a check to make it pass.** The check is the spec. If a check fails, fix the code. If the user thinks the expected answer itself is wrong, only the user changes it.
 - **Book tools first:** write code the way the lessons do (for example `Path(...).read_text()` and `.split()`, not `open()` or `csv`). Use something the lessons haven't taught only after the user has answered "Learn it now, or skip?" for it.
+- **Full error first:** when something breaks, show the user the full error exactly as printed (the whole traceback) before changing anything.
 - **Explain only when asked.** Do not explain every line. If the user asks about a specific line, explain just that line.
 - Keep replies short and direct. Honest corrections, no flattery.
 
