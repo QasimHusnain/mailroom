@@ -36,10 +36,10 @@ Read this whole file before doing anything. These rules apply to every change.
 
 ## 4. How the user learns (very important)
 
-The user is learning Python. They know everything up to and including lesson 13.10 (When it breaks: reading an error):
-https://agentfactory.panaversity.org/building-ai-workers/programming-fundamentals/reading-an-error/
+The user is learning Python. They know everything up to and including lesson 13.11 (Tests first: the TDG loop):
+https://agentfactory.panaversity.org/building-ai-workers/programming-fundamentals/tests-first/
 
-This includes 13.8 (Text from a file), 13.9 (Dates: `date`, `date.fromisoformat()`, `timedelta`) and 13.10 (reading a traceback: the error is on the last line, the failing line is just above it, trace the bad value back to where it was made).
+This includes 13.8 (Text from a file), 13.9 (Dates: `date`, `date.fromisoformat()`, `timedelta`), 13.10 (reading a traceback: the error is on the last line, the failing line is just above it, trace the bad value back to where it was made) and 13.11 (Test-Driven Generation: pick the cases and expected answers first, watch the tests fail for the right reason, commit the failing tests first and check the agent never edited them; green tests only prove the chosen cases, so pick edge cases like month ends, year ends and leap days). 13.11 shows tests with pytest; this project keeps its checks as plain `assert`s in `checks.py` unless the user decides otherwise.
 
 - Before writing code, list in short form **what the user already knows** that the project will use.
 - When a step needs something **new** (not covered up to that lesson), stop before writing it and give:

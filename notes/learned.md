@@ -1,6 +1,6 @@
 # What I have learned
 
-Baseline: the Agent Factory course up to and including lesson 13.10 (When it breaks: reading an error). Updated from 13.8 on 2026-12-05; rows below learned in Steps 1–5 were added when the baseline was still 13.8.
+Baseline: the Agent Factory course up to and including lesson 13.11 (Tests first: the TDG loop). Updated from 13.8 to 13.10, then to 13.11, on 2026-12-05; rows below learned in Steps 1–5 were added when the baseline was still 13.8, and Step 6–7 rows when it was 13.10.
 This file tracks what this project has added on top of that. The agent updates it at the moments listed in `AGENTS.md` (section 4, "Learning log").
 
 Status:
@@ -79,7 +79,7 @@ Likely concepts for the coming steps. Confirm each one when its step starts.
 | ------- | --------------------- | ---- |
 | A `check` command reading `data/issue.txt` | `check_issue` (Step 7) works on text; Step 8 reads the issue file and runs it from the command line (rule to be stated by you) | next |
 | Reading a real traceback from bad data | A hand-typed `2026-02-30` now reaches `date.fromisoformat` through `subscribers --since-days`; Step 6 Modify was skipped, so this is still to try | later |
-| `isinstance()` | Checking a value's data type in an `assert` (not in the book up to 13.10) | later |
+| `isinstance()` | Checking a value's data type in an `assert` (not in the book up to 13.11) | later |
 | Raising errors (`raise`) | Recipient guard must stop with an error before sending | sender |
 | Reading `.env` values | `ALLOWED_RECIPIENTS` and the API key live in `.env` | sender |
 | Sending through a practice mail server | Resend test addresses or Mailpit (you choose before building) | sender |
