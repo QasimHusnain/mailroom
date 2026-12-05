@@ -1,6 +1,6 @@
 # What I have learned
 
-Baseline: the Agent Factory course up to and including lesson 13.8 (Text from a file).
+Baseline: the Agent Factory course up to and including lesson 13.10 (When it breaks: reading an error). Updated from 13.8 on 2026-12-05; rows below learned in Steps 1–5 were added when the baseline was still 13.8.
 This file tracks what this project has added on top of that. The agent updates it at the moments listed in `AGENTS.md` (section 4, "Learning log").
 
 Status:
@@ -70,8 +70,8 @@ Likely concepts for the coming steps. Confirm each one when its step starts.
 
 | Concept | Why it will be needed | Step |
 | ------- | --------------------- | ---- |
-| Checking a newsletter issue | Step 4 of the plan: check an issue before sending (rules to be stated by you) | next |
-| `isinstance()` | Checking a value's data type in an `assert` (not in the book up to 13.8) | later |
+| Checking a newsletter issue | Job 2 in `AGENTS.md` section 2: check an issue before sending (rules to be stated by you) | next |
+| `isinstance()` | Checking a value's data type in an `assert` (not in the book up to 13.10) | later |
 | Raising errors (`raise`) | Recipient guard must stop with an error before sending | sender |
 | Reading `.env` values | `ALLOWED_RECIPIENTS` and the API key live in `.env` | sender |
 | Sending through a practice mail server | Resend test addresses or Mailpit (you choose before building) | sender |
