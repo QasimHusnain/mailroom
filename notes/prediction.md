@@ -181,3 +181,31 @@ Before running any code, write your guess here. After running it, add what actua
 **Actual result:** `All checks passed.`, exit code 0.
 
 **Was I right?** Yes, exactly.
+
+## Step 6: checks before the code
+
+**Command:** `uv run python checks.py` (Step 6 checks added, `mailroom.py` unchanged)
+
+**My prediction:** don't know.
+
+**Actual result:** stopped at line 48 (the first Step 6 check) with `AssertionError`. `All checks passed.` was not printed.
+
+**Was I right?** No guess to compare. `run_command` still returned `Total subscribers: 24` for every `subscribers` command, so the first Step 6 assert was false and the run stopped there.
+
+## Step 6: checks after the code
+
+**Command:** `uv run python checks.py` (with the `--since-days` branch in `run_command`)
+
+**My prediction:** it finishes and prints `All checks passed.`
+
+**Actual result:** the 30-day check passed; stopped at line 49 (the 60-day check) with `AssertionError`.
+
+**Was I right?** No. The code and my expected answer (8) disagreed. I recounted the CSV myself and got 14, so I changed the check from 8 to 14. The code was not changed.
+
+**Rerun:** same command, with the 60-day check expecting 14.
+
+**My prediction:** it finishes and prints `All checks passed.`
+
+**Actual result:** `All checks passed.`, exit code 0.
+
+**Was I right?** Yes, exactly.

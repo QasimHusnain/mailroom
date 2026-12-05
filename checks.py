@@ -41,4 +41,11 @@ assert next_send("2026-12-07") == "2027-01-04"
 assert run_command(["mailroom.py", "next_send", "--run-date", "2026-12-04"]) == "Next send: 2027-01-04"
 assert run_command(["mailroom.py", "next_send", "--run-date", "2026-11-20"]) == "Next send: 2026-12-07"
 
+# Step 6 rule (from the user):
+# "subscribers --since-days N" returns "Joined in last N days: " + how many subscribers joined in the last N days.
+# The run date comes from "--run-date YYYY-MM-DD"; if it is not given, it counts back from today's date.
+# Plain "subscribers" with no "--since-days" stays "Total subscribers: 24".
+assert run_command(["mailroom.py", "subscribers", "--since-days", "30", "--run-date", "2026-11-20"]) == "Joined in last 30 days: 7"
+assert run_command(["mailroom.py", "subscribers", "--since-days", "60", "--run-date", "2026-11-20"]) == "Joined in last 60 days: 14"
+
 print("All checks passed.")

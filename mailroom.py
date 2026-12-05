@@ -75,6 +75,16 @@ def run_command(args: list[str]) -> str:
         return ""
     word: str = args[1]
     if word == "subscribers":
+        if "--since-days" in args:
+            days_position: int = args.index("--since-days")
+            days: int = int(args[days_position + 1])
+            if "--run-date" in args:
+                date_position: int = args.index("--run-date")
+                since_run_date: str = args[date_position + 1]
+            else:
+                since_run_date = str(date.today())
+            joined: int = count_joined_since(PATH, since_run_date, days)
+            return "Joined in last " + str(days) + " days: " + str(joined)
         total: int = count_subscribers(PATH)
         return "Total subscribers: " + str(total)
     if word == "groups":

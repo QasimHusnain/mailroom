@@ -49,6 +49,8 @@ Status:
 | Rolling month 12 to 13 | `if month == 13:` sets the month to 1 and adds 1 to the year | 4 | used, not confirmed |
 | `dict.get(key, default)` (13.7) | Gets the value for a key, or `default` if the key is missing | 2 rewrite | used, not confirmed |
 | Skipping with `continue` and a `bool` flag | `is_header` skips the first line once; `line.strip() == ""` skips empty lines | 2 rewrite | used, not confirmed |
+| `int(text)` for a flag value | Turns the word after `--since-days` (text like `"30"`) into a number | 6 | used, not confirmed |
+| Two flags in one command | `subscribers --since-days N --run-date DATE` reads both flags the same way; `--run-date` falls back to today | 6 | confirmed (prediction.md, Step 6 checks after the code, rerun) |
 
 ## Seen before the rewrite (no longer in the code)
 
@@ -71,6 +73,7 @@ Likely concepts for the coming steps. Confirm each one when its step starts.
 | Concept | Why it will be needed | Step |
 | ------- | --------------------- | ---- |
 | Checking a newsletter issue | Job 2 in `AGENTS.md` section 2: check an issue before sending (rules to be stated by you) | next |
+| Reading a real traceback from bad data | A hand-typed `2026-02-30` now reaches `date.fromisoformat` through `subscribers --since-days`; Step 6 Modify was skipped, so this is still to try | later |
 | `isinstance()` | Checking a value's data type in an `assert` (not in the book up to 13.10) | later |
 | Raising errors (`raise`) | Recipient guard must stop with an error before sending | sender |
 | Reading `.env` values | `ALLOWED_RECIPIENTS` and the API key live in `.env` | sender |
