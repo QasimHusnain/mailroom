@@ -321,3 +321,9 @@ Before running any code, write your guess here. After running it, add what actua
 **Actual result:** `4 failed, 20 passed`. Two failed with `AssertionError` (November run date now gives `2027-01-04` instead of `2026-12-07`): `test_next_send_is_first_monday_of_next_month`, `test_next_send_command_with_november_run_date`. Two failed with `ValueError: month must be in 1..12` (December run date makes month 13, which never rolls over): `test_next_send_from_december_rolls_into_next_year`, `test_next_send_command_with_december_run_date`.
 
 **Was I right?** Partly. I missed the November test and both command tests: `run_command` calls `next_send`, so a bug in `next_send` breaks the command tests too. Two kinds of failure: a wrong answer (`AssertionError`) and a crash inside the code (`ValueError`).
+
+## Why one test per behaviour (quiz)
+
+**Q1, if the landlord assert (3rd) failed in the old `checks.py`, what would you learn about the 21 asserts below it?** My answer: it prints `1 failed, 23 passed` with the failing test's name. That is what pytest does, not `checks.py`. In `checks.py` the run stops at the first `AssertionError`, so the 21 below never run and you learn nothing about them, and you get no behaviour name, only a line number.
+
+**Q2, why does each group test call `count_by_group(PATH)` itself instead of sharing one `groups` variable at the top?** My answer: each group may have different values. No: all three get the same dict (all values 8); the separate `assert` and name already cover the different groups. The reason is that each test builds what it needs by itself: it can run alone (`uv run pytest -k landlord`), a crash in `count_by_group` fails only those 3 tests (at the top of the file it would stop pytest loading the file, so all 24 would error), and no test can change data another test uses.

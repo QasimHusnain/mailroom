@@ -59,7 +59,8 @@ Status:
 | `ImportError` vs `AssertionError` | `ImportError` only when a name in the import line is missing; if every name exists but a function gives the wrong answer (e.g. no `check` branch, so `Unknown command`), the run stops at that `assert` with `AssertionError` | 8 | confirmed (prediction.md, Step 8 checks before the code, corrected at Investigate) |
 | A file name as a command-line word | `check FILE` takes the path from `args[2]`; `len(args) < 3` guards against no file name | 8 | used, not confirmed |
 | pytest (13.11) | `uv run pytest` finds every `test_...` function in `test_*.py` files, runs each one separately and reports a pass/fail count; one dot per passing test | pytest move | confirmed (prediction.md, pytest move, first run) |
-| One test per behaviour, named for it | Each `assert` gets its own `def test_<behaviour>() -> None:`; a failing test shows its name, and the other tests still run | pytest move | confirmed (prediction.md, pytest move, Modify 1 and Modify 2, corrected at Investigate) |
+| One test per behaviour, named for it | Each `assert` gets its own `def test_<behaviour>() -> None:`; a failing test shows its name, and the other tests still run (in `checks.py` the first failure hid every assert below it) | pytest move | confirmed (prediction.md, pytest move, Modify 1 and Modify 2, and Why one test per behaviour quiz Q1, corrected at Investigate) |
+| Each test builds its own data | A test makes what it needs inside itself (e.g. calls `count_by_group(PATH)`) instead of sharing a variable at the top of the file: it can run alone (`-k`), a crash stays in that test, and no test can change another's data | pytest quiz | confirmed (prediction.md, Why one test per behaviour quiz Q2, corrected at Investigate) |
 
 ## Seen before the rewrite (no longer in the code)
 
