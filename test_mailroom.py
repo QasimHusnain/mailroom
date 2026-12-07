@@ -1,4 +1,4 @@
-from mailroom import count_subscribers, count_by_group, run_command, count_joined_since, next_send, check_issue
+from mailroom import count_subscribers, count_by_group, run_command, count_joined_since, next_send, check_issue, check_subject
 
 PATH: str = "data/subscribers.csv"
 
@@ -152,3 +152,34 @@ def test_send_without_dry_run_says_not_built() -> None:
 
 def test_send_dry_run_without_file_name_says_missing_file_name() -> None:
     assert run_command(["mailroom.py", "send", "--dry-run"]) == "Missing file name"
+
+
+# Step 10 cases (from the user):
+# check_subject(issue_text) returns a list of problems, empty when the subject is fine.
+#   a subject of 50 characters or fewer -> no problems
+#   a subject of 51 characters          -> one problem, too long
+#   an empty subject                    -> one problem, empty
+#   a subject of only spaces            -> one problem, empty
+#   no Subject line at all              -> one problem, missing
+def test_short_subject_has_no_problems() -> None:
+    assert check_subject("Subject: Safe Plumbing and Heating Ltd opens Monday\n\nBook your boiler service.") == []
+
+
+def test_subject_of_50_characters_has_no_problems() -> None:
+    assert check_subject("Subject: Your boiler service is booked for Monday at 10 am.\n\nBook your boiler service.") == []
+
+
+def test_subject_of_51_characters_is_too_long() -> None:
+    assert check_subject("Subject: Your boiler service is booked for Tuesday at 10 am.\n\nBook your boiler service.") == ["too long"]
+
+
+def test_empty_subject_is_empty() -> None:
+    assert check_subject("Subject:\n\nBook your boiler service.") == ["empty"]
+
+
+def test_subject_of_only_spaces_is_empty() -> None:
+    assert check_subject("Subject:    \n\nBook your boiler service.") == ["empty"]
+
+
+def test_no_subject_line_is_missing() -> None:
+    assert check_subject("Book your boiler service.") == ["missing"]
