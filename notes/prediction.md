@@ -327,3 +327,23 @@ Before running any code, write your guess here. After running it, add what actua
 **Q1, if the landlord assert (3rd) failed in the old `checks.py`, what would you learn about the 21 asserts below it?** My answer: it prints `1 failed, 23 passed` with the failing test's name. That is what pytest does, not `checks.py`. In `checks.py` the run stops at the first `AssertionError`, so the 21 below never run and you learn nothing about them, and you get no behaviour name, only a line number.
 
 **Q2, why does each group test call `count_by_group(PATH)` itself instead of sharing one `groups` variable at the top?** My answer: each group may have different values. No: all three get the same dict (all values 8); the separate `assert` and name already cover the different groups. The reason is that each test builds what it needs by itself: it can run alone (`uv run pytest -k landlord`), a crash in `count_by_group` fails only those 3 tests (at the top of the file it would stop pytest loading the file, so all 24 would error), and no test can change data another test uses.
+
+## Step 9: tests before the code
+
+**Command:** `uv run pytest` (5 new `send` tests added, no `send` branch in `run_command` yet)
+
+**My prediction:** 27 pass, 2 fail.
+
+**Actual result:** `5 failed, 24 passed`. All five new tests failed with `AssertionError`, each showing `'Unknown command'` against the expected text.
+
+**Was I right?** Partly. The 24 old tests passed and the new ones failed, but all 5 failed, not 2: every new test starts with the word `send`, `run_command` has no `send` branch, so each one falls to the last line and gets `Unknown command`. The total is 29 (24 + 5), so 27 + 2 could only be right if 3 new tests passed with no code.
+
+## Step 9: tests after the code
+
+**Command:** `uv run pytest` (with the `send` branch in `run_command`)
+
+**My prediction:** 29 pass.
+
+**Actual result:** `collected 29 items`, 29 dots, `29 passed in 0.26s`.
+
+**Was I right?** Yes. (The agent had shown "29 pass" on a button before I guessed, so this guess was not fully my own.)

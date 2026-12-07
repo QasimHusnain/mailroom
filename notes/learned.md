@@ -61,6 +61,9 @@ Status:
 | pytest (13.11) | `uv run pytest` finds every `test_...` function in `test_*.py` files, runs each one separately and reports a pass/fail count; one dot per passing test | pytest move | confirmed (prediction.md, pytest move, first run) |
 | One test per behaviour, named for it | Each `assert` gets its own `def test_<behaviour>() -> None:`; a failing test shows its name, and the other tests still run (in `checks.py` the first failure hid every assert below it) | pytest move | confirmed (prediction.md, pytest move, Modify 1 and Modify 2, and Why one test per behaviour quiz Q1, corrected at Investigate) |
 | Each test builds its own data | A test makes what it needs inside itself (e.g. calls `count_by_group(PATH)`) instead of sharing a variable at the top of the file: it can run alone (`-k`), a crash stays in that test, and no test can change another's data | pytest quiz | confirmed (prediction.md, Why one test per behaviour quiz Q2, corrected at Investigate) |
+| A missing branch fails every test that needs it | With no `send` branch, every `send` test falls to the last line and gets `Unknown command`, so all 5 new tests fail, not some; count the total first (24 + 5 = 29) | 9 | confirmed (prediction.md, Step 9 tests before the code, corrected at Investigate) |
+| `--dry-run` flag | `send FILE --dry-run` checks the issue, then returns "Would send to N subscribers on DATE" and sends nothing; `not "--dry-run" in args` is true when the flag is missing | 9 | used, not confirmed |
+| A flag where the file name should be | `send --dry-run` has 3 words, so `len(args) < 3` is not enough; `args[2].startswith("--")` catches a flag sitting in the file-name place | 9 | used, not confirmed |
 
 ## Seen before the rewrite (no longer in the code)
 
@@ -88,4 +91,4 @@ Likely concepts for the coming steps. Confirm each one when its step starts.
 | Raising errors (`raise`) | Recipient guard must stop with an error before sending | sender |
 | Reading `.env` values | `ALLOWED_RECIPIENTS` and the API key live in `.env` | sender |
 | Sending through a practice mail server | Resend test addresses or Mailpit (you choose before building) | sender |
-| Flags like `--dry-run` in `sys.argv` | `sys.argv` is known; a flag is just another word to look for. Your idea for its output: "Would send to N subscribers on DATE" | dry run |
+| Real `send` without `--dry-run` | It returns "Sending is not built so use dry-run" for now; Step 9 Modify was skipped, so no change to the `send` code has been tried yet | sender |

@@ -123,6 +123,25 @@ def run_command(args: list[str]) -> str:
         issue_path: str = args[2]
         issue_text: str = Path(issue_path).read_text(encoding="utf-8")
         return check_issue(issue_text)
+    if word == "send":
+        if len(args) < 3:
+            return "Missing file name"
+        send_path: str = args[2]
+        if send_path.startswith("--"):
+            return "Missing file name"
+        if not "--dry-run" in args:
+            return "Sending is not built so use dry-run"
+        send_text: str = Path(send_path).read_text(encoding="utf-8")
+        result: str = check_issue(send_text)
+        if result != "OK":
+            return result
+        if "--run-date" in args:
+            send_position: int = args.index("--run-date")
+            send_run_date: str = args[send_position + 1]
+        else:
+            send_run_date = str(date.today())
+        send_total: int = count_subscribers(PATH)
+        return "Would send to " + str(send_total) + " subscribers on " + next_send(send_run_date)
     return "Unknown command"
 
 
