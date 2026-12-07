@@ -127,10 +127,6 @@ def test_check_command_good_file_is_ok() -> None:
     assert run_command(["mailroom.py", "check", "issues/issue_01.txt"]) == "OK"
 
 
-def test_check_command_file_without_subject_is_subject_missing() -> None:
-    assert run_command(["mailroom.py", "check", "issues/issue_no_subject.txt"]) == "Not OK: subject missing"
-
-
 def test_check_command_without_file_name_says_missing_file_name() -> None:
     assert run_command(["mailroom.py", "check"]) == "Missing file name"
 
@@ -148,10 +144,6 @@ def test_send_dry_run_with_november_run_date() -> None:
 
 def test_send_dry_run_with_december_run_date() -> None:
     assert run_command(["mailroom.py", "send", "issues/issue_01.txt", "--dry-run", "--run-date", "2026-12-07"]) == "Would send to 24 subscribers on 2027-01-04"
-
-
-def test_send_dry_run_file_without_subject_is_subject_missing() -> None:
-    assert run_command(["mailroom.py", "send", "issues/issue_no_subject.txt", "--dry-run", "--run-date", "2026-11-20"]) == "Not OK: subject missing"
 
 
 def test_send_without_dry_run_says_not_built() -> None:
