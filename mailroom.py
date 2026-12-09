@@ -143,6 +143,12 @@ def find_problems(issue_text: str) -> list[str]:
     return problems
 
 
+def check_exit_code(output: str) -> int:
+    if output == "OK":
+        return 0
+    return 1
+
+
 def run_command(args: list[str]) -> str:
     if len(args) < 2:
         return ""
@@ -180,7 +186,15 @@ def run_command(args: list[str]) -> str:
             return "Missing file name"
         issue_path: str = args[2]
         issue_text: str = Path(issue_path).read_text(encoding="utf-8")
-        return check_issue(issue_text)
+        problems: list[str] = find_problems(issue_text)
+        if problems == []:
+            return "OK"
+        report: str = ""
+        for problem in problems:
+            if report != "":
+                report = report + "\n"
+            report = report + problem
+        return report
     if word == "send":
         if len(args) < 3:
             return "Missing file name"
@@ -207,3 +221,5 @@ if __name__ == "__main__":
     output: str = run_command(sys.argv)
     if output != "":
         print(output)
+    if len(sys.argv) > 1 and sys.argv[1] == "check":
+        sys.exit(check_exit_code(output))

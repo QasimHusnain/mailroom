@@ -397,3 +397,33 @@ Before running any code, write your guess here. After running it, add what actua
 **Actual result:** `1 failed, 41 passed`. `test_issue_01_has_no_problems` failed: `assert ['preview too long'] == []`. The issue_01 preview is 81 characters.
 
 **Was I right?** Partly. 1 fail matched. But `len()` on text counts characters, not words, so the 81-character preview is over the 80 limit.
+
+## Step 12: exit code demo
+
+**Code:** `print("checking the issue")`, then `sys.exit(1)`, then `print("all done")`; then `echo $LASTEXITCODE` in PowerShell.
+
+**My prediction:** `all done` will be printed.
+
+**Actual result:** `checking the issue`, then `1`. `all done` was not printed.
+
+**Was I right?** No. `sys.exit(1)` stops the program on that line, so `all done` never printed. The exit code was 1.
+
+## Step 12: tests before the code
+
+**Command:** `uv run pytest` (4 new tests, `check_exit_code` in the import line, not in `mailroom.py` yet)
+
+**My prediction:** import error on `check_exit_code`, no tests run.
+
+**Actual result:** `collected 0 items / 1 error`. `ImportError: cannot import name 'check_exit_code' from 'mailroom'` at `test_mailroom.py:3`.
+
+**Was I right?** Yes.
+
+## Step 12: tests after the code (with the 6 footer position tests added)
+
+**Command:** `uv run pytest` (Step 12 code in `mailroom.py`; 6 footer position tests in `test_mailroom.py`, no footer position code yet)
+
+**My prediction:** the 6 footer tests fail, all the others pass.
+
+**Actual result:** `collected 52 items`, `4 failed, 48 passed`. Failed: footer at top, blank line between footer lines, footer lines swapped, text after footer. Passed: blank lines after footer, spaces-only line after footer. Each failure: `assert [] == ['footer missing']`.
+
+**Was I right?** Partly. The Step 12 tests all passed, but only 4 of the 6 footer tests failed, not 6.
