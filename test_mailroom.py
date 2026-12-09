@@ -449,3 +449,94 @@ def test_spaces_only_line_after_footer_has_no_problems() -> None:
     text = text + "Unsubscribe: {{unsubscribe_url}}\n"
     text = text + "   \n"
     assert find_problems(text) == []
+
+
+# Sign-off position rule (from the user, after the issue-check test):
+# Rule: when the footer is in place, the last non-blank line before the footer
+# must be the sign-off "Safe Plumbing and Heating Ltd" (only blank lines between them).
+# If not, the problem is "no sign-off". When the footer is missing, only the
+# footer problem is reported for the end of the file.
+#   sign-off near the top, link line just before the footer -> ["no sign-off"]
+#   another line between the sign-off and the footer        -> ["no sign-off"]
+#   two blank lines between the sign-off and the footer     -> []
+def test_sign_off_near_top_is_no_sign_off() -> None:
+    text: str = "Subject: Boiler service booking opens Monday\n"
+    text = text + "Preview: Book your boiler service before the cold.\n"
+    text = text + "\n"
+    text = text + "Hi {{first_name}},\n"
+    text = text + "Safe Plumbing and Heating Ltd\n"
+    text = text + "\n"
+    text = text + "[Book your boiler service](https://safeplumbingandheating.example/boiler-service)\n"
+    text = text + "\n"
+    text = text + "You're getting this because you are a Safe Plumbing and Heating Ltd customer.\n"
+    text = text + "Unsubscribe: {{unsubscribe_url}}\n"
+    assert find_problems(text) == ["no sign-off"]
+
+
+def test_line_between_sign_off_and_footer_is_no_sign_off() -> None:
+    text: str = "Subject: Boiler service booking opens Monday\n"
+    text = text + "Preview: Book your boiler service before the cold.\n"
+    text = text + "\n"
+    text = text + "Hi {{first_name}},\n"
+    text = text + "\n"
+    text = text + "[Book your boiler service](https://safeplumbingandheating.example/boiler-service)\n"
+    text = text + "\n"
+    text = text + "Safe Plumbing and Heating Ltd\n"
+    text = text + "Call us any time.\n"
+    text = text + "\n"
+    text = text + "You're getting this because you are a Safe Plumbing and Heating Ltd customer.\n"
+    text = text + "Unsubscribe: {{unsubscribe_url}}\n"
+    assert find_problems(text) == ["no sign-off"]
+
+
+def test_blank_lines_between_sign_off_and_footer_have_no_problems() -> None:
+    text: str = "Subject: Boiler service booking opens Monday\n"
+    text = text + "Preview: Book your boiler service before the cold.\n"
+    text = text + "\n"
+    text = text + "Hi {{first_name}},\n"
+    text = text + "\n"
+    text = text + "[Book your boiler service](https://safeplumbingandheating.example/boiler-service)\n"
+    text = text + "\n"
+    text = text + "Safe Plumbing and Heating Ltd\n"
+    text = text + "\n"
+    text = text + "\n"
+    text = text + "You're getting this because you are a Safe Plumbing and Heating Ltd customer.\n"
+    text = text + "Unsubscribe: {{unsubscribe_url}}\n"
+    assert find_problems(text) == []
+
+
+# Greeting line rule (from the user, after the issue-check test):
+# Rule: the greeting line is the first non-blank line after the Preview line,
+# and it must contain {{first_name}}. If not, the problem is "no first_name".
+#   "Hi there," as greeting, {{first_name}} later in the body -> ["no first_name"]
+#   "Hello {{first_name}}," as greeting                       -> []
+def test_first_name_only_in_body_is_no_first_name() -> None:
+    text: str = "Subject: Boiler service booking opens Monday\n"
+    text = text + "Preview: Book your boiler service before the cold.\n"
+    text = text + "\n"
+    text = text + "Hi there,\n"
+    text = text + "\n"
+    text = text + "Thanks {{first_name}} for staying with us.\n"
+    text = text + "\n"
+    text = text + "[Book your boiler service](https://safeplumbingandheating.example/boiler-service)\n"
+    text = text + "\n"
+    text = text + "Safe Plumbing and Heating Ltd\n"
+    text = text + "\n"
+    text = text + "You're getting this because you are a Safe Plumbing and Heating Ltd customer.\n"
+    text = text + "Unsubscribe: {{unsubscribe_url}}\n"
+    assert find_problems(text) == ["no first_name"]
+
+
+def test_hello_first_name_greeting_has_no_problems() -> None:
+    text: str = "Subject: Boiler service booking opens Monday\n"
+    text = text + "Preview: Book your boiler service before the cold.\n"
+    text = text + "\n"
+    text = text + "Hello {{first_name}},\n"
+    text = text + "\n"
+    text = text + "[Book your boiler service](https://safeplumbingandheating.example/boiler-service)\n"
+    text = text + "\n"
+    text = text + "Safe Plumbing and Heating Ltd\n"
+    text = text + "\n"
+    text = text + "You're getting this because you are a Safe Plumbing and Heating Ltd customer.\n"
+    text = text + "Unsubscribe: {{unsubscribe_url}}\n"
+    assert find_problems(text) == []
