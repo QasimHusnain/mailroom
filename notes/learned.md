@@ -1,6 +1,6 @@
 # What I have learned
 
-Baseline: the Agent Factory course up to and including lesson 13.11 (Tests first: the TDG loop). Updated from 13.8 to 13.10, then to 13.11, on 2026-12-05; rows below learned in Steps 1–5 were added when the baseline was still 13.8, and Step 6–7 rows when it was 13.10.
+Baseline: the Agent Factory course up to and including lesson 13.12 (Judgment). Updated from 13.8 to 13.10, then to 13.11, on 2026-12-05, and to 13.12 on 2026-12-09; rows below learned in Steps 1–5 were added when the baseline was still 13.8, and Step 6–7 rows when it was 13.10.
 This file tracks what this project has added on top of that. The agent updates it at the moments listed in `AGENTS.md` (section 4, "Learning log").
 
 Status:

@@ -36,10 +36,10 @@ Read this whole file before doing anything. These rules apply to every change.
 
 ## 4. How the user learns (very important)
 
-The user is learning Python. They know everything up to and including lesson 13.11 (Tests first: the TDG loop):
-https://agentfactory.panaversity.org/building-ai-workers/programming-fundamentals/tests-first/
+The user is learning Python. They know everything up to and including lesson 13.12 (Judgment):
+https://agentfactory.panaversity.org/building-ai-workers/programming-fundamentals/judgment/
 
-This includes 13.8 (Text from a file), 13.9 (Dates: `date`, `date.fromisoformat()`, `timedelta`), 13.10 (reading a traceback: the error is on the last line, the failing line is just above it, trace the bad value back to where it was made) and 13.11 (Test-Driven Generation: pick the cases and expected answers first, watch the tests fail for the right reason, commit the failing tests first and check the agent never edited them; green tests only prove the chosen cases, so pick edge cases like month ends, year ends and leap days). 13.11 shows tests with pytest, and this project uses pytest too (the user chose it on 2026-12-05; it replaced the old `checks.py`).
+This includes 13.8 (Text from a file), 13.9 (Dates: `date`, `date.fromisoformat()`, `timedelta`), 13.10 (reading a traceback: the error is on the last line, the failing line is just above it, trace the bad value back to where it was made) and 13.11 (Test-Driven Generation: pick the cases and expected answers first, watch the tests fail for the right reason, commit the failing tests first and check the agent never edited them; green tests only prove the chosen cases, so pick edge cases like month ends, year ends and leap days) and 13.12 (Judgment: how closely to check code depends on what a mistake would cost and how often the code runs; spot the lines that carry a business rule; red-team your tests with bad inputs such as `int("")` raising `ValueError`; turn a vague goal into rules written as sentences plus typed signatures; no new Python features). 13.11 shows tests with pytest, and this project uses pytest too (the user chose it on 2026-12-05; it replaced the old `checks.py`).
 
 - Before writing code, list in short form **what the user already knows** that the project will use.
 - When a step needs something **new** (not covered up to that lesson), stop before writing it and give:
