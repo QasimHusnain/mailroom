@@ -341,3 +341,111 @@ def test_exit_code_for_problems_is_1() -> None:
 
 def test_exit_code_for_missing_file_name_is_1() -> None:
     assert check_exit_code("Missing file name") == 1
+
+
+# Footer position rule (from the user):
+# Rule: the footer comes last. Ignoring blank lines at the end of the file,
+# the last two lines must be, in this order:
+#   1. a line that starts "You're getting this because you are a Safe Plumbing and Heating Ltd customer"
+#   2. a line that contains "Unsubscribe: {{unsubscribe_url}}"
+# No blank line between them. If not, the problem is "footer missing".
+# A line holding only spaces counts as blank.
+#   footer moved to the top, before the greeting   -> ["footer missing"]
+#   a blank line between the two footer lines      -> ["footer missing"]
+#   the two footer lines swapped                   -> ["footer missing"]
+#   three blank lines after the footer             -> []
+#   "Thanks for reading!" after the footer         -> ["footer missing"]
+#   a spaces-only line after the footer            -> []
+def test_footer_at_top_is_footer_missing() -> None:
+    text: str = "Subject: Boiler service booking opens Monday\n"
+    text = text + "Preview: Book your boiler service before the cold.\n"
+    text = text + "You're getting this because you are a Safe Plumbing and Heating Ltd customer.\n"
+    text = text + "Unsubscribe: {{unsubscribe_url}}\n"
+    text = text + "\n"
+    text = text + "Hi {{first_name}},\n"
+    text = text + "\n"
+    text = text + "[Book your boiler service](https://safeplumbingandheating.example/boiler-service)\n"
+    text = text + "\n"
+    text = text + "Safe Plumbing and Heating Ltd\n"
+    assert find_problems(text) == ["footer missing"]
+
+
+def test_blank_line_between_footer_lines_is_footer_missing() -> None:
+    text: str = "Subject: Boiler service booking opens Monday\n"
+    text = text + "Preview: Book your boiler service before the cold.\n"
+    text = text + "\n"
+    text = text + "Hi {{first_name}},\n"
+    text = text + "\n"
+    text = text + "[Book your boiler service](https://safeplumbingandheating.example/boiler-service)\n"
+    text = text + "\n"
+    text = text + "Safe Plumbing and Heating Ltd\n"
+    text = text + "\n"
+    text = text + "You're getting this because you are a Safe Plumbing and Heating Ltd customer.\n"
+    text = text + "\n"
+    text = text + "Unsubscribe: {{unsubscribe_url}}\n"
+    assert find_problems(text) == ["footer missing"]
+
+
+def test_footer_lines_swapped_is_footer_missing() -> None:
+    text: str = "Subject: Boiler service booking opens Monday\n"
+    text = text + "Preview: Book your boiler service before the cold.\n"
+    text = text + "\n"
+    text = text + "Hi {{first_name}},\n"
+    text = text + "\n"
+    text = text + "[Book your boiler service](https://safeplumbingandheating.example/boiler-service)\n"
+    text = text + "\n"
+    text = text + "Safe Plumbing and Heating Ltd\n"
+    text = text + "\n"
+    text = text + "Unsubscribe: {{unsubscribe_url}}\n"
+    text = text + "You're getting this because you are a Safe Plumbing and Heating Ltd customer.\n"
+    assert find_problems(text) == ["footer missing"]
+
+
+def test_blank_lines_after_footer_have_no_problems() -> None:
+    text: str = "Subject: Boiler service booking opens Monday\n"
+    text = text + "Preview: Book your boiler service before the cold.\n"
+    text = text + "\n"
+    text = text + "Hi {{first_name}},\n"
+    text = text + "\n"
+    text = text + "[Book your boiler service](https://safeplumbingandheating.example/boiler-service)\n"
+    text = text + "\n"
+    text = text + "Safe Plumbing and Heating Ltd\n"
+    text = text + "\n"
+    text = text + "You're getting this because you are a Safe Plumbing and Heating Ltd customer.\n"
+    text = text + "Unsubscribe: {{unsubscribe_url}}\n"
+    text = text + "\n"
+    text = text + "\n"
+    text = text + "\n"
+    assert find_problems(text) == []
+
+
+def test_text_after_footer_is_footer_missing() -> None:
+    text: str = "Subject: Boiler service booking opens Monday\n"
+    text = text + "Preview: Book your boiler service before the cold.\n"
+    text = text + "\n"
+    text = text + "Hi {{first_name}},\n"
+    text = text + "\n"
+    text = text + "[Book your boiler service](https://safeplumbingandheating.example/boiler-service)\n"
+    text = text + "\n"
+    text = text + "Safe Plumbing and Heating Ltd\n"
+    text = text + "\n"
+    text = text + "You're getting this because you are a Safe Plumbing and Heating Ltd customer.\n"
+    text = text + "Unsubscribe: {{unsubscribe_url}}\n"
+    text = text + "Thanks for reading!\n"
+    assert find_problems(text) == ["footer missing"]
+
+
+def test_spaces_only_line_after_footer_has_no_problems() -> None:
+    text: str = "Subject: Boiler service booking opens Monday\n"
+    text = text + "Preview: Book your boiler service before the cold.\n"
+    text = text + "\n"
+    text = text + "Hi {{first_name}},\n"
+    text = text + "\n"
+    text = text + "[Book your boiler service](https://safeplumbingandheating.example/boiler-service)\n"
+    text = text + "\n"
+    text = text + "Safe Plumbing and Heating Ltd\n"
+    text = text + "\n"
+    text = text + "You're getting this because you are a Safe Plumbing and Heating Ltd customer.\n"
+    text = text + "Unsubscribe: {{unsubscribe_url}}\n"
+    text = text + "   \n"
+    assert find_problems(text) == []
