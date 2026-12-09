@@ -347,3 +347,23 @@ Before running any code, write your guess here. After running it, add what actua
 **Actual result:** `collected 29 items`, 29 dots, `29 passed in 0.26s`.
 
 **Was I right?** Yes. (The agent had shown "29 pass" on a button before I guessed, so this guess was not fully my own.)
+
+## Step 10: tests before the code
+
+**Command:** `uv run pytest` (6 new `check_subject` tests added, `check_subject` in the import line, no `check_subject` in `mailroom.py` yet)
+
+**My prediction:** first 24 pass, 6 fail. Then changed to: it stops at line 1 with `ImportError`, no tests run.
+
+**Actual result:** `collected 0 items / 1 error`. `ImportError: cannot import name 'check_subject' from 'mailroom'` at `test_mailroom.py:1`. No test ran.
+
+**Was I right?** The second guess, yes. The first guess was wrong: a missing name in the import line stops the whole file loading, so none of the 30 tests run. (The run had already started when I changed my guess.)
+
+## Step 10: slicing demo
+
+**Code:** `first: str = "Subject: Boiler"`, then five prints.
+
+**My prediction:** `first[8]` an empty space; `first[8:]` `Boiler`; `first[8:].strip()` `B,o,i,l,e,r`; `len(first[8:].strip())` `6`; `first` `Subject: Boiler`.
+
+**Actual result:** a space; ` Boiler` (with a space in front); `Boiler`; `6`; `Subject: Boiler`.
+
+**Was I right?** Partly. Lines 1, 4 and 5 matched. Line 2: the slice starts AT position 8, and position 8 is the space, so the space is included. Line 3: `.strip()` only removes spaces from the two ends and gives back one text; it is `.split()` that cuts text into a list.

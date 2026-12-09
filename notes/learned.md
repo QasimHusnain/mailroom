@@ -64,6 +64,8 @@ Status:
 | A missing branch fails every test that needs it | With no `send` branch, every `send` test falls to the last line and gets `Unknown command`, so all 5 new tests fail, not some; count the total first (24 + 5 = 29) | 9 | confirmed (prediction.md, Step 9 tests before the code, corrected at Investigate) |
 | `--dry-run` flag | `send FILE --dry-run` checks the issue, then returns "Would send to N subscribers on DATE" and sends nothing; `not "--dry-run" in args` is true when the flag is missing | 9 | used, not confirmed |
 | A flag where the file name should be | `send --dry-run` has 3 words, so `len(args) < 3` is not enough; `args[2].startswith("--")` catches a flag sitting in the file-name place | 9 | used, not confirmed |
+| Slicing `text[8:]` | Gives a copy of the text from position 8 (counting from 0) to the end; `first[8:]` is everything after `Subject:`, including the space at position 8 | 10 | confirmed (prediction.md, Step 10 slicing demo, corrected at Investigate) |
+| `.strip()` is not `.split()` | `.strip()` removes spaces from the two ends and gives back one text; `.split()` cuts text into a list | 10 | confirmed (prediction.md, Step 10 slicing demo, corrected at Investigate) |
 
 ## Seen before the rewrite (no longer in the code)
 

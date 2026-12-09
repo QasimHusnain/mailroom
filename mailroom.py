@@ -85,6 +85,21 @@ def check_issue(text: str) -> str:
     return "OK"
 
 
+def check_subject(issue_text: str) -> list[str]:
+    problems: list[str] = []
+    lines: list[str] = issue_text.split("\n")
+    first: str = lines[0]
+    if not first.startswith("Subject:"):
+        problems.append("missing")
+        return problems
+    subject: str = first[8:].strip()
+    if subject == "":
+        problems.append("empty")
+    if len(subject) > 50:
+        problems.append("too long")
+    return problems
+
+
 def run_command(args: list[str]) -> str:
     if len(args) < 2:
         return ""
