@@ -1,4 +1,6 @@
-from mailroom import count_subscribers, count_by_group, run_command, count_joined_since, next_send, check_issue, check_subject
+from pathlib import Path
+
+from mailroom import count_subscribers, count_by_group, run_command, count_joined_since, next_send, check_issue, check_subject, find_problems
 
 PATH: str = "data/subscribers.csv"
 
@@ -183,3 +185,137 @@ def test_subject_of_only_spaces_is_empty() -> None:
 
 def test_no_subject_line_is_missing() -> None:
     assert check_subject("Book your boiler service.") == ["missing"]
+
+
+# Step 11 cases (from the user):
+# find_problems(issue_text) checks the rules in docs/email-rules.md and returns
+# a list of every problem, empty when the issue follows the rules.
+# Each problem is a few short words, e.g. "preview too long".
+# The footer is one check: any footer line missing is one problem.
+# Links are two checks: not exactly one link is one problem, and a link that
+# starts http:// (not https://) is another. An http:// link still counts as a link.
+#   issues/issue_01.md                                 -> no problems
+#   a preview of 91 characters                         -> one problem
+#   no {{first_name}} in the body                      -> one problem
+#   two links, one https:// and one http://            -> two problems
+#   no footer, and no greeting                         -> two problems
+#   no Preview line                                    -> one problem
+#   no link at all                                     -> one problem
+#   exactly one link, starting http://                 -> one problem
+#   no sign-off line before the footer                 -> one problem
+def test_issue_01_has_no_problems() -> None:
+    text: str = Path("issues/issue_01.md").read_text(encoding="utf-8")
+    assert find_problems(text) == []
+
+
+def test_preview_of_91_characters_is_one_problem() -> None:
+    text: str = "Subject: Boiler service booking opens Monday\n"
+    text = text + "Preview: Book your boiler service before the cold sets in. Early bookings get first choice of dates.\n"
+    text = text + "\n"
+    text = text + "Hi {{first_name}},\n"
+    text = text + "\n"
+    text = text + "[Book your boiler service](https://safeplumbingandheating.example/boiler-service)\n"
+    text = text + "\n"
+    text = text + "Safe Plumbing and Heating Ltd\n"
+    text = text + "\n"
+    text = text + "You're getting this because you are a Safe Plumbing and Heating Ltd customer.\n"
+    text = text + "Unsubscribe: {{unsubscribe_url}}\n"
+    assert len(find_problems(text)) == 1
+
+
+def test_no_first_name_in_body_is_one_problem() -> None:
+    text: str = "Subject: Boiler service booking opens Monday\n"
+    text = text + "Preview: Book your boiler service before the cold.\n"
+    text = text + "\n"
+    text = text + "Hi there,\n"
+    text = text + "\n"
+    text = text + "[Book your boiler service](https://safeplumbingandheating.example/boiler-service)\n"
+    text = text + "\n"
+    text = text + "Safe Plumbing and Heating Ltd\n"
+    text = text + "\n"
+    text = text + "You're getting this because you are a Safe Plumbing and Heating Ltd customer.\n"
+    text = text + "Unsubscribe: {{unsubscribe_url}}\n"
+    assert len(find_problems(text)) == 1
+
+
+def test_two_links_one_of_them_http_is_two_problems() -> None:
+    text: str = "Subject: Boiler service booking opens Monday\n"
+    text = text + "Preview: Book your boiler service before the cold.\n"
+    text = text + "\n"
+    text = text + "Hi {{first_name}},\n"
+    text = text + "\n"
+    text = text + "[Book your boiler service](https://safeplumbingandheating.example/boiler-service)\n"
+    text = text + "[Book a radiator check](http://safeplumbingandheating.example/radiators)\n"
+    text = text + "\n"
+    text = text + "Safe Plumbing and Heating Ltd\n"
+    text = text + "\n"
+    text = text + "You're getting this because you are a Safe Plumbing and Heating Ltd customer.\n"
+    text = text + "Unsubscribe: {{unsubscribe_url}}\n"
+    assert len(find_problems(text)) == 2
+
+
+def test_no_footer_and_no_greeting_is_two_problems() -> None:
+    text: str = "Subject: Boiler service booking opens Monday\n"
+    text = text + "Preview: Book your boiler service before the cold.\n"
+    text = text + "\n"
+    text = text + "[Book your boiler service](https://safeplumbingandheating.example/boiler-service)\n"
+    text = text + "\n"
+    text = text + "Safe Plumbing and Heating Ltd\n"
+    assert len(find_problems(text)) == 2
+
+
+def test_no_preview_line_is_one_problem() -> None:
+    text: str = "Subject: Boiler service booking opens Monday\n"
+    text = text + "\n"
+    text = text + "Hi {{first_name}},\n"
+    text = text + "\n"
+    text = text + "[Book your boiler service](https://safeplumbingandheating.example/boiler-service)\n"
+    text = text + "\n"
+    text = text + "Safe Plumbing and Heating Ltd\n"
+    text = text + "\n"
+    text = text + "You're getting this because you are a Safe Plumbing and Heating Ltd customer.\n"
+    text = text + "Unsubscribe: {{unsubscribe_url}}\n"
+    assert len(find_problems(text)) == 1
+
+
+def test_no_link_is_one_problem() -> None:
+    text: str = "Subject: Boiler service booking opens Monday\n"
+    text = text + "Preview: Book your boiler service before the cold.\n"
+    text = text + "\n"
+    text = text + "Hi {{first_name}},\n"
+    text = text + "\n"
+    text = text + "Call us to book your boiler service.\n"
+    text = text + "\n"
+    text = text + "Safe Plumbing and Heating Ltd\n"
+    text = text + "\n"
+    text = text + "You're getting this because you are a Safe Plumbing and Heating Ltd customer.\n"
+    text = text + "Unsubscribe: {{unsubscribe_url}}\n"
+    assert len(find_problems(text)) == 1
+
+
+def test_one_http_link_is_one_problem() -> None:
+    text: str = "Subject: Boiler service booking opens Monday\n"
+    text = text + "Preview: Book your boiler service before the cold.\n"
+    text = text + "\n"
+    text = text + "Hi {{first_name}},\n"
+    text = text + "\n"
+    text = text + "[Book your boiler service](http://safeplumbingandheating.example/boiler-service)\n"
+    text = text + "\n"
+    text = text + "Safe Plumbing and Heating Ltd\n"
+    text = text + "\n"
+    text = text + "You're getting this because you are a Safe Plumbing and Heating Ltd customer.\n"
+    text = text + "Unsubscribe: {{unsubscribe_url}}\n"
+    assert len(find_problems(text)) == 1
+
+
+def test_no_sign_off_is_one_problem() -> None:
+    text: str = "Subject: Boiler service booking opens Monday\n"
+    text = text + "Preview: Book your boiler service before the cold.\n"
+    text = text + "\n"
+    text = text + "Hi {{first_name}},\n"
+    text = text + "\n"
+    text = text + "[Book your boiler service](https://safeplumbingandheating.example/boiler-service)\n"
+    text = text + "\n"
+    text = text + "You're getting this because you are a Safe Plumbing and Heating Ltd customer.\n"
+    text = text + "Unsubscribe: {{unsubscribe_url}}\n"
+    assert len(find_problems(text)) == 1
