@@ -437,3 +437,13 @@ Before running any code, write your guess here. After running it, add what actua
 **Actual result:** `52 passed`. `issue_01.md` splits into 17 items; `last_index` is 15, the line `Safe Plumbing and Heating Ltd, {{company_address}} · Unsubscribe: {{unsubscribe_url}}`; the last item (16) is `""`.
 
 **Was I right?** Yes.
+
+## Rename issue_01.md to issue-01.md
+
+**Command:** `uv run pytest` (file renamed with `git mv`, the 5 test paths changed to `issues/issue-01.md`)
+
+**My prediction:** all 52 pass.
+
+**Actual result:** `52 passed`.
+
+**Was I right?** Yes.

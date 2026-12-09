@@ -126,7 +126,7 @@ def test_tap_inside_another_word_is_out_of_scope() -> None:
 # "check FILE" reads the file named after "check" and returns exactly what check_issue returns for its text.
 # "check" with no file name returns "Missing file name".
 def test_check_command_good_file_is_ok() -> None:
-    assert run_command(["mailroom.py", "check", "issues/issue_01.md"]) == "OK"
+    assert run_command(["mailroom.py", "check", "issues/issue-01.md"]) == "OK"
 
 
 def test_check_command_without_file_name_says_missing_file_name() -> None:
@@ -141,15 +141,15 @@ def test_check_command_without_file_name_says_missing_file_name() -> None:
 # "send FILE" without "--dry-run" returns "Sending is not built so use dry-run".
 # "send --dry-run" with no file name returns "Missing file name".
 def test_send_dry_run_with_november_run_date() -> None:
-    assert run_command(["mailroom.py", "send", "issues/issue_01.md", "--dry-run", "--run-date", "2026-11-20"]) == "Would send to 24 subscribers on 2026-12-07"
+    assert run_command(["mailroom.py", "send", "issues/issue-01.md", "--dry-run", "--run-date", "2026-11-20"]) == "Would send to 24 subscribers on 2026-12-07"
 
 
 def test_send_dry_run_with_december_run_date() -> None:
-    assert run_command(["mailroom.py", "send", "issues/issue_01.md", "--dry-run", "--run-date", "2026-12-07"]) == "Would send to 24 subscribers on 2027-01-04"
+    assert run_command(["mailroom.py", "send", "issues/issue-01.md", "--dry-run", "--run-date", "2026-12-07"]) == "Would send to 24 subscribers on 2027-01-04"
 
 
 def test_send_without_dry_run_says_not_built() -> None:
-    assert run_command(["mailroom.py", "send", "issues/issue_01.md"]) == "Sending is not built so use dry-run"
+    assert run_command(["mailroom.py", "send", "issues/issue-01.md"]) == "Sending is not built so use dry-run"
 
 
 def test_send_dry_run_without_file_name_says_missing_file_name() -> None:
@@ -194,7 +194,7 @@ def test_no_subject_line_is_missing() -> None:
 # The footer is one check: any footer line missing is one problem.
 # Links are two checks: not exactly one link is one problem, and a link that
 # starts http:// (not https://) is another. An http:// link still counts as a link.
-#   issues/issue_01.md                                 -> no problems
+#   issues/issue-01.md                                 -> no problems
 #   a preview of 91 characters                         -> one problem
 #   no {{first_name}} in the body                      -> one problem
 #   two links, one https:// and one http://            -> two problems
@@ -204,7 +204,7 @@ def test_no_subject_line_is_missing() -> None:
 #   exactly one link, starting http://                 -> one problem
 #   no sign-off line before the footer                 -> one problem
 def test_issue_01_has_no_problems() -> None:
-    text: str = Path("issues/issue_01.md").read_text(encoding="utf-8")
+    text: str = Path("issues/issue-01.md").read_text(encoding="utf-8")
     assert find_problems(text) == []
 
 
