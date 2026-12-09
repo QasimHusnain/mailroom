@@ -507,7 +507,8 @@ def test_blank_lines_between_sign_off_and_footer_have_no_problems() -> None:
 
 # Greeting line rule (from the user, after the issue-check test):
 # Rule: the greeting line is the first non-blank line after the Preview line,
-# and it must contain {{first_name}}. If not, the problem is "no first_name".
+# skipping the two footer lines, and it must contain {{first_name}}.
+# If not, the problem is "no first_name".
 #   "Hi there," as greeting, {{first_name}} later in the body -> ["no first_name"]
 #   "Hello {{first_name}}," as greeting                       -> []
 def test_first_name_only_in_body_is_no_first_name() -> None:

@@ -116,7 +116,15 @@ def find_problems(issue_text: str) -> list[str]:
         if len(preview) > 90:
             problems.append("preview too long")
 
-    if not "{{first_name}}" in issue_text:
+    greeting: str = ""
+    greeting_index: int = 2
+    while greeting_index < len(lines) and greeting == "":
+        line_text: str = lines[greeting_index].strip()
+        is_footer: bool = line_text.startswith("You're getting this because you are a Safe Plumbing and Heating Ltd customer") or "Unsubscribe: {{unsubscribe_url}}" in line_text
+        if not is_footer:
+            greeting = line_text
+        greeting_index = greeting_index + 1
+    if not "{{first_name}}" in greeting:
         problems.append("no first_name")
 
     http_links: int = len(issue_text.split("](http://")) - 1
@@ -135,14 +143,20 @@ def find_problems(issue_text: str) -> list[str]:
         if line.strip() != "":
             last_index = position
         position = position + 1
-    if not has_sign_off:
-        problems.append("no sign-off")
 
     has_footer_line: bool = False
     has_unsubscribe: bool = False
     if last_index >= 1:
         has_footer_line = lines[last_index - 1].startswith("You're getting this because you are a Safe Plumbing and Heating Ltd customer")
         has_unsubscribe = "Unsubscribe: {{unsubscribe_url}}" in lines[last_index]
+
+    if has_footer_line and has_unsubscribe:
+        sign_off_index: int = last_index - 2
+        while sign_off_index >= 0 and lines[sign_off_index].strip() == "":
+            sign_off_index = sign_off_index - 1
+        has_sign_off = sign_off_index >= 0 and lines[sign_off_index].strip() == "Safe Plumbing and Heating Ltd"
+    if not has_sign_off:
+        problems.append("no sign-off")
     if not has_footer_line or not has_unsubscribe:
         problems.append("footer missing")
     return problems

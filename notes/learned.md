@@ -74,6 +74,8 @@ Status:
 | Exit code only for `check` | `if len(sys.argv) > 1 and sys.argv[1] == "check":` runs `sys.exit(check_exit_code(output))`: exit 0 for `OK`, 1 for anything else | 12 | used, not confirmed |
 | Remembering a position with a counter | `position` goes up by 1 for every line; `last_index = position` runs only on non-blank lines, so after the loop it holds the last non-blank line (15 in issue_01.md, not the `""` item at 16) | 13 | confirmed (prediction.md, Step 13 tests after the code) |
 | Index arithmetic `lines[last_index - 1]` | The line just before the last non-blank one; `if last_index >= 1:` keeps it from going below 0 | 13 | used, not confirmed |
+| `while` with `and` to scan lines | `while index < len(lines) and greeting == "":` walks forward to the greeting line; `while index >= 0 and lines[index].strip() == "":` walks back past blank lines to the sign-off. The first half stops it running off the list | 14 | used, not confirmed |
+| A `bool` from a comparison | `has_sign_off = index >= 0 and lines[index].strip() == "..."` stores `True` or `False` directly, no `if` needed | 14 | used, not confirmed |
 | `.strip()` is not `.split()` | `.strip()` removes spaces from the two ends and gives back one text; `.split()` cuts text into a list | 10 | confirmed (prediction.md, Step 10 slicing demo, corrected at Investigate) |
 
 ## Seen before the rewrite (no longer in the code)
