@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from mailroom import count_subscribers, count_by_group, run_command, count_joined_since, next_send, check_issue, check_subject, find_problems
+from mailroom import count_subscribers, count_by_group, run_command, count_joined_since, next_send, check_issue, check_subject, find_problems, check_exit_code
 
 PATH: str = "data/subscribers.csv"
 
@@ -319,3 +319,25 @@ def test_no_sign_off_is_one_problem() -> None:
     text = text + "You're getting this because you are a Safe Plumbing and Heating Ltd customer.\n"
     text = text + "Unsubscribe: {{unsubscribe_url}}\n"
     assert len(find_problems(text)) == 1
+
+
+# Step 12 rule (from the user):
+# "check FILE" prints every problem on its own line and exits 1,
+# or prints "OK" and exits 0.
+# "check" with no file name prints "Missing file name" and exits 1.
+# check_exit_code(output) gives the exit code: 0 for "OK", 1 for anything else.
+# issues/broken_issue.md is issue_01 with "Hi there," and an http:// link.
+def test_check_command_broken_file_lists_each_problem() -> None:
+    assert run_command(["mailroom.py", "check", "issues/broken_issue.md"]) == "no first_name\nlink not https"
+
+
+def test_exit_code_for_ok_is_0() -> None:
+    assert check_exit_code("OK") == 0
+
+
+def test_exit_code_for_problems_is_1() -> None:
+    assert check_exit_code("no first_name\nlink not https") == 1
+
+
+def test_exit_code_for_missing_file_name_is_1() -> None:
+    assert check_exit_code("Missing file name") == 1
