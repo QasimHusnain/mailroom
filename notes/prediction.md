@@ -427,3 +427,13 @@ Before running any code, write your guess here. After running it, add what actua
 **Actual result:** `collected 52 items`, `4 failed, 48 passed`. Failed: footer at top, blank line between footer lines, footer lines swapped, text after footer. Passed: blank lines after footer, spaces-only line after footer. Each failure: `assert [] == ['footer missing']`.
 
 **Was I right?** Partly. The Step 12 tests all passed, but only 4 of the 6 footer tests failed, not 6.
+
+## Step 13: tests after the code
+
+**Command:** `uv run pytest` (footer position code in `find_problems`), then a small script printing `last_index` for `issues/issue_01.md`
+
+**My prediction:** all 52 pass; `last_index` is the position of the `Unsubscribe` line, not the empty `""` item at the end.
+
+**Actual result:** `52 passed`. `issue_01.md` splits into 17 items; `last_index` is 15, the line `Safe Plumbing and Heating Ltd, {{company_address}} · Unsubscribe: {{unsubscribe_url}}`; the last item (16) is `""`.
+
+**Was I right?** Yes.

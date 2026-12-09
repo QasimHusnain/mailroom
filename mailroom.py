@@ -127,17 +127,22 @@ def find_problems(issue_text: str) -> list[str]:
         problems.append("link not https")
 
     has_sign_off: bool = False
-    has_footer_line: bool = False
-    has_unsubscribe: bool = False
+    last_index: int = -1
+    position: int = 0
     for line in lines:
         if line.strip() == "Safe Plumbing and Heating Ltd":
             has_sign_off = True
-        if line.startswith("You're getting this because you are a Safe Plumbing and Heating Ltd customer"):
-            has_footer_line = True
-        if "Unsubscribe: {{unsubscribe_url}}" in line:
-            has_unsubscribe = True
+        if line.strip() != "":
+            last_index = position
+        position = position + 1
     if not has_sign_off:
         problems.append("no sign-off")
+
+    has_footer_line: bool = False
+    has_unsubscribe: bool = False
+    if last_index >= 1:
+        has_footer_line = lines[last_index - 1].startswith("You're getting this because you are a Safe Plumbing and Heating Ltd customer")
+        has_unsubscribe = "Unsubscribe: {{unsubscribe_url}}" in lines[last_index]
     if not has_footer_line or not has_unsubscribe:
         problems.append("footer missing")
     return problems

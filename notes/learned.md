@@ -72,6 +72,8 @@ Status:
 | Exit codes and `sys.exit(n)` | Every program ends with a number: 0 means it worked, any other number means something went wrong; `sys.exit(n)` stops the program on that line with exit code `n`. PowerShell shows the last one with `$LASTEXITCODE` | 12 (learn) | confirmed (prediction.md, Step 12 exit code demo, corrected at Investigate) |
 | Building a report line by line | `report = report + "\n"` before each problem except the first, so `check FILE` prints one problem per line with no blank line at the top | 12 | used, not confirmed |
 | Exit code only for `check` | `if len(sys.argv) > 1 and sys.argv[1] == "check":` runs `sys.exit(check_exit_code(output))`: exit 0 for `OK`, 1 for anything else | 12 | used, not confirmed |
+| Remembering a position with a counter | `position` goes up by 1 for every line; `last_index = position` runs only on non-blank lines, so after the loop it holds the last non-blank line (15 in issue_01.md, not the `""` item at 16) | 13 | confirmed (prediction.md, Step 13 tests after the code) |
+| Index arithmetic `lines[last_index - 1]` | The line just before the last non-blank one; `if last_index >= 1:` keeps it from going below 0 | 13 | used, not confirmed |
 | `.strip()` is not `.split()` | `.strip()` removes spaces from the two ends and gives back one text; `.split()` cuts text into a list | 10 | confirmed (prediction.md, Step 10 slicing demo, corrected at Investigate) |
 
 ## Seen before the rewrite (no longer in the code)
@@ -96,7 +98,6 @@ Likely concepts for the coming steps. Confirm each one when its step starts.
 | ------- | --------------------- | ---- |
 | `FileNotFoundError` | `check issues/nope.txt` would stop with it; Step 8 Modify was skipped, so this is still to try | later |
 | Reading a real traceback from bad data | A hand-typed `2026-02-30` now reaches `date.fromisoformat` through `subscribers --since-days`; Step 6 Modify was skipped, so this is still to try | later |
-| Footer position rule | The footer must be the last two non-blank lines; 4 of the 6 footer tests fail so far (Step 12 test run) | 13 |
 | `isinstance()` | Checking a value's data type in an `assert` (not in the book up to 13.11) | later |
 | Raising errors (`raise`) | Recipient guard must stop with an error before sending | sender |
 | Reading `.env` values | `ALLOWED_RECIPIENTS` and the API key live in `.env` | sender |
