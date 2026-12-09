@@ -124,7 +124,7 @@ def test_tap_inside_another_word_is_out_of_scope() -> None:
 # "check FILE" reads the file named after "check" and returns exactly what check_issue returns for its text.
 # "check" with no file name returns "Missing file name".
 def test_check_command_good_file_is_ok() -> None:
-    assert run_command(["mailroom.py", "check", "issues/issue_01.txt"]) == "OK"
+    assert run_command(["mailroom.py", "check", "issues/issue_01.md"]) == "OK"
 
 
 def test_check_command_without_file_name_says_missing_file_name() -> None:
@@ -139,15 +139,15 @@ def test_check_command_without_file_name_says_missing_file_name() -> None:
 # "send FILE" without "--dry-run" returns "Sending is not built so use dry-run".
 # "send --dry-run" with no file name returns "Missing file name".
 def test_send_dry_run_with_november_run_date() -> None:
-    assert run_command(["mailroom.py", "send", "issues/issue_01.txt", "--dry-run", "--run-date", "2026-11-20"]) == "Would send to 24 subscribers on 2026-12-07"
+    assert run_command(["mailroom.py", "send", "issues/issue_01.md", "--dry-run", "--run-date", "2026-11-20"]) == "Would send to 24 subscribers on 2026-12-07"
 
 
 def test_send_dry_run_with_december_run_date() -> None:
-    assert run_command(["mailroom.py", "send", "issues/issue_01.txt", "--dry-run", "--run-date", "2026-12-07"]) == "Would send to 24 subscribers on 2027-01-04"
+    assert run_command(["mailroom.py", "send", "issues/issue_01.md", "--dry-run", "--run-date", "2026-12-07"]) == "Would send to 24 subscribers on 2027-01-04"
 
 
 def test_send_without_dry_run_says_not_built() -> None:
-    assert run_command(["mailroom.py", "send", "issues/issue_01.txt"]) == "Sending is not built so use dry-run"
+    assert run_command(["mailroom.py", "send", "issues/issue_01.md"]) == "Sending is not built so use dry-run"
 
 
 def test_send_dry_run_without_file_name_says_missing_file_name() -> None:
