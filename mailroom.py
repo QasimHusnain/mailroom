@@ -100,6 +100,49 @@ def check_subject(issue_text: str) -> list[str]:
     return problems
 
 
+def find_problems(issue_text: str) -> list[str]:
+    problems: list[str] = []
+    for subject_problem in check_subject(issue_text):
+        problems.append("subject " + subject_problem)
+    lines: list[str] = issue_text.split("\n")
+
+    second: str = ""
+    if len(lines) > 1:
+        second = lines[1]
+    if not second.startswith("Preview:"):
+        problems.append("preview missing")
+    else:
+        preview: str = second[8:].strip()
+        if len(preview) > 90:
+            problems.append("preview too long")
+
+    if not "{{first_name}}" in issue_text:
+        problems.append("no first_name")
+
+    http_links: int = len(issue_text.split("](http://")) - 1
+    https_links: int = len(issue_text.split("](https://")) - 1
+    if http_links + https_links != 1:
+        problems.append("not exactly one link")
+    if http_links > 0:
+        problems.append("link not https")
+
+    has_sign_off: bool = False
+    has_footer_line: bool = False
+    has_unsubscribe: bool = False
+    for line in lines:
+        if line.strip() == "Safe Plumbing and Heating Ltd":
+            has_sign_off = True
+        if line.startswith("You're getting this because you are a Safe Plumbing and Heating Ltd customer"):
+            has_footer_line = True
+        if "Unsubscribe: {{unsubscribe_url}}" in line:
+            has_unsubscribe = True
+    if not has_sign_off:
+        problems.append("no sign-off")
+    if not has_footer_line or not has_unsubscribe:
+        problems.append("footer missing")
+    return problems
+
+
 def run_command(args: list[str]) -> str:
     if len(args) < 2:
         return ""

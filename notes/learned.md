@@ -65,6 +65,10 @@ Status:
 | `--dry-run` flag | `send FILE --dry-run` checks the issue, then returns "Would send to N subscribers on DATE" and sends nothing; `not "--dry-run" in args` is true when the flag is missing | 9 | used, not confirmed |
 | A flag where the file name should be | `send --dry-run` has 3 words, so `len(args) < 3` is not enough; `args[2].startswith("--")` catches a flag sitting in the file-name place | 9 | used, not confirmed |
 | Slicing `text[8:]` | Gives a copy of the text from position 8 (counting from 0) to the end; `first[8:]` is everything after `Subject:`, including the space at position 8 | 10 | confirmed (prediction.md, Step 10 slicing demo, corrected at Investigate) |
+| An import error stops every test | With pytest, a missing name in the import line stops the whole test file loading: `collected 0 items / 1 error`, so old tests do not run either (not "33 pass, 9 fail") | 10, 11 | confirmed (prediction.md, Step 11 tests before the code, corrected at Investigate) |
+| `len()` on text counts characters | `len(preview)` counts every character, spaces too, not words; the issue_01 preview is 81 characters | 11 | confirmed (prediction.md, Step 11 Modify run, corrected at Investigate) |
+| Counting with `.split()` | `len(text.split("](http://")) - 1` is how many times the piece appears: n pieces cut the text into n + 1 parts | 11 | used, not confirmed |
+| `or` with `not` | `if not has_footer_line or not has_unsubscribe:` is true when either footer line is missing | 11 | used, not confirmed |
 | `.strip()` is not `.split()` | `.strip()` removes spaces from the two ends and gives back one text; `.split()` cuts text into a list | 10 | confirmed (prediction.md, Step 10 slicing demo, corrected at Investigate) |
 
 ## Seen before the rewrite (no longer in the code)
@@ -89,6 +93,7 @@ Likely concepts for the coming steps. Confirm each one when its step starts.
 | ------- | --------------------- | ---- |
 | `FileNotFoundError` | `check issues/nope.txt` would stop with it; Step 8 Modify was skipped, so this is still to try | later |
 | Reading a real traceback from bad data | A hand-typed `2026-02-30` now reaches `date.fromisoformat` through `subscribers --since-days`; Step 6 Modify was skipped, so this is still to try | later |
+| Exit codes (`sys.exit`) | `check FILE` must exit 1 when there are problems and 0 for OK | 12 |
 | `isinstance()` | Checking a value's data type in an `assert` (not in the book up to 13.11) | later |
 | Raising errors (`raise`) | Recipient guard must stop with an error before sending | sender |
 | Reading `.env` values | `ALLOWED_RECIPIENTS` and the API key live in `.env` | sender |

@@ -367,3 +367,33 @@ Before running any code, write your guess here. After running it, add what actua
 **Actual result:** a space; ` Boiler` (with a space in front); `Boiler`; `6`; `Subject: Boiler`.
 
 **Was I right?** Partly. Lines 1, 4 and 5 matched. Line 2: the slice starts AT position 8, and position 8 is the space, so the space is included. Line 3: `.strip()` only removes spaces from the two ends and gives back one text; it is `.split()` that cuts text into a list.
+
+## Step 11: tests before the code
+
+**Command:** `uv run pytest` (9 new `find_problems` tests added, `find_problems` in the import line, no `find_problems` in `mailroom.py` yet)
+
+**My prediction:** 33 pass and 9 fail, with an import error for `find_problems` at line 3.
+
+**Actual result:** `collected 0 items / 1 error`. `ImportError: cannot import name 'find_problems' from 'mailroom'` at `test_mailroom.py:3`. No test ran.
+
+**Was I right?** Partly. The `ImportError` at line 3 matched. But no tests ran at all: a missing name in the import line stops the whole test file loading, so the 33 old tests never ran either.
+
+## Step 11: tests after the code
+
+**Command:** `uv run pytest` (with `find_problems` in `mailroom.py`)
+
+**My prediction:** 42 tests run, all 42 pass.
+
+**Actual result:** `collected 42 items`, 42 dots, `42 passed in 0.53s`.
+
+**Was I right?** Yes.
+
+## Step 11: Modify run (preview limit 90 changed to 80)
+
+**Command:** `uv run pytest` (practice change: `if len(preview) > 80:`; undone afterwards)
+
+**My prediction:** 1 fails, all others pass; if the preview is greater than 80 words the test will fail.
+
+**Actual result:** `1 failed, 41 passed`. `test_issue_01_has_no_problems` failed: `assert ['preview too long'] == []`. The issue_01 preview is 81 characters.
+
+**Was I right?** Partly. 1 fail matched. But `len()` on text counts characters, not words, so the 81-character preview is over the 80 limit.
