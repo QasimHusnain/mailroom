@@ -601,3 +601,29 @@ Before running any code, write your guess here. After running it, add what actua
 **Actual result:** `0 errors, 0 warnings, 0 informations`, exit code 0.
 
 **Was I right?** Yes.
+
+## Type check: pyright and pytest (no files changed)
+
+**Command:** `uv run pyright` and `uv run pytest`; also searched for functions without full hints, `Any`, and `type: ignore`
+
+**My prediction:** Pyright 0 errors, exit code 0; 61 passed, 0 failed.
+
+**Actual result:** `0 errors, 0 warnings, 0 informations`, exit code 0; `61 passed`, exit code 0. No missing hints, no `Any`, no `type: ignore`; 3 `pyright: ignore` comments on the `grapheme` lines in `checks.py`.
+
+**Was I right?** Yes.
+
+## Quiz: what a type checker catches and what it cannot
+
+**Question 1:** Does Pyright flag `count_joined_since(PATH, "2026-02-30", 30)`? (February has no 30th.)
+
+**My answer:** No. Both are `str`, so it passes; Pyright checks the type, not the logic.
+
+**Actual:** Correct. `"2026-02-30"` is a valid `str`; the bad date only appears when the code runs, as a `ValueError` from `date.fromisoformat`.
+
+**Question 2:** Does Pyright flag `count_joined_since(PATH, "2026-11-20", "30")`?
+
+**My answer:** Yes, it flags `"30"` because `days` expects `int`.
+
+**Actual:** Correct. Pyright points at the `"30"` argument without running anything; at run time it would fail later, inside the function, with a `TypeError` from `timedelta(days="30")`.
+
+**Was I right?** Yes, both.
