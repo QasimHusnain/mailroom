@@ -447,3 +447,33 @@ Before running any code, write your guess here. After running it, add what actua
 **Actual result:** `52 passed`.
 
 **Was I right?** Yes.
+
+## Package move Modify 1: rename the command
+
+**Command:** `uv sync`, `uv run mailroom groups`, `uv run mail groups` (in `pyproject.toml`, `[project.scripts]` changed to `mail = "mailroom.commands:main"`)
+
+**My prediction:** `uv sync` runs; `uv run mailroom groups` breaks; `uv run mail groups` runs.
+
+**Actual result:** `uv sync` exit 0. `uv run mailroom groups`: `error: Failed to spawn: mailroom` / `Caused by: program not found`, exit 2. `uv run mail groups` printed the three groups (8 each), exit 0. Change undone afterwards.
+
+**Was I right?** Yes.
+
+## Package move Modify 2: a name in `__init__.py`
+
+**Command:** `uv run python -c "from mailroom import find_problems; print(find_problems('Subject: Hi'))"` (one line added to `src/mailroom/__init__.py`: `from mailroom.checks import find_problems`)
+
+**My prediction:** it runs and prints the problems list.
+
+**Actual result:** `['preview missing', 'no first_name', 'not exactly one link', 'no sign-off', 'footer missing']`, exit 0. Change undone afterwards.
+
+**Was I right?** Yes (did not name the exact items).
+
+## Package move Modify 3: command points at a missing function
+
+**Command:** `uv sync`, `uv run mailroom groups` (in `pyproject.toml`, `[project.scripts]` changed to `mailroom = "mailroom.commands:start"`; `commands.py` has no `start`)
+
+**My prediction:** `uv sync` runs; `uv run mailroom groups` breaks because there is no `start`.
+
+**Actual result:** `uv sync` exit 0 (it does not check the function exists). `uv run mailroom groups`: `ImportError: cannot import name 'start' from 'mailroom.commands'`, exit 1. Change undone afterwards.
+
+**Was I right?** Yes (did not name the error type on the last line).
