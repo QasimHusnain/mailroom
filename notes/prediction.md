@@ -551,3 +551,13 @@ Before running any code, write your guess here. After running it, add what actua
 **Actual result:** `0 errors, 0 warnings, 0 informations`, exit code 0.
 
 **Was I right?** Yes.
+
+## Pyright strict mode on the mailroom project
+
+**Command:** `uv run pyright` after adding `[tool.pyright]` `typeCheckingMode = "strict"` to `pyproject.toml`
+
+**My prediction:** some errors in `test_mailroom.py` about missing hints.
+
+**Actual result:** 3 errors, all in `src/mailroom/checks.py`, all about `grapheme`: line 1 `Stub file not found for "grapheme"`, lines 29 and 47 `Type of "length" is partially unknown`. Exit code 1. No missing hints anywhere in our own code.
+
+**Was I right?** No, corrected at Investigate: the errors were in `checks.py`, about the `grapheme` library, not `test_mailroom.py`.
