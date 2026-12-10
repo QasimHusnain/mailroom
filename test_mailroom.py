@@ -1,6 +1,8 @@
 from pathlib import Path
 
-from mailroom import count_subscribers, count_by_group, run_command, count_joined_since, next_send, check_issue, check_subject, find_problems, check_exit_code
+from mailroom.subscribers import count_subscribers, count_by_group, count_joined_since, next_send
+from mailroom.checks import check_issue, check_subject, find_problems
+from mailroom.commands import run_command, check_exit_code
 
 PATH: str = "data/subscribers.csv"
 

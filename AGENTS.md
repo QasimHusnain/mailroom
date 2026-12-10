@@ -19,6 +19,13 @@ Read this whole file before doing anything. These rules apply to every change.
 3. Sends the issue to each subscriber through a **practice mail server only**: Resend's test recipients (`delivered@resend.dev`, `bounced@resend.dev`, `complained@resend.dev`) or a local catcher such as Mailpit, plus the owner's own inbox only if it is listed in `ALLOWED_RECIPIENTS` (see section 3). Ask the user which one before building the sender.
 4. Has a `--dry-run` mode that prints what would be sent and sends nothing.
 
+It is a package in `src/mailroom/`, run with `uv run mailroom <command>`:
+
+- `subscribers.py`: the subscriber list and dates (`count_subscribers`, `count_by_group`, `count_joined_since`, `next_send`).
+- `issue.py`: reading an issue file (`read_issue`).
+- `checks.py`: checking an issue (`check_issue`, `check_subject`, `find_problems`).
+- `commands.py`: the command line (`run_command`, `check_exit_code`, `main`).
+
 ## 3. Hard rules (never break these)
 
 - **Never use a real person's email address in code, data or committed files.** Fake subscribers use `@example.com`, `@example.org` or `@example.net`.
@@ -28,7 +35,9 @@ Read this whole file before doing anything. These rules apply to every change.
   - Agents never add or change this value. Only the user edits it.
 - **Use uv for everything:** `uv init`, `uv add`, `uv run`, `uv python`. Never use pip, venv or poetry directly.
 - **Python 3.13**, pinned with uv (`.python-version`).
-- **Dates:** never read today's date inside the logic. Pass the run date in as a parameter. Only the command-line code (`run_command` / `__main__`) may read today's date, and only when `--run-date` is not given.
+- **One module per job.** New code goes in the module whose job it is (see section 2). A new job gets its own module; never put two jobs in one module.
+- **Only the commands module prints.** `print` and `sys.exit` appear only in `commands.py`. Every other module returns values.
+- **Dates:** never read today's date inside the logic. Pass the run date in as a parameter. Only the command-line code (`run_command` / `main` in `commands.py`) may read today's date, and only when `--run-date` is not given.
 - **Type hints everywhere:** the user studies modern, type-first Python. Every function has typed parameters and a return type (`-> None` when it returns nothing), and variables are typed when they are created (e.g. `count: int = 0`, `groups: dict[str, int] = {}`).
 - **Secrets:** API keys go in `.env` only. `.env` is in `.gitignore`. `.env.example` holds fake values and is committed. This repo is **public**: run `git status` before every commit and never commit a key.
 - **After every step: commit, then push.** One step = one commit with a clear message (e.g. `step 3: read subscribers from CSV`). Never batch several steps into one commit.
@@ -51,7 +60,7 @@ This includes 13.8 (Text from a file), 13.9 (Dates: `date`, `date.fromisoformat(
   - **Guiding questions:** before each run, ask 1–3 short, neutral questions that point at what matters most to predict, for example: "What gets printed, and in what order?", "Does it finish, or stop with an error? If it stops, where?", "What exact numbers or text appear?"
   - The questions name *what* to predict, never *what the answer is*. "What happens at line 1?" is fine. "Will the import fail?" is a hint and is not allowed.
 - **Rule first:** before any tests or code, the user states the rule in plain words, e.g. "Rule: a subscriber is any non-empty line after the header." The agent writes it as a comment above that rule's tests in `test_mailroom.py`. If the rule is unclear, ask; never guess the logic.
-- **Behaviors first:** the user gives the expected answers. The agent writes them as pytest tests in `test_mailroom.py`, which imports the functions it tests from `mailroom.py`: **one test per behaviour**, each a `def test_<behaviour>() -> None:` named for that behaviour and holding one plain `assert`. It runs them (`uv run pytest`) and shows them failing, and only then writes the code that makes them pass. Every test must pass before the next step starts.
+- **Behaviors first:** the user gives the expected answers. The agent writes them as pytest tests in `test_mailroom.py`, which imports the functions it tests from the modules in `src/mailroom/` (e.g. `from mailroom.checks import find_problems`): **one test per behaviour**, each a `def test_<behaviour>() -> None:` named for that behaviour and holding one plain `assert`. It runs them (`uv run pytest`) and shows them failing, and only then writes the code that makes them pass. Every test must pass before the next step starts.
   - **The user decides the test cases and their answers.** Never change an expected answer to make a test pass. If an answer looks wrong, stop and tell the user.
   - **Never change a test to make it pass.** The test is the spec. If a test fails, fix the code. If the user thinks the expected answer itself is wrong, only the user changes it.
 - **Book tools first:** write code the way the lessons do (for example `Path(...).read_text()` and `.split()`, not `open()` or `csv`). Use something the lessons haven't taught only after the user has answered "Learn it now, or skip?" for it.
