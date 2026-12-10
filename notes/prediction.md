@@ -521,3 +521,13 @@ Before running any code, write your guess here. After running it, add what actua
 **Actual:** Right. All reading of the list and `PATH` live in `subscribers.py`; `commands.py` imports `PATH` from it, so a new location changes only `subscribers.py`.
 
 **Was I right?** Yes, both.
+
+## Pyright demo
+
+**Command:** `uv run python demo.py` and `uv run pyright demo.py`, where `demo.py` is `def double(n: int) -> int: return n * 2`, then `result: int = double("4")` and `print(result)`
+
+**My prediction:** Python stops with a wrong-type error, because a `str` cannot be multiplied by an `int`. Pyright does not run the code; it reports 1 error, on line 5.
+
+**Actual result:** Python printed `44` and finished: `"4" * 2` repeats the text, so there was no error. Pyright reported `demo.py:5:22 - error: Argument of type "Literal['4']" cannot be assigned to parameter "n" of type "int"`, then `1 error, 0 warnings, 0 informations`, exit code 1.
+
+**Was I right?** Pyright part yes. Python part no, corrected at Investigate: Python ignores the hints, and `str * int` works.
