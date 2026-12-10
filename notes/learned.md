@@ -76,6 +76,8 @@ Status:
 | Index arithmetic `lines[last_index - 1]` | The line just before the last non-blank one; `if last_index >= 1:` keeps it from going below 0 | 13 | used, not confirmed |
 | `while` with `and` to scan lines | `while index < len(lines) and greeting == "":` walks forward to the greeting line; `while index >= 0 and lines[index].strip() == "":` walks back past blank lines to the sign-off. The first half stops it running off the list | 14 | used, not confirmed |
 | A `bool` from a comparison | `has_sign_off = index >= 0 and lines[index].strip() == "..."` stores `True` or `False` directly, no `if` needed | 14 | used, not confirmed |
+| Package (`src/mailroom/`) | A folder of modules with an `__init__.py`; you import a module inside it with a dot: `from mailroom.checks import find_problems`. The empty `__init__.py` holds no names, so `from mailroom import find_problems` no longer works | package move (learn) | used, not confirmed |
+| `[project.scripts]` | `mailroom = "mailroom.commands:main"` in `pyproject.toml` means: the command `mailroom` calls `main()` in `mailroom/commands.py`; `uv run mailroom groups` replaces `uv run mailroom.py groups` | package move (learn) | used, not confirmed |
 | `.strip()` is not `.split()` | `.strip()` removes spaces from the two ends and gives back one text; `.split()` cuts text into a list | 10 | confirmed (prediction.md, Step 10 slicing demo, corrected at Investigate) |
 
 ## Seen before the rewrite (no longer in the code)
