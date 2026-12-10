@@ -88,6 +88,7 @@ Status:
 | `# pyright: ignore[rule]` | A comment at the end of one line that makes Pyright skip that one named rule on that line only; Python treats it as an ordinary comment. The rule name is the word in brackets at the end of Pyright's error | pyright ignore (learn) | confirmed (prediction.md, `# pyright: ignore[rule]` demo) |
 | Dev dependencies (`--dev`) | `uv add --dev X` puts X under `[dependency-groups] dev`: tools only the builder uses (pytest, pyright). Plain `uv add` puts it under `dependencies`: what the program needs to run (grapheme) | pyright (asked) | used, not confirmed |
 | Text times a number | `"4" * 2` is `"44"`: it repeats the text, no error, so a wrong type can run silently | pyright demo | confirmed (prediction.md, Pyright demo, corrected at Investigate) |
+| `pytest -k NAME` | Runs only the tests whose name matches; pytest still collects every test (61) and reports the rest as deselected (60), so the summary is `1 passed, 60 deselected` | 30-day test rerun | confirmed (prediction.md, Running one test with `-k`) |
 | One module per job | Each rule lives in one module, so a change touches only that module: the subject limit only `checks.py`, the subscriber file only `subscribers.py` (`commands.py` imports `PATH` from it) | package check (quiz) | confirmed (prediction.md, Package check: why each module has one job) |
 
 ## Seen before the rewrite (no longer in the code)

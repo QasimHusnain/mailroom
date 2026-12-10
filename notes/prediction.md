@@ -581,3 +581,13 @@ Before running any code, write your guess here. After running it, add what actua
 **Actual result:** `0 errors, 0 warnings, 0 informations`, exit code 0; `collected 61 items`, `61 passed`, exit code 0.
 
 **Was I right?** Yes.
+
+## Running one test with `-k`
+
+**Command:** `uv run pytest -k test_7_joined_in_last_30_days` (the existing Step 4 test: `count_joined_since(PATH, "2026-11-20", 30) == 7`)
+
+**My prediction:** it passes; 1 passed and the rest deselected.
+
+**Actual result:** `collected 61 items / 60 deselected / 1 selected`, then `1 passed, 60 deselected in 0.79s`.
+
+**Was I right?** Yes.
