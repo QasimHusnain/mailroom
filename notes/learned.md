@@ -79,6 +79,7 @@ Status:
 | Package (`src/mailroom/`) | A folder of modules with an `__init__.py`; you import a module inside it with a dot: `from mailroom.checks import find_problems`. The empty `__init__.py` holds no names, so `from mailroom import find_problems` no longer works | package move (learn) | used, not confirmed |
 | `[project.scripts]` | `mailroom = "mailroom.commands:main"` in `pyproject.toml` means: the command `mailroom` calls `main()` in `mailroom/commands.py`; `uv run mailroom groups` replaces `uv run mailroom.py groups` | package move (learn) | used, not confirmed |
 | `.strip()` is not `.split()` | `.strip()` removes spaces from the two ends and gives back one text; `.split()` cuts text into a list | 10 | confirmed (prediction.md, Step 10 slicing demo, corrected at Investigate) |
+| Shallow vs deep module (Ousterhout) | Shallow: the interface is about as big as the body, so calling it hides almost nothing (`read_issue` is a one-line wrapper). Deep: a small interface hiding a lot of work (`find_problems` takes one text and hides every issue rule). One shallow piece is fine; many add names without hiding work | after package move (asked) | used, not confirmed |
 
 ## Seen before the rewrite (no longer in the code)
 
