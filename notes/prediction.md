@@ -477,3 +477,33 @@ Before running any code, write your guess here. After running it, add what actua
 **Actual result:** `uv sync` exit 0 (it does not check the function exists). `uv run mailroom groups`: `ImportError: cannot import name 'start' from 'mailroom.commands'`, exit 1. Change undone afterwards.
 
 **Was I right?** Yes (did not name the error type on the last line).
+
+## Step 15: `len()` emoji demo
+
+**Command:** a small script printing `len("👍🏽")`, `len("Hi 👍🏽!")`, `len("👍")`
+
+**My prediction:** 2, 6, 1, and it finishes.
+
+**Actual result:** `2`, `6`, `1`, exit 0.
+
+**Was I right?** Yes.
+
+## Step 15: `len()` emoji demo, Modify run
+
+**Command:** `print(len("👨‍👩‍👧‍👦"))` and `print(len("👍🏽👍🏽"))`
+
+**My prediction:** 7 and 4, and it finishes.
+
+**Actual result:** `7`, `4`, exit 0. The family is 4 people + 3 invisible joiners; each 👍🏽 is 2 pieces.
+
+**Was I right?** Yes.
+
+## Step 15: tests after the code
+
+**Command:** `uv run pytest` (`grapheme` added with `uv add`; `check_subject` and `find_problems` use `grapheme.length()` instead of `len()`)
+
+**My prediction:** 61 pass, 0 fail.
+
+**Actual result:** `collected 61 items`, `61 passed`.
+
+**Was I right?** Yes.
