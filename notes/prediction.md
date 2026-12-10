@@ -531,3 +531,13 @@ Before running any code, write your guess here. After running it, add what actua
 **Actual result:** Python printed `44` and finished: `"4" * 2` repeats the text, so there was no error. Pyright reported `demo.py:5:22 - error: Argument of type "Literal['4']" cannot be assigned to parameter "n" of type "int"`, then `1 error, 0 warnings, 0 informations`, exit code 1.
 
 **Was I right?** Pyright part yes. Python part no, corrected at Investigate: Python ignores the hints, and `str * int` works.
+
+## Pyright demo, Modify run: `double(4)`
+
+**Command:** the same two runs after changing `double("4")` to `double(4)`
+
+**My prediction:** Python prints `8`; Pyright says 0 errors.
+
+**Actual result:** `8`, then `0 errors, 0 warnings, 0 informations`, exit code 0.
+
+**Was I right?** Yes, both.
