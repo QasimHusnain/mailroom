@@ -591,3 +591,13 @@ Before running any code, write your guess here. After running it, add what actua
 **Actual result:** `collected 61 items / 60 deselected / 1 selected`, then `1 passed, 60 deselected in 0.79s`.
 
 **Was I right?** Yes.
+
+## Pyright clean rule added to AGENTS.md
+
+**Command:** `uv run pyright` (strict mode), after adding the rule "Pyright must be clean" to `AGENTS.md`; no code changed, every function already had hints
+
+**My prediction:** 0 errors, exit code 0.
+
+**Actual result:** `0 errors, 0 warnings, 0 informations`, exit code 0.
+
+**Was I right?** Yes.
