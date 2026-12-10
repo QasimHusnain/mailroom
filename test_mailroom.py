@@ -543,3 +543,38 @@ def test_hello_first_name_greeting_has_no_problems() -> None:
     text = text + "You're getting this because you are a Safe Plumbing and Heating Ltd customer.\n"
     text = text + "Unsubscribe: {{unsubscribe_url}}\n"
     assert find_problems(text) == []
+
+
+# Emoji rule (from the user):
+# Rule: In the subject limit (50) and the preview limit (90), every symbol
+# the reader sees counts as 1 character. An emoji counts as 1, even if it's
+# built from several pieces, such as 👍🏽 or 👨‍👩‍👧.
+#   49 characters + 🔥 subject     -> no problems
+#   49 characters + 👨‍👩‍👧 subject  -> no problems
+#   50 characters + 🔥 subject     -> too long
+#   89 characters + 👍🏽 preview   -> no problems
+def test_subject_of_49_characters_and_fire_emoji_has_no_problems() -> None:
+    assert check_subject("Subject: Book your winter boiler service before the cold. 🔥\n\nBook your boiler service.") == []
+
+
+def test_subject_of_49_characters_and_family_emoji_has_no_problems() -> None:
+    assert check_subject("Subject: Book your winter boiler service before the cold. 👨‍👩‍👧\n\nBook your boiler service.") == []
+
+
+def test_subject_of_50_characters_and_fire_emoji_is_too_long() -> None:
+    assert check_subject("Subject: Book your winter boiler service before the frost. 🔥\n\nBook your boiler service.") == ["too long"]
+
+
+def test_preview_of_89_characters_and_thumbs_up_emoji_has_no_problems() -> None:
+    text: str = "Subject: Boiler service booking opens Monday\n"
+    text = text + "Preview: Book your boiler service before the cold sets in. Early bookings get first choice of day 👍🏽\n"
+    text = text + "\n"
+    text = text + "Hi {{first_name}},\n"
+    text = text + "\n"
+    text = text + "[Book your boiler service](https://safeplumbingandheating.example/boiler-service)\n"
+    text = text + "\n"
+    text = text + "Safe Plumbing and Heating Ltd\n"
+    text = text + "\n"
+    text = text + "You're getting this because you are a Safe Plumbing and Heating Ltd customer.\n"
+    text = text + "Unsubscribe: {{unsubscribe_url}}\n"
+    assert find_problems(text) == []
