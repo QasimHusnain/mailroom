@@ -541,3 +541,13 @@ Before running any code, write your guess here. After running it, add what actua
 **Actual result:** `8`, then `0 errors, 0 warnings, 0 informations`, exit code 0.
 
 **Was I right?** Yes, both.
+
+## Pyright on the mailroom project
+
+**Command:** `uv run pyright` (checks `src/mailroom/` and `test_mailroom.py`)
+
+**My prediction:** 0 errors, because all hints are already correct.
+
+**Actual result:** `0 errors, 0 warnings, 0 informations`, exit code 0.
+
+**Was I right?** Yes.
