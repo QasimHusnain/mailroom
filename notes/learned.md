@@ -83,6 +83,7 @@ Status:
 | `uv add` a library | `uv add grapheme` downloads someone else's package into `.venv` and lists it under `dependencies` in `pyproject.toml` (exact version in `uv.lock`); then `import grapheme` works | 15 | used, not confirmed |
 | `.strip()` is not `.split()` | `.strip()` removes spaces from the two ends and gives back one text; `.split()` cuts text into a list | 10 | confirmed (prediction.md, Step 10 slicing demo, corrected at Investigate) |
 | Shallow vs deep module (Ousterhout) | Shallow: the interface is about as big as the body, so calling it hides almost nothing (`read_issue` is a one-line wrapper). Deep: a small interface hiding a lot of work (`find_problems` takes one text and hides every issue rule). One shallow piece is fine; many add names without hiding work | after package move (asked) | used, not confirmed |
+| One module per job | Each rule lives in one module, so a change touches only that module: the subject limit only `checks.py`, the subscriber file only `subscribers.py` (`commands.py` imports `PATH` from it) | package check (quiz) | confirmed (prediction.md, Package check: why each module has one job) |
 
 ## Seen before the rewrite (no longer in the code)
 

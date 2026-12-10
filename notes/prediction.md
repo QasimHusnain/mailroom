@@ -507,3 +507,17 @@ Before running any code, write your guess here. After running it, add what actua
 **Actual result:** `collected 61 items`, `61 passed`.
 
 **Was I right?** Yes.
+
+## Package check: why each module has one job
+
+**Command:** none (a quiz after checking the package: 61 tests pass, all 12 commands give the same output and exit codes as `b5bab6e`, the commit before the move, and only `commands.py` prints)
+
+**Question 1:** To change the rule for how long a subject line may be, how many modules do you open, and which?
+**My answer:** Just `checks.py`, because it holds the subject rule.
+**Actual:** Right. `check_subject` and the 50 limit live in `checks.py`; `commands.py` only calls `find_problems` and prints the result.
+
+**Question 2:** If the subscriber list moves to another file or format, which module changes, and why does `checks.py` not change?
+**My answer:** `subscribers.py`, because `checks.py` never reads the subscriber list.
+**Actual:** Right. All reading of the list and `PATH` live in `subscribers.py`; `commands.py` imports `PATH` from it, so a new location changes only `subscribers.py`.
+
+**Was I right?** Yes, both.
