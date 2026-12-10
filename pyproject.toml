@@ -11,6 +11,9 @@ dependencies = [
 [project.scripts]
 mailroom = "mailroom.commands:main"
 
+[tool.pyright]
+typeCheckingMode = "strict"
+
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"

@@ -1,4 +1,4 @@
-import grapheme
+import grapheme  # pyright: ignore[reportMissingTypeStubs]
 
 
 def check_issue(text: str) -> str:
@@ -26,7 +26,7 @@ def check_subject(issue_text: str) -> list[str]:
     subject: str = first[8:].strip()
     if subject == "":
         problems.append("empty")
-    if grapheme.length(subject) > 50:
+    if grapheme.length(subject) > 50:  # pyright: ignore[reportUnknownMemberType]
         problems.append("too long")
     return problems
 
@@ -44,7 +44,7 @@ def find_problems(issue_text: str) -> list[str]:
         problems.append("preview missing")
     else:
         preview: str = second[8:].strip()
-        if grapheme.length(preview) > 90:
+        if grapheme.length(preview) > 90:  # pyright: ignore[reportUnknownMemberType]
             problems.append("preview too long")
 
     greeting: str = ""

@@ -561,3 +561,23 @@ Before running any code, write your guess here. After running it, add what actua
 **Actual result:** 3 errors, all in `src/mailroom/checks.py`, all about `grapheme`: line 1 `Stub file not found for "grapheme"`, lines 29 and 47 `Type of "length" is partially unknown`. Exit code 1. No missing hints anywhere in our own code.
 
 **Was I right?** No, corrected at Investigate: the errors were in `checks.py`, about the `grapheme` library, not `test_mailroom.py`.
+
+## `# pyright: ignore[rule]` demo
+
+**Command:** `uv run python demo.py` and `uv run pyright demo.py`, with `# pyright: ignore[reportArgumentType]` added to the end of line 5 (`result: int = double("4")`)
+
+**My prediction:** Python prints `44`; Pyright says 0 errors, exit code 0.
+
+**Actual result:** `44`, then `0 errors, 0 warnings, 0 informations`, exit code 0.
+
+**Was I right?** Yes, all three.
+
+## Strict mode kept, `grapheme` lines ignored
+
+**Command:** `uv run pyright` and `uv run pytest`, with strict mode on and `# pyright: ignore[...]` on `checks.py` lines 1 (`reportMissingTypeStubs`), 29 and 47 (`reportUnknownMemberType`)
+
+**My prediction:** Pyright 0 errors, exit code 0; all tests pass.
+
+**Actual result:** `0 errors, 0 warnings, 0 informations`, exit code 0; `collected 61 items`, `61 passed`, exit code 0.
+
+**Was I right?** Yes.
