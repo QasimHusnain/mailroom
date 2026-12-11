@@ -655,3 +655,23 @@ Before running any code, write your guess here. After running it, add what actua
 **Actual result:** `collected 0 items / 1 error`. `test_mailroom.py:4`: `ImportError: cannot import name 'Subscriber' from 'mailroom.subscribers'`. Summary: `1 error in 1.42s`.
 
 **Was I right?** Yes.
+
+## Step 16 tests before the code (Subscriber)
+
+**Command:** `uv run pytest` (4 new tests for `Subscriber` and `read_subscribers`; neither exists in `subscribers.py` yet)
+
+**My prediction:** `ImportError` at line 4, 0 tests run.
+
+**Actual result:** `collected 0 items / 1 error`; `test_mailroom.py:4`: `ImportError: cannot import name 'Subscriber' from 'mailroom.subscribers'`; last line `1 error in 0.90s`.
+
+**Was I right?** Yes. The missing name in the import line stopped the whole file loading, so no test ran.
+
+## Step 16 tests after the code (Subscriber)
+
+**Command:** `uv run pytest`, then `uv run pyright` (`Subscriber` dataclass and `read_subscribers` added to `subscribers.py`)
+
+**My prediction:** 65 collected, all pass; Pyright 0 errors.
+
+**Actual result:** `collected 65 items`, `65 passed in 0.63s`; Pyright `0 errors, 0 warnings, 0 informations`.
+
+**Was I right?** Yes.
