@@ -675,3 +675,13 @@ Before running any code, write your guess here. After running it, add what actua
 **Actual result:** `collected 65 items`, `65 passed in 0.63s`; Pyright `0 errors, 0 warnings, 0 informations`.
 
 **Was I right?** Yes.
+
+## Step 17 tests before the code (Issue)
+
+**Command:** `uv run pytest` (3 new tests for `Issue`; the class does not exist in `issue.py` yet)
+
+**My prediction:** `ImportError` at line 5, 0 tests run.
+
+**Actual result:** `collected 0 items / 1 error`; `test_mailroom.py:6`: `ImportError: cannot import name 'Issue' from 'mailroom.issue'`; last line `1 error in 0.83s`.
+
+**Was I right?** `ImportError` yes; line no. It was line 6, not 5: step 16 added `from datetime import date` at the top, so every import line moved down one.

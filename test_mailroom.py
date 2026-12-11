@@ -3,6 +3,7 @@ from pathlib import Path
 
 from mailroom.subscribers import Subscriber, count_subscribers, count_by_group, count_joined_since, next_send, read_subscribers
 from mailroom.checks import check_issue, check_subject, find_problems
+from mailroom.issue import Issue
 from mailroom.commands import run_command, check_exit_code
 
 PATH: str = "data/subscribers.csv"
@@ -604,3 +605,26 @@ def test_first_subscriber_group_is_new_boiler_enquiry() -> None:
 def test_first_subscriber_joined_on_is_a_date() -> None:
     subscribers: list[Subscriber] = read_subscribers(PATH)
     assert subscribers[0].joined_on == date(2026, 9, 14)
+
+
+# Issue rule (from the user):
+# An Issue is built from the whole text of an issue file: Issue(text).
+# subject is the first line after "Subject:", trimmed, or None if the first line does not start with "Subject:".
+# preview is the second line after "Preview:", trimmed, or None if that line does not start with "Preview:".
+# body is every line after the Preview: line, to the end, footer included.
+# links is a list[str] of every URL inside ](...), in order, without the brackets.
+# personalize(first_name) gives back the whole issue text with every {{first_name}} swapped for the name;
+# {{unsubscribe_url}} is left as it is, and the Issue itself does not change.
+def test_issue_01_has_one_boiler_service_link() -> None:
+    issue: Issue = Issue(Path("issues/issue-01.md").read_text(encoding="utf-8"))
+    assert issue.links == ["https://safeplumbingandheating.example/boiler-service"]
+
+
+def test_personalize_puts_name_where_first_name_was() -> None:
+    issue: Issue = Issue(Path("issues/issue-01.md").read_text(encoding="utf-8"))
+    assert "Hi Ayesha," in issue.personalize("Ayesha")
+
+
+def test_personalize_leaves_unsubscribe_url() -> None:
+    issue: Issue = Issue(Path("issues/issue-01.md").read_text(encoding="utf-8"))
+    assert "{{unsubscribe_url}}" in issue.personalize("Ayesha")
