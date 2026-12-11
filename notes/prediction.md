@@ -685,3 +685,23 @@ Before running any code, write your guess here. After running it, add what actua
 **Actual result:** `collected 0 items / 1 error`; `test_mailroom.py:6`: `ImportError: cannot import name 'Issue' from 'mailroom.issue'`; last line `1 error in 0.83s`.
 
 **Was I right?** `ImportError` yes; line no. It was line 6, not 5: step 16 added `from datetime import date` at the top, so every import line moved down one.
+
+## Step 17 tests after the code (Issue)
+
+**Command:** `uv run pytest`, then `uv run pyright` (`Issue` class added to `issue.py`)
+
+**My prediction:** 68 collected, all pass; Pyright 0 errors.
+
+**Actual result:** `collected 68 items`, `68 passed in 0.40s`; Pyright `0 errors, 0 warnings, 0 informations`.
+
+**Was I right?** Yes.
+
+## Step 17 Modify run (original text after `personalize`)
+
+**Command:** `uv run python modify_personalize.py` (scratch file: build an `Issue` from issue-01, `new = issue.personalize("Ayesha")`, print `"Hi Ayesha," in new`, then print `"{{first_name}}" in issue._text`)
+
+**My prediction:** `True`, `True`, finishes with no error.
+
+**Actual result:** `True`, `True`, no error.
+
+**Was I right?** Yes. `personalize` gives back a new text and leaves `_text` unchanged; reading `issue._text` from outside the class still runs, because the leading `_` is only a marker for people (Pyright strict would flag it).
