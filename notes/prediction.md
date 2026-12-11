@@ -705,3 +705,13 @@ Before running any code, write your guess here. After running it, add what actua
 **Actual result:** `True`, `True`, no error.
 
 **Was I right?** Yes. `personalize` gives back a new text and leaves `_text` unchanged; reading `issue._text` from outside the class still runs, because the leading `_` is only a marker for people (Pyright strict would flag it).
+
+## Step 18 tests before the code (checks take an Issue)
+
+**Command:** `uv run pytest` (36 check calls in `test_mailroom.py` wrapped in `Issue(...)`, expected answers unchanged; `checks.py` still expects text)
+
+**My prediction:** all pass.
+
+**Actual result:** `collected 68 items`, `36 failed, 32 passed`. Every failure: `AttributeError: 'Issue' object has no attribute 'split'` at `checks.py:5` (`lines: list[str] = text.split("\n")`).
+
+**Was I right?** No. Corrected at Investigate: `text` inside `check_issue` is now an `Issue` object, and `Issue` has no `.split`, so every check call stops with `AttributeError`; the 32 tests that do not call a check still pass.

@@ -103,27 +103,27 @@ def test_since_days_60_counts_14() -> None:
 #      even inside another word (mixtape)       -> "Not OK: out-of-scope word: <word in small letters>"
 # Otherwise -> "OK"
 def test_good_issue_is_ok() -> None:
-    assert check_issue("Subject: Winter boiler check\n\nBook your boiler service before the cold.") == "OK"
+    assert check_issue(Issue("Subject: Winter boiler check\n\nBook your boiler service before the cold.")) == "OK"
 
 
 def test_issue_without_subject_line_is_subject_missing() -> None:
-    assert check_issue("Winter boiler check\n\nBook your boiler service.") == "Not OK: subject missing"
+    assert check_issue(Issue("Winter boiler check\n\nBook your boiler service.")) == "Not OK: subject missing"
 
 
 def test_issue_with_empty_subject_is_subject_empty() -> None:
-    assert check_issue("Subject:\n\nBook your boiler service.") == "Not OK: subject empty"
+    assert check_issue(Issue("Subject:\n\nBook your boiler service.")) == "Not OK: subject empty"
 
 
 def test_capital_tap_in_body_is_out_of_scope() -> None:
-    assert check_issue("Subject: Radiator tips\n\nWe also fix a leaking TAP.") == "Not OK: out-of-scope word: tap"
+    assert check_issue(Issue("Subject: Radiator tips\n\nWe also fix a leaking TAP.")) == "Not OK: out-of-scope word: tap"
 
 
 def test_drain_in_subject_is_out_of_scope() -> None:
-    assert check_issue("Subject: Drain your radiators?\n\nBleed them first.") == "Not OK: out-of-scope word: drain"
+    assert check_issue(Issue("Subject: Drain your radiators?\n\nBleed them first.")) == "Not OK: out-of-scope word: drain"
 
 
 def test_tap_inside_another_word_is_out_of_scope() -> None:
-    assert check_issue("Subject: Tips\n\nOur winter mixtape for engineers.") == "Not OK: out-of-scope word: tap"
+    assert check_issue(Issue("Subject: Tips\n\nOur winter mixtape for engineers.")) == "Not OK: out-of-scope word: tap"
 
 
 # Step 8 rule (from the user):
@@ -168,27 +168,27 @@ def test_send_dry_run_without_file_name_says_missing_file_name() -> None:
 #   a subject of only spaces            -> one problem, empty
 #   no Subject line at all              -> one problem, missing
 def test_short_subject_has_no_problems() -> None:
-    assert check_subject("Subject: Safe Plumbing and Heating Ltd opens Monday\n\nBook your boiler service.") == []
+    assert check_subject(Issue("Subject: Safe Plumbing and Heating Ltd opens Monday\n\nBook your boiler service.")) == []
 
 
 def test_subject_of_50_characters_has_no_problems() -> None:
-    assert check_subject("Subject: Your boiler service is booked for Monday at 10 am.\n\nBook your boiler service.") == []
+    assert check_subject(Issue("Subject: Your boiler service is booked for Monday at 10 am.\n\nBook your boiler service.")) == []
 
 
 def test_subject_of_51_characters_is_too_long() -> None:
-    assert check_subject("Subject: Your boiler service is booked for Tuesday at 10 am.\n\nBook your boiler service.") == ["too long"]
+    assert check_subject(Issue("Subject: Your boiler service is booked for Tuesday at 10 am.\n\nBook your boiler service.")) == ["too long"]
 
 
 def test_empty_subject_is_empty() -> None:
-    assert check_subject("Subject:\n\nBook your boiler service.") == ["empty"]
+    assert check_subject(Issue("Subject:\n\nBook your boiler service.")) == ["empty"]
 
 
 def test_subject_of_only_spaces_is_empty() -> None:
-    assert check_subject("Subject:    \n\nBook your boiler service.") == ["empty"]
+    assert check_subject(Issue("Subject:    \n\nBook your boiler service.")) == ["empty"]
 
 
 def test_no_subject_line_is_missing() -> None:
-    assert check_subject("Book your boiler service.") == ["missing"]
+    assert check_subject(Issue("Book your boiler service.")) == ["missing"]
 
 
 # Step 11 cases (from the user):
@@ -209,7 +209,7 @@ def test_no_subject_line_is_missing() -> None:
 #   no sign-off line before the footer                 -> one problem
 def test_issue_01_has_no_problems() -> None:
     text: str = Path("issues/issue-01.md").read_text(encoding="utf-8")
-    assert find_problems(text) == []
+    assert find_problems(Issue(text)) == []
 
 
 def test_preview_of_91_characters_is_one_problem() -> None:
@@ -224,7 +224,7 @@ def test_preview_of_91_characters_is_one_problem() -> None:
     text = text + "\n"
     text = text + "You're getting this because you are a Safe Plumbing and Heating Ltd customer.\n"
     text = text + "Unsubscribe: {{unsubscribe_url}}\n"
-    assert len(find_problems(text)) == 1
+    assert len(find_problems(Issue(text))) == 1
 
 
 def test_no_first_name_in_body_is_one_problem() -> None:
@@ -239,7 +239,7 @@ def test_no_first_name_in_body_is_one_problem() -> None:
     text = text + "\n"
     text = text + "You're getting this because you are a Safe Plumbing and Heating Ltd customer.\n"
     text = text + "Unsubscribe: {{unsubscribe_url}}\n"
-    assert len(find_problems(text)) == 1
+    assert len(find_problems(Issue(text))) == 1
 
 
 def test_two_links_one_of_them_http_is_two_problems() -> None:
@@ -255,7 +255,7 @@ def test_two_links_one_of_them_http_is_two_problems() -> None:
     text = text + "\n"
     text = text + "You're getting this because you are a Safe Plumbing and Heating Ltd customer.\n"
     text = text + "Unsubscribe: {{unsubscribe_url}}\n"
-    assert len(find_problems(text)) == 2
+    assert len(find_problems(Issue(text))) == 2
 
 
 def test_no_footer_and_no_greeting_is_two_problems() -> None:
@@ -265,7 +265,7 @@ def test_no_footer_and_no_greeting_is_two_problems() -> None:
     text = text + "[Book your boiler service](https://safeplumbingandheating.example/boiler-service)\n"
     text = text + "\n"
     text = text + "Safe Plumbing and Heating Ltd\n"
-    assert len(find_problems(text)) == 2
+    assert len(find_problems(Issue(text))) == 2
 
 
 def test_no_preview_line_is_one_problem() -> None:
@@ -279,7 +279,7 @@ def test_no_preview_line_is_one_problem() -> None:
     text = text + "\n"
     text = text + "You're getting this because you are a Safe Plumbing and Heating Ltd customer.\n"
     text = text + "Unsubscribe: {{unsubscribe_url}}\n"
-    assert len(find_problems(text)) == 1
+    assert len(find_problems(Issue(text))) == 1
 
 
 def test_no_link_is_one_problem() -> None:
@@ -294,7 +294,7 @@ def test_no_link_is_one_problem() -> None:
     text = text + "\n"
     text = text + "You're getting this because you are a Safe Plumbing and Heating Ltd customer.\n"
     text = text + "Unsubscribe: {{unsubscribe_url}}\n"
-    assert len(find_problems(text)) == 1
+    assert len(find_problems(Issue(text))) == 1
 
 
 def test_one_http_link_is_one_problem() -> None:
@@ -309,7 +309,7 @@ def test_one_http_link_is_one_problem() -> None:
     text = text + "\n"
     text = text + "You're getting this because you are a Safe Plumbing and Heating Ltd customer.\n"
     text = text + "Unsubscribe: {{unsubscribe_url}}\n"
-    assert len(find_problems(text)) == 1
+    assert len(find_problems(Issue(text))) == 1
 
 
 def test_no_sign_off_is_one_problem() -> None:
@@ -322,7 +322,7 @@ def test_no_sign_off_is_one_problem() -> None:
     text = text + "\n"
     text = text + "You're getting this because you are a Safe Plumbing and Heating Ltd customer.\n"
     text = text + "Unsubscribe: {{unsubscribe_url}}\n"
-    assert len(find_problems(text)) == 1
+    assert len(find_problems(Issue(text))) == 1
 
 
 # Step 12 rule (from the user):
@@ -371,7 +371,7 @@ def test_footer_at_top_is_footer_missing() -> None:
     text = text + "[Book your boiler service](https://safeplumbingandheating.example/boiler-service)\n"
     text = text + "\n"
     text = text + "Safe Plumbing and Heating Ltd\n"
-    assert find_problems(text) == ["footer missing"]
+    assert find_problems(Issue(text)) == ["footer missing"]
 
 
 def test_blank_line_between_footer_lines_is_footer_missing() -> None:
@@ -387,7 +387,7 @@ def test_blank_line_between_footer_lines_is_footer_missing() -> None:
     text = text + "You're getting this because you are a Safe Plumbing and Heating Ltd customer.\n"
     text = text + "\n"
     text = text + "Unsubscribe: {{unsubscribe_url}}\n"
-    assert find_problems(text) == ["footer missing"]
+    assert find_problems(Issue(text)) == ["footer missing"]
 
 
 def test_footer_lines_swapped_is_footer_missing() -> None:
@@ -402,7 +402,7 @@ def test_footer_lines_swapped_is_footer_missing() -> None:
     text = text + "\n"
     text = text + "Unsubscribe: {{unsubscribe_url}}\n"
     text = text + "You're getting this because you are a Safe Plumbing and Heating Ltd customer.\n"
-    assert find_problems(text) == ["footer missing"]
+    assert find_problems(Issue(text)) == ["footer missing"]
 
 
 def test_blank_lines_after_footer_have_no_problems() -> None:
@@ -420,7 +420,7 @@ def test_blank_lines_after_footer_have_no_problems() -> None:
     text = text + "\n"
     text = text + "\n"
     text = text + "\n"
-    assert find_problems(text) == []
+    assert find_problems(Issue(text)) == []
 
 
 def test_text_after_footer_is_footer_missing() -> None:
@@ -436,7 +436,7 @@ def test_text_after_footer_is_footer_missing() -> None:
     text = text + "You're getting this because you are a Safe Plumbing and Heating Ltd customer.\n"
     text = text + "Unsubscribe: {{unsubscribe_url}}\n"
     text = text + "Thanks for reading!\n"
-    assert find_problems(text) == ["footer missing"]
+    assert find_problems(Issue(text)) == ["footer missing"]
 
 
 def test_spaces_only_line_after_footer_has_no_problems() -> None:
@@ -452,7 +452,7 @@ def test_spaces_only_line_after_footer_has_no_problems() -> None:
     text = text + "You're getting this because you are a Safe Plumbing and Heating Ltd customer.\n"
     text = text + "Unsubscribe: {{unsubscribe_url}}\n"
     text = text + "   \n"
-    assert find_problems(text) == []
+    assert find_problems(Issue(text)) == []
 
 
 # Sign-off position rule (from the user, after the issue-check test):
@@ -474,7 +474,7 @@ def test_sign_off_near_top_is_no_sign_off() -> None:
     text = text + "\n"
     text = text + "You're getting this because you are a Safe Plumbing and Heating Ltd customer.\n"
     text = text + "Unsubscribe: {{unsubscribe_url}}\n"
-    assert find_problems(text) == ["no sign-off"]
+    assert find_problems(Issue(text)) == ["no sign-off"]
 
 
 def test_line_between_sign_off_and_footer_is_no_sign_off() -> None:
@@ -490,7 +490,7 @@ def test_line_between_sign_off_and_footer_is_no_sign_off() -> None:
     text = text + "\n"
     text = text + "You're getting this because you are a Safe Plumbing and Heating Ltd customer.\n"
     text = text + "Unsubscribe: {{unsubscribe_url}}\n"
-    assert find_problems(text) == ["no sign-off"]
+    assert find_problems(Issue(text)) == ["no sign-off"]
 
 
 def test_blank_lines_between_sign_off_and_footer_have_no_problems() -> None:
@@ -506,7 +506,7 @@ def test_blank_lines_between_sign_off_and_footer_have_no_problems() -> None:
     text = text + "\n"
     text = text + "You're getting this because you are a Safe Plumbing and Heating Ltd customer.\n"
     text = text + "Unsubscribe: {{unsubscribe_url}}\n"
-    assert find_problems(text) == []
+    assert find_problems(Issue(text)) == []
 
 
 # Greeting line rule (from the user, after the issue-check test):
@@ -529,7 +529,7 @@ def test_first_name_only_in_body_is_no_first_name() -> None:
     text = text + "\n"
     text = text + "You're getting this because you are a Safe Plumbing and Heating Ltd customer.\n"
     text = text + "Unsubscribe: {{unsubscribe_url}}\n"
-    assert find_problems(text) == ["no first_name"]
+    assert find_problems(Issue(text)) == ["no first_name"]
 
 
 def test_hello_first_name_greeting_has_no_problems() -> None:
@@ -544,7 +544,7 @@ def test_hello_first_name_greeting_has_no_problems() -> None:
     text = text + "\n"
     text = text + "You're getting this because you are a Safe Plumbing and Heating Ltd customer.\n"
     text = text + "Unsubscribe: {{unsubscribe_url}}\n"
-    assert find_problems(text) == []
+    assert find_problems(Issue(text)) == []
 
 
 # Emoji rule (from the user):
@@ -556,15 +556,15 @@ def test_hello_first_name_greeting_has_no_problems() -> None:
 #   50 characters + 🔥 subject     -> too long
 #   89 characters + 👍🏽 preview   -> no problems
 def test_subject_of_49_characters_and_fire_emoji_has_no_problems() -> None:
-    assert check_subject("Subject: Book your winter boiler service before the cold. 🔥\n\nBook your boiler service.") == []
+    assert check_subject(Issue("Subject: Book your winter boiler service before the cold. 🔥\n\nBook your boiler service.")) == []
 
 
 def test_subject_of_49_characters_and_family_emoji_has_no_problems() -> None:
-    assert check_subject("Subject: Book your winter boiler service before the cold. 👨‍👩‍👧\n\nBook your boiler service.") == []
+    assert check_subject(Issue("Subject: Book your winter boiler service before the cold. 👨‍👩‍👧\n\nBook your boiler service.")) == []
 
 
 def test_subject_of_50_characters_and_fire_emoji_is_too_long() -> None:
-    assert check_subject("Subject: Book your winter boiler service before the frost. 🔥\n\nBook your boiler service.") == ["too long"]
+    assert check_subject(Issue("Subject: Book your winter boiler service before the frost. 🔥\n\nBook your boiler service.")) == ["too long"]
 
 
 def test_preview_of_89_characters_and_thumbs_up_emoji_has_no_problems() -> None:
@@ -579,7 +579,7 @@ def test_preview_of_89_characters_and_thumbs_up_emoji_has_no_problems() -> None:
     text = text + "\n"
     text = text + "You're getting this because you are a Safe Plumbing and Heating Ltd customer.\n"
     text = text + "Unsubscribe: {{unsubscribe_url}}\n"
-    assert find_problems(text) == []
+    assert find_problems(Issue(text)) == []
 
 
 # Subscriber rule (from the user):
