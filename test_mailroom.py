@@ -1,6 +1,7 @@
+from datetime import date
 from pathlib import Path
 
-from mailroom.subscribers import count_subscribers, count_by_group, count_joined_since, next_send
+from mailroom.subscribers import Subscriber, count_subscribers, count_by_group, count_joined_since, next_send, read_subscribers
 from mailroom.checks import check_issue, check_subject, find_problems
 from mailroom.commands import run_command, check_exit_code
 
@@ -578,3 +579,28 @@ def test_preview_of_89_characters_and_thumbs_up_emoji_has_no_problems() -> None:
     text = text + "You're getting this because you are a Safe Plumbing and Heating Ltd customer.\n"
     text = text + "Unsubscribe: {{unsubscribe_url}}\n"
     assert find_problems(text) == []
+
+
+# Subscriber rule (from the user):
+# A Subscriber is one non-empty line after the header in data/subscribers.csv.
+# It holds all six columns: first_name, last_name, email, group and consent are text,
+# joined_on is a date. It is frozen, so it cannot change after it is built.
+# read_subscribers(path) gives back a list[Subscriber], one per non-empty line, in file order.
+def test_read_subscribers_gives_24() -> None:
+    subscribers: list[Subscriber] = read_subscribers(PATH)
+    assert len(subscribers) == 24
+
+
+def test_first_subscriber_first_name_is_ayesha() -> None:
+    subscribers: list[Subscriber] = read_subscribers(PATH)
+    assert subscribers[0].first_name == "Ayesha"
+
+
+def test_first_subscriber_group_is_new_boiler_enquiry() -> None:
+    subscribers: list[Subscriber] = read_subscribers(PATH)
+    assert subscribers[0].group == "new-boiler-enquiry"
+
+
+def test_first_subscriber_joined_on_is_a_date() -> None:
+    subscribers: list[Subscriber] = read_subscribers(PATH)
+    assert subscribers[0].joined_on == date(2026, 9, 14)

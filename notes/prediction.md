@@ -627,3 +627,31 @@ Before running any code, write your guess here. After running it, add what actua
 **Actual:** Correct. Pyright points at the `"30"` argument without running anything; at run time it would fail later, inside the function, with a `TypeError` from `timedelta(days="30")`.
 
 **Was I right?** Yes, both.
+
+## `.replace()` demo
+
+**Command:** `uv run python replace_demo.py` (scratch file: `text.replace("{{first_name}}", "Ayesha")` stored in `new`, then print `new`, print `text`, print `text.replace("radiator", "boiler")`)
+
+**My prediction:**
+1. `Hi Ayesha, your boiler service is due. Thanks, Ayesha!`
+2. `Hi Ayesha, your boiler service is due. Thanks, Ayesha!`
+3. `Hi Ayesha, your radiator service is due. Thanks, Ayesha!`
+
+**Actual result:**
+1. `Hi Ayesha, your boiler service is due. Thanks, Ayesha!`
+2. `Hi {{first_name}}, your boiler service is due. Thanks, {{first_name}}!`
+3. `Hi {{first_name}}, your boiler service is due. Thanks, {{first_name}}!`
+
+**Was I right?** Line 1 yes (both placeholders swapped). Lines 2 and 3 no.
+
+**Investigate:** `.replace()` gives back a new copy and never changes the original, so `text` still holds `{{first_name}}` (line 2). In `.replace(old, new)` the first value is what it looks for and the second is what it puts in; `"radiator"` is not in `text`, so line 3 is the same text unchanged.
+
+## Step 16 (Subscriber): tests before the code
+
+**Command:** `uv run pytest` (4 new `Subscriber` tests; `Subscriber` and `read_subscribers` not written yet)
+
+**My prediction:** `ImportError` at line 4, 0 tests run.
+
+**Actual result:** `collected 0 items / 1 error`. `test_mailroom.py:4`: `ImportError: cannot import name 'Subscriber' from 'mailroom.subscribers'`. Summary: `1 error in 1.42s`.
+
+**Was I right?** Yes.
