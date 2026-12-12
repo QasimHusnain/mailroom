@@ -1,24 +1,33 @@
 from dataclasses import dataclass
 from datetime import date, timedelta
 from pathlib import Path
+from typing import Literal
+
+from pydantic import BaseModel, EmailStr, Field, ValidationError
 
 PATH: str = "data/subscribers.csv"
 
 
-@dataclass(frozen=True)
-class Subscriber:
+class Subscriber(BaseModel, frozen=True):
     first_name: str
     last_name: str
-    email: str
-    group: str
+    email: EmailStr
+    group: Literal["new-boiler-enquiry", "landlord", "annual-service"]
     joined_on: date
-    consent: str
+    consent: str = Field(min_length=1)
 
 
-def read_subscribers(path: str) -> list[Subscriber]:
+@dataclass(frozen=True)
+class RowResult:
+    name: str
+    problems: list[str]
+
+
+def read_rows(path: str) -> list[dict[str, str]]:
     text: str = Path(path).read_text(encoding="utf-8")
     lines: list[str] = text.split("\n")
-    subscribers: list[Subscriber] = []
+    columns: list[str] = lines[0].strip().split(",")
+    rows: list[dict[str, str]] = []
     is_header: bool = True
     for line in lines:
         if is_header:
@@ -27,16 +36,35 @@ def read_subscribers(path: str) -> list[Subscriber]:
         if line.strip() == "":
             continue
         parts: list[str] = line.strip().split(",")
-        subscriber: Subscriber = Subscriber(
-            first_name=parts[0],
-            last_name=parts[1],
-            email=parts[2],
-            group=parts[3],
-            joined_on=date.fromisoformat(parts[4]),
-            consent=parts[5],
-        )
-        subscribers.append(subscriber)
+        row: dict[str, str] = {}
+        position: int = 0
+        for column in columns:
+            if position < len(parts):
+                row[column] = parts[position].strip()
+            position = position + 1
+        rows.append(row)
+    return rows
+
+
+def read_subscribers(path: str) -> list[Subscriber]:
+    subscribers: list[Subscriber] = []
+    for row in read_rows(path):
+        subscribers.append(Subscriber.model_validate(row))
     return subscribers
+
+
+def check_rows(path: str) -> list[RowResult]:
+    results: list[RowResult] = []
+    for row in read_rows(path):
+        name: str = row.get("first_name", "") + " " + row.get("last_name", "")
+        problems: list[str] = []
+        try:
+            Subscriber.model_validate(row)
+        except ValidationError as error:
+            for problem in error.errors():
+                problems.append(str(problem["loc"][0]) + ": " + problem["msg"])
+        results.append(RowResult(name=name, problems=problems))
+    return results
 
 
 def count_subscribers(path: str) -> int:

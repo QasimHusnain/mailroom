@@ -778,3 +778,23 @@ Before running any code, write your guess here. After running it, add what actua
 **Actual answer:** the same for the `Issue`. For the dictionary: `issue_dict["text"].replace("{{first_name}}", "Ayesha")`, with the replacing code outside the dictionary.
 
 **Was I right?** Yes for the class. I left out the dictionary half; the agent supplied it.
+
+## Step 20 `try` / `except` demo (`EmailStr`, `error.errors()`)
+
+**Command:** `uv run python booking_demo.py` (scratch file: a `Booking` model with `email: EmailStr` and `radiators: int = Field(ge=1)`; three rows, the second with a bad email and 0 radiators)
+
+**My prediction:** ok amy, refused email, refused radiators, ok cat, done.
+
+**Actual result:** `ok amy@example.com`, `refused email`, `refused radiators`, `ok cat@example.com`, `done`; exit code 0.
+
+**Was I right?** Yes.
+
+## Step 20 import (`Subscriber` as a Pydantic model)
+
+**Command:** `uv run mailroom import data/new-signups.csv`
+
+**My prediction:** accepted: Maria, Sara, Tom, Ines. Rejected: Omar, Lena, Kofi, Hana.
+
+**Actual result:** accepted: Maria, Sara, Tom, Ines. Rejected: Omar (email), Lena (consent), Kofi (group), Hana (joined_on).
+
+**Was I right?** Yes, all 8.

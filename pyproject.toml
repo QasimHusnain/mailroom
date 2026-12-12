@@ -6,6 +6,7 @@ readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
     "grapheme>=0.6.0",
+    "pydantic[email]>=2.14.4",
 ]
 
 [project.scripts]

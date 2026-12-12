@@ -3,7 +3,7 @@ from datetime import date
 
 from mailroom.checks import check_issue, find_problems
 from mailroom.issue import Issue, read_issue
-from mailroom.subscribers import PATH, count_by_group, count_joined_since, count_subscribers, next_send
+from mailroom.subscribers import PATH, RowResult, check_rows, count_by_group, count_joined_since, count_subscribers, next_send
 
 
 def check_exit_code(output: str) -> int:
@@ -18,6 +18,23 @@ def problems_report(problems: list[str]) -> str:
         if report != "":
             report = report + "\n"
         report = report + problem
+    return report
+
+
+def import_report(results: list[RowResult]) -> str:
+    report: str = ""
+    for result in results:
+        if report != "":
+            report = report + "\n"
+        if result.problems == []:
+            report = report + "accepted: " + result.name
+        else:
+            reasons: str = ""
+            for problem in result.problems:
+                if reasons != "":
+                    reasons = reasons + "; "
+                reasons = reasons + problem
+            report = report + "rejected: " + result.name + " (" + reasons + ")"
     return report
 
 
@@ -84,6 +101,10 @@ def run_command(args: list[str]) -> str:
             send_run_date = str(date.today())
         send_total: int = count_subscribers(PATH)
         return "Would send to " + str(send_total) + " subscribers on " + next_send(send_run_date)
+    if word == "import":
+        if len(args) < 3:
+            return "Missing file name"
+        return import_report(check_rows(args[2]))
     return "Unknown command"
 
 
