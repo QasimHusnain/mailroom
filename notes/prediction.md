@@ -818,3 +818,25 @@ Before running any code, write your guess here. After running it, add what actua
 **Was I right?** Yes for `"4"` and `"four"`. I did not say what happens to `"04"`.
 
 **Investigate:** which check refused `"04"`, and what would print without `check_radiators`? My answer: `check_radiators` refused it; without it, `ok 5`. Run without the check: `ok 5`, `ok 5`, `refused four`. Right on both.
+
+## Step 22b blank first name, tests before the code
+
+**Command:** `uv run pytest` (82 tests, 3 of them new: empty first name, empty last name, first name of only spaces)
+
+**My prediction:** all pass except the three new ones, because their behaviours are not written yet.
+
+**Actual result:** `2 failed, 80 passed`. Failed: empty first name (Khan) and first name of only spaces (Malik), both `AssertionError` because the report said `accepted`. Passed: empty last name (Bilal).
+
+**Was I right?** Yes for the two rejections and the old tests. No for Bilal.
+
+**Investigate:** Bilal passed because a blank last name is already accepted.
+
+## Step 22b blank first name, tests after the code
+
+**Command:** `uv run pytest`, then `uv run mailroom import data/blank-name-signups.csv --run-date 2026-12-12`
+
+**My prediction:** Khan and Malik both fail and all the others pass.
+
+**Actual result:** `82 passed`. The import rejected Khan and Malik (`first_name: String should have at least 1 character`) and accepted Bilal.
+
+**Was I right?** Yes for the three rows. I did not say how many tests pass, or how many characters the model sees for Malik.

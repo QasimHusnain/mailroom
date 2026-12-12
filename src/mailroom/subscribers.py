@@ -9,7 +9,7 @@ PATH: str = "data/subscribers.csv"
 
 
 class Subscriber(BaseModel, frozen=True):
-    first_name: str
+    first_name: str = Field(min_length=1)
     last_name: str
     email: EmailStr
     group: Literal["new-boiler-enquiry", "landlord", "annual-service"]
