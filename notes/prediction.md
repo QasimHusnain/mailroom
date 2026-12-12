@@ -916,3 +916,25 @@ Before running any code, write your guess here. After running it, add what actua
 **Investigate:** what changed, and why did all four tests pass? My answer: consent now only allows `waitlist form`, so others are refused. Right.
 
 **Modify:** skipped.
+
+## Step 23 saving signups, tests before the code
+
+**Command:** `uv run pytest` (98 tests, 8 of them new: 7 call `save_signups` on a list in `tmp_path`, 1 checks that `import` without `--save` leaves the real list unchanged)
+
+**My prediction:** an import error, because the behaviour is not written yet; 8 fail and 90 pass.
+
+**Actual result:** `collected 0 items / 1 error`. `test_mailroom.py:7`: `ImportError: cannot import name 'save_signups' from 'mailroom.subscribers'`. Last line `1 error in 1.99s`.
+
+**Was I right?** The error type and the reason: yes. The counts: no.
+
+**Investigate:** why did the counts differ? My answer: the import error makes the whole test file fail to run. Right: no test ran, not even the 90 old ones.
+
+## Step 23 saving signups, tests with a placeholder
+
+**Command:** `uv run pytest` (98 tests; `save_signups` now exists, but its body is only `return []`)
+
+**My prediction:** all pass.
+
+**Actual result:** `6 failed, 92 passed`. Five tests fail with `AssertionError: assert 1 == 2`. `test_save_reports_an_email_already_on_the_list` fails with `IndexError: list index out of range`. `test_save_does_not_add_an_email_already_on_the_list` and the no `--save` test pass.
+
+**Was I right?** No. I worked out the counts the rule wants correctly, but not what the code gives now.

@@ -82,6 +82,10 @@ def check_rows(path: str, run_date: str) -> list[RowResult]:
     return results
 
 
+def save_signups(signups_path: str, list_path: str, run_date: str) -> list[RowResult]:
+    return []
+
+
 def count_subscribers(path: str) -> int:
     subscribers: list[Subscriber] = read_subscribers(path)
     return len(subscribers)

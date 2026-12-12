@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from mailroom.subscribers import Subscriber, count_subscribers, count_by_group, count_joined_since, next_send, read_subscribers
+from mailroom.subscribers import Subscriber, count_subscribers, count_by_group, count_joined_since, next_send, read_subscribers, save_signups
 from mailroom.checks import check_issue, check_subject, find_problems
 from mailroom.issue import Issue
 from mailroom.commands import run_command, check_exit_code
@@ -763,3 +763,81 @@ def test_model_refuses_consent_with_capitals() -> None:
     row: dict[str, str] = {"first_name": "Nadia", "last_name": "Khan", "email": "nadia.khan@example.com", "group": "landlord", "joined_on": "2026-11-08", "consent": "Waitlist Form"}
     with pytest.raises(ValidationError):
         Subscriber.model_validate(row)
+
+
+# Saving rule (written by the agent at the user's request, 2026-12-12):
+# "import FILE" only reports. "import FILE --save" also adds every accepted row to the
+# end of the subscriber list, and leaves the subscribers already there unchanged.
+# Rejected rows are never saved, and they do not stop the good rows being saved.
+# An email can be on the list only once: a row whose email is already on the list, or
+# came earlier in the same file, is rejected with "email: already on the list".
+# Each test uses its own list in tmp_path, so the real list is never changed.
+
+
+def test_save_adds_an_accepted_signup(tmp_path: Path) -> None:
+    subscriber_list: Path = tmp_path / "list.csv"
+    subscriber_list.write_text("first_name,last_name,email,group,joined_on,consent\nAyesha,Khan,ayesha.khan@example.com,new-boiler-enquiry,2026-09-14,waitlist form\n", encoding="utf-8")
+    signups: Path = tmp_path / "signups.csv"
+    signups.write_text("first_name,last_name,email,group,joined_on,consent\nMaria,Lopez,maria.lopez@example.com,landlord,2026-11-02,waitlist form\n", encoding="utf-8")
+    save_signups(str(signups), str(subscriber_list), "2026-12-12")
+    assert count_subscribers(str(subscriber_list)) == 2
+
+
+def test_save_keeps_good_row_and_leaves_out_bad_row(tmp_path: Path) -> None:
+    subscriber_list: Path = tmp_path / "list.csv"
+    subscriber_list.write_text("first_name,last_name,email,group,joined_on,consent\nAyesha,Khan,ayesha.khan@example.com,new-boiler-enquiry,2026-09-14,waitlist form\n", encoding="utf-8")
+    signups: Path = tmp_path / "signups.csv"
+    signups.write_text("first_name,last_name,email,group,joined_on,consent\nMaria,Lopez,maria.lopez@example.com,landlord,2026-11-02,waitlist form\nOmar,Farooq,,new-boiler-enquiry,2026-11-03,waitlist form\n", encoding="utf-8")
+    save_signups(str(signups), str(subscriber_list), "2026-12-12")
+    assert count_subscribers(str(subscriber_list)) == 2
+
+
+def test_save_does_not_add_an_email_already_on_the_list(tmp_path: Path) -> None:
+    subscriber_list: Path = tmp_path / "list.csv"
+    subscriber_list.write_text("first_name,last_name,email,group,joined_on,consent\nAyesha,Khan,ayesha.khan@example.com,new-boiler-enquiry,2026-09-14,waitlist form\n", encoding="utf-8")
+    signups: Path = tmp_path / "signups.csv"
+    signups.write_text("first_name,last_name,email,group,joined_on,consent\nAyesha,Khan,ayesha.khan@example.com,new-boiler-enquiry,2026-09-14,waitlist form\n", encoding="utf-8")
+    save_signups(str(signups), str(subscriber_list), "2026-12-12")
+    assert count_subscribers(str(subscriber_list)) == 1
+
+
+def test_save_reports_an_email_already_on_the_list(tmp_path: Path) -> None:
+    subscriber_list: Path = tmp_path / "list.csv"
+    subscriber_list.write_text("first_name,last_name,email,group,joined_on,consent\nAyesha,Khan,ayesha.khan@example.com,new-boiler-enquiry,2026-09-14,waitlist form\n", encoding="utf-8")
+    signups: Path = tmp_path / "signups.csv"
+    signups.write_text("first_name,last_name,email,group,joined_on,consent\nAyesha,Khan,ayesha.khan@example.com,new-boiler-enquiry,2026-09-14,waitlist form\n", encoding="utf-8")
+    assert save_signups(str(signups), str(subscriber_list), "2026-12-12")[0].problems == ["email: already on the list"]
+
+
+def test_save_twice_adds_the_signup_once(tmp_path: Path) -> None:
+    subscriber_list: Path = tmp_path / "list.csv"
+    subscriber_list.write_text("first_name,last_name,email,group,joined_on,consent\nAyesha,Khan,ayesha.khan@example.com,new-boiler-enquiry,2026-09-14,waitlist form\n", encoding="utf-8")
+    signups: Path = tmp_path / "signups.csv"
+    signups.write_text("first_name,last_name,email,group,joined_on,consent\nMaria,Lopez,maria.lopez@example.com,landlord,2026-11-02,waitlist form\n", encoding="utf-8")
+    save_signups(str(signups), str(subscriber_list), "2026-12-12")
+    save_signups(str(signups), str(subscriber_list), "2026-12-12")
+    assert count_subscribers(str(subscriber_list)) == 2
+
+
+def test_save_adds_an_email_repeated_in_one_file_once(tmp_path: Path) -> None:
+    subscriber_list: Path = tmp_path / "list.csv"
+    subscriber_list.write_text("first_name,last_name,email,group,joined_on,consent\nAyesha,Khan,ayesha.khan@example.com,new-boiler-enquiry,2026-09-14,waitlist form\n", encoding="utf-8")
+    signups: Path = tmp_path / "signups.csv"
+    signups.write_text("first_name,last_name,email,group,joined_on,consent\nMaria,Lopez,maria.lopez@example.com,landlord,2026-11-02,waitlist form\nMaria,Lopez,maria.lopez@example.com,landlord,2026-11-02,waitlist form\n", encoding="utf-8")
+    save_signups(str(signups), str(subscriber_list), "2026-12-12")
+    assert count_subscribers(str(subscriber_list)) == 2
+
+
+def test_save_works_when_the_list_has_no_newline_at_the_end(tmp_path: Path) -> None:
+    subscriber_list: Path = tmp_path / "list.csv"
+    subscriber_list.write_text("first_name,last_name,email,group,joined_on,consent\nAyesha,Khan,ayesha.khan@example.com,new-boiler-enquiry,2026-09-14,waitlist form", encoding="utf-8")
+    signups: Path = tmp_path / "signups.csv"
+    signups.write_text("first_name,last_name,email,group,joined_on,consent\nMaria,Lopez,maria.lopez@example.com,landlord,2026-11-02,waitlist form\n", encoding="utf-8")
+    save_signups(str(signups), str(subscriber_list), "2026-12-12")
+    assert count_subscribers(str(subscriber_list)) == 2
+
+
+def test_import_without_save_leaves_the_real_list_unchanged() -> None:
+    before: str = Path(PATH).read_text(encoding="utf-8")
+    run_command(["mailroom.py", "import", "data/new-signups.csv", "--run-date", "2026-12-12"])
+    assert Path(PATH).read_text(encoding="utf-8") == before
