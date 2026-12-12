@@ -816,3 +816,5 @@ Before running any code, write your guess here. After running it, add what actua
 **Actual result:** `ok 5`, `refused 04`, `refused four`; exit code 0.
 
 **Was I right?** Yes for `"4"` and `"four"`. I did not say what happens to `"04"`.
+
+**Investigate:** which check refused `"04"`, and what would print without `check_radiators`? My answer: `check_radiators` refused it; without it, `ok 5`. Run without the check: `ok 5`, `ok 5`, `refused four`. Right on both.
