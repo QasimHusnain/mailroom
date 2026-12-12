@@ -110,6 +110,7 @@ Status:
 | `try` / `except ValidationError as error` | `try` runs the check; if the model refuses the row, Python jumps to `except` instead of stopping the program. `error.errors()` is a list with one item per broken field: `["loc"][0]` is the field, `["msg"]` is the reason | 20 (learn) | confirmed (prediction.md, Step 20 `try` / `except` demo) |
 | `EmailStr` | A Pydantic field type: text that must be shaped like an email address. It checks the shape only, not that the inbox exists. Needs the `email-validator` package (`uv add "pydantic[email]"`) | 20 (learn) | confirmed (prediction.md, Step 20 `try` / `except` demo) |
 | `Subscriber` as a Pydantic model (14.4) | One class holds the fields and their rules: `EmailStr`, `Literal[...]` for the three groups, `date`, `Field(min_length=1)` for consent. `read_subscribers` and `import FILE` both send rows through `Subscriber.model_validate(row)` | 20 | confirmed (prediction.md, Step 20 import, all 8 rows) |
+| A rule the model cannot hold alone | "Not in the future" needs the run date, which is not in the row. So `check_rows` compares `subscriber.joined_on > run` after the model has handed back the checked `Subscriber` | 21 | used, not confirmed |
 
 ## Seen before the rewrite (no longer in the code)
 

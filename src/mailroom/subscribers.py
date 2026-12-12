@@ -53,13 +53,16 @@ def read_subscribers(path: str) -> list[Subscriber]:
     return subscribers
 
 
-def check_rows(path: str) -> list[RowResult]:
+def check_rows(path: str, run_date: str) -> list[RowResult]:
+    run: date = date.fromisoformat(run_date)
     results: list[RowResult] = []
     for row in read_rows(path):
         name: str = row.get("first_name", "") + " " + row.get("last_name", "")
         problems: list[str] = []
         try:
-            Subscriber.model_validate(row)
+            subscriber: Subscriber = Subscriber.model_validate(row)
+            if subscriber.joined_on > run:
+                problems.append("joined_on: date is in the future")
         except ValidationError as error:
             for problem in error.errors():
                 problems.append(str(problem["loc"][0]) + ": " + problem["msg"])

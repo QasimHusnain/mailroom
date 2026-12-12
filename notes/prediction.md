@@ -798,3 +798,11 @@ Before running any code, write your guess here. After running it, add what actua
 **Actual result:** accepted: Maria, Sara, Tom, Ines. Rejected: Omar (email), Lena (consent), Kofi (group), Hana (joined_on).
 
 **Was I right?** Yes, all 8.
+
+## Step 21 import rejects a future date
+
+**Command:** `uv run mailroom import data/new-signups.csv --run-date 2026-12-12`
+
+**My decision:** a `joined_on` in the future must be rejected, so Tom (2027-01-15) changes from accepted to rejected.
+
+**Actual result:** `rejected: Tom Lee (joined_on: date is in the future)`; the other 7 rows did not change.

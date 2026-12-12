@@ -104,7 +104,15 @@ def run_command(args: list[str]) -> str:
     if word == "import":
         if len(args) < 3:
             return "Missing file name"
-        return import_report(check_rows(args[2]))
+        import_path: str = args[2]
+        if import_path.startswith("--"):
+            return "Missing file name"
+        if "--run-date" in args:
+            import_position: int = args.index("--run-date")
+            import_run_date: str = args[import_position + 1]
+        else:
+            import_run_date = str(date.today())
+        return import_report(check_rows(import_path, import_run_date))
     return "Unknown command"
 
 
