@@ -758,3 +758,23 @@ Before running any code, write your guess here. After running it, add what actua
 - stopped at line 15 `first.group = "landlord"` with `dataclasses.FrozenInstanceError: cannot assign to field 'group'`; `"changed"` was not printed; exit code 1.
 
 **Was I right?** Lines 1 and 2 yes, with one detail: `print(first)` shows the `Subscriber(...)` form that `__repr__` builds (field names, and `joined_on` as `datetime.date(...)`), not the raw CSV line. Line 3 no, corrected at Investigate: `frozen=True` stopped the change with `FrozenInstanceError`, so `"changed"` never printed.
+
+## Class check: what a class gives that a dictionary does not
+
+**Question 1:** "group" is misspelled as `row["gruop"]` (dictionary) and `subscriber.gruop` (class). For each one, what tells you about the mistake, and when?
+
+**My answer:** it won't work, it needs the correct spelling.
+
+**Actual result:** (run in a scratch file)
+- `row["gruop"]`: Pyright reports nothing; when the line runs, `KeyError: 'gruop'`.
+- `subscriber.gruop`: Pyright reports `Cannot access attribute "gruop" for class "Subscriber"` before running; when the line runs, `AttributeError: 'Subscriber' object has no attribute 'gruop'. Did you mean: 'group'?`
+
+**Was I right?** Partly: neither works. I did not say what reports it or when, which is the difference; the agent explained it.
+
+**Question 2:** The same issue is a dictionary `issue_dict = {"text": "Hi {{first_name}},"}` and an `Issue`. What would you write to fill in "Ayesha", and where does the replacing code live?
+
+**My answer:** `issue.personalize("Ayesha")`; the replace lives inside the class.
+
+**Actual answer:** the same for the `Issue`. For the dictionary: `issue_dict["text"].replace("{{first_name}}", "Ayesha")`, with the replacing code outside the dictionary.
+
+**Was I right?** Yes for the class. I left out the dictionary half; the agent supplied it.
