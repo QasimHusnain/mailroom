@@ -687,3 +687,22 @@ def test_import_rejects_hana() -> None:
 # data/number-date-signup.csv has one row, with joined_on written as 0.
 def test_import_rejects_joined_on_written_as_a_number() -> None:
     assert "rejected: Nadia" in run_command(["mailroom.py", "import", "data/number-date-signup.csv", "--run-date", "2026-12-12"])
+
+
+# First name rule (written by the agent at the user's request, 2026-12-12):
+# a subscriber's first name must have at least one character that is not a space,
+# or the row is rejected. The last name may be blank, because the newsletter greets
+# the reader by first name only.
+# data/blank-name-signups.csv has three rows: Khan (first name empty), Bilal (last name
+# empty), Malik (first name is three spaces). The report prints first name, a space, then
+# last name, so a blank first name leaves two spaces before the last name.
+def test_import_rejects_empty_first_name() -> None:
+    assert "rejected:  Khan (first_name:" in run_command(["mailroom.py", "import", "data/blank-name-signups.csv", "--run-date", "2026-12-12"])
+
+
+def test_import_accepts_empty_last_name() -> None:
+    assert "accepted: Bilal" in run_command(["mailroom.py", "import", "data/blank-name-signups.csv", "--run-date", "2026-12-12"])
+
+
+def test_import_rejects_first_name_of_only_spaces() -> None:
+    assert "rejected:  Malik (first_name:" in run_command(["mailroom.py", "import", "data/blank-name-signups.csv", "--run-date", "2026-12-12"])
