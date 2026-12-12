@@ -725,3 +725,13 @@ Before running any code, write your guess here. After running it, add what actua
 **Actual result:** `collected 68 items`, `68 passed in 0.57s`; Pyright `0 errors, 0 warnings, 0 informations`. (Pyright was run once before the guess by mistake; its result was not shown until after.)
 
 **Was I right?** Yes.
+
+## Step 19 tests before the code (send checks more)
+
+**Command:** `uv run pytest` (2 new `send --dry-run` tests: `broken_issue.md` and the new `no_preview_issue.md`; `send` does not run `find_problems` yet)
+
+**My prediction:** 70 collected, 68 pass, 2 fail, both say "Would send".
+
+**Actual result:** `collected 70 items`, `2 failed, 68 passed`; both failures got `Would send to 24 subscribers on 2026-12-07` (expected `no first_name\nlink not https` and `preview missing`).
+
+**Was I right?** Yes.

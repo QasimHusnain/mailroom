@@ -127,7 +127,7 @@ def test_tap_inside_another_word_is_out_of_scope() -> None:
 
 
 # Step 8 rule (from the user):
-# "check FILE" reads the file named after "check" and returns exactly what check_issue returns for its text.
+# "check FILE" reads the file named after "check" and returns what find_problems finds in it (see the Step 12 rule).
 # "check" with no file name returns "Missing file name".
 def test_check_command_good_file_is_ok() -> None:
     assert run_command(["mailroom.py", "check", "issues/issue-01.md"]) == "OK"
@@ -140,6 +140,7 @@ def test_check_command_without_file_name_says_missing_file_name() -> None:
 # Step 9 rule (from the user):
 # "send FILE --dry-run" checks the issue file first.
 # If the check is not OK, it returns the "Not OK" message.
+# Then it runs find_problems; any problems are returned one per line and nothing is sent.
 # Otherwise it returns "Would send to N subscribers on DATE": N is the subscriber count,
 # DATE is the next send date (first Monday of the month after the run date). Nothing is sent.
 # "send FILE" without "--dry-run" returns "Sending is not built so use dry-run".
@@ -628,3 +629,13 @@ def test_personalize_puts_name_where_first_name_was() -> None:
 def test_personalize_leaves_unsubscribe_url() -> None:
     issue: Issue = Issue(Path("issues/issue-01.md").read_text(encoding="utf-8"))
     assert "{{unsubscribe_url}}" in issue.personalize("Ayesha")
+
+
+# Send checks more (from the user): send --dry-run also runs find_problems.
+# issues/no_preview_issue.md is issue-01 with "Preview: " removed from the start of line 2.
+def test_send_dry_run_broken_file_lists_each_problem() -> None:
+    assert run_command(["mailroom.py", "send", "issues/broken_issue.md", "--dry-run", "--run-date", "2026-11-20"]) == "no first_name\nlink not https"
+
+
+def test_send_dry_run_no_preview_file_is_preview_missing() -> None:
+    assert run_command(["mailroom.py", "send", "issues/no_preview_issue.md", "--dry-run", "--run-date", "2026-11-20"]) == "preview missing"
