@@ -840,3 +840,15 @@ Before running any code, write your guess here. After running it, add what actua
 **Actual result:** `82 passed`. The import rejected Khan and Malik (`first_name: String should have at least 1 character`) and accepted Bilal.
 
 **Was I right?** Yes for the three rows. I did not say how many tests pass, or how many characters the model sees for Malik.
+
+**Investigate:** why was Malik rejected when three spaces are three characters? My answer: `.strip()` removes the spaces, so the name becomes empty. Right (`read_rows` strips the line and each field).
+
+## Step 22b Modify run (three spaces straight to the model)
+
+**Command:** `uv run python spaces_demo.py` (scratch file: a row with `"first_name": "   "` given to `Subscriber.model_validate(row)`, without `read_rows`)
+
+**My prediction:** it will accept it, as no `.strip()` runs.
+
+**Actual result:** `first_name='   ' last_name='Malik' ...`, accepted; exit code 0.
+
+**Was I right?** Yes. `min_length=1` counts spaces as characters, so the "only spaces" part of the rule is held by `read_rows`, not by the model.
