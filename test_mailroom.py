@@ -639,3 +639,42 @@ def test_send_dry_run_broken_file_lists_each_problem() -> None:
 
 def test_send_dry_run_no_preview_file_is_preview_missing() -> None:
     assert run_command(["mailroom.py", "send", "issues/no_preview_issue.md", "--dry-run", "--run-date", "2026-11-20"]) == "preview missing"
+
+
+# Import rule (from the user):
+# A row is accepted only if it has an email address, one of our three groups
+# (new-boiler-enquiry, landlord, annual-service), a real date, and consent that is not empty.
+# "import FILE" prints each row as accepted or rejected, with the reason.
+# The user's predictions for data/new-signups.csv:
+#   accepted: Maria, Sara, Tom, Ines
+#   rejected: Omar, Lena, Kofi, Hana
+def test_import_accepts_maria() -> None:
+    assert "accepted: Maria" in run_command(["mailroom.py", "import", "data/new-signups.csv"])
+
+
+def test_import_accepts_sara() -> None:
+    assert "accepted: Sara" in run_command(["mailroom.py", "import", "data/new-signups.csv"])
+
+
+def test_import_accepts_tom() -> None:
+    assert "accepted: Tom" in run_command(["mailroom.py", "import", "data/new-signups.csv"])
+
+
+def test_import_accepts_ines() -> None:
+    assert "accepted: Ines" in run_command(["mailroom.py", "import", "data/new-signups.csv"])
+
+
+def test_import_rejects_omar() -> None:
+    assert "rejected: Omar" in run_command(["mailroom.py", "import", "data/new-signups.csv"])
+
+
+def test_import_rejects_lena() -> None:
+    assert "rejected: Lena" in run_command(["mailroom.py", "import", "data/new-signups.csv"])
+
+
+def test_import_rejects_kofi() -> None:
+    assert "rejected: Kofi" in run_command(["mailroom.py", "import", "data/new-signups.csv"])
+
+
+def test_import_rejects_hana() -> None:
+    assert "rejected: Hana" in run_command(["mailroom.py", "import", "data/new-signups.csv"])
