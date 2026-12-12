@@ -745,3 +745,16 @@ Before running any code, write your guess here. After running it, add what actua
 **Actual result:** `collected 70 items`, `70 passed in 0.96s`; Pyright `0 errors, 0 warnings, 0 informations`.
 
 **Was I right?** Yes.
+
+## `@dataclass` demo (what it writes)
+
+**Command:** `uv run python dataclass_demo.py` (scratch file: `first = read_subscribers(PATH)[0]`, `copy` built by hand with the same six values; print `first`, print `first == copy`, then `first.group = "landlord"` and print `"changed"`)
+
+**My prediction:** `print(first)` shows the first customer's details; `first == copy` is `True`; `"changed"` gets printed.
+
+**Actual result:**
+- `Subscriber(first_name='Ayesha', last_name='Khan', email='ayesha.khan@example.com', group='new-boiler-enquiry', joined_on=datetime.date(2026, 9, 14), consent='waitlist form')`
+- `True`
+- stopped at line 15 `first.group = "landlord"` with `dataclasses.FrozenInstanceError: cannot assign to field 'group'`; `"changed"` was not printed; exit code 1.
+
+**Was I right?** Lines 1 and 2 yes, with one detail: `print(first)` shows the `Subscriber(...)` form that `__repr__` builds (field names, and `joined_on` as `datetime.date(...)`), not the raw CSV line. Line 3 no, corrected at Investigate: `frozen=True` stopped the change with `FrozenInstanceError`, so `"changed"` never printed.
