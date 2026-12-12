@@ -731,3 +731,35 @@ def test_model_refuses_consent_of_only_spaces() -> None:
 def test_model_trims_spaces_around_first_name() -> None:
     row: dict[str, str] = {"first_name": " Sara ", "last_name": "Ali", "email": "sara.ali@example.com", "group": "landlord", "joined_on": "2026-11-10", "consent": "waitlist form"}
     assert Subscriber.model_validate(row).first_name == "Sara"
+
+
+# Consent rule (from the user, 2026-12-12): consent is valid only when it is exactly
+# "waitlist form". Capitals count, so "Waitlist Form" is rejected.
+# This is stricter than the import rule above, which only said "not empty".
+def test_model_accepts_consent_waitlist_form() -> None:
+    row: dict[str, str] = {"first_name": "Nadia", "last_name": "Khan", "email": "nadia.khan@example.com", "group": "landlord", "joined_on": "2026-11-08", "consent": "waitlist form"}
+    assert Subscriber.model_validate(row).consent == "waitlist form"
+
+
+def test_model_refuses_consent_no() -> None:
+    row: dict[str, str] = {"first_name": "Nadia", "last_name": "Khan", "email": "nadia.khan@example.com", "group": "landlord", "joined_on": "2026-11-08", "consent": "no"}
+    with pytest.raises(ValidationError):
+        Subscriber.model_validate(row)
+
+
+def test_model_refuses_consent_yes() -> None:
+    row: dict[str, str] = {"first_name": "Nadia", "last_name": "Khan", "email": "nadia.khan@example.com", "group": "landlord", "joined_on": "2026-11-08", "consent": "yes"}
+    with pytest.raises(ValidationError):
+        Subscriber.model_validate(row)
+
+
+def test_model_refuses_consent_phone_call() -> None:
+    row: dict[str, str] = {"first_name": "Nadia", "last_name": "Khan", "email": "nadia.khan@example.com", "group": "landlord", "joined_on": "2026-11-08", "consent": "phone call"}
+    with pytest.raises(ValidationError):
+        Subscriber.model_validate(row)
+
+
+def test_model_refuses_consent_with_capitals() -> None:
+    row: dict[str, str] = {"first_name": "Nadia", "last_name": "Khan", "email": "nadia.khan@example.com", "group": "landlord", "joined_on": "2026-11-08", "consent": "Waitlist Form"}
+    with pytest.raises(ValidationError):
+        Subscriber.model_validate(row)

@@ -884,3 +884,13 @@ Before running any code, write your guess here. After running it, add what actua
 **Actual result:** `85 passed`.
 
 **Was I right?** Yes, the count and the reason.
+
+## Step 22d consent rule, tests before the code
+
+**Command:** `uv run pytest` (90 tests, 5 of them new: the model accepts consent `waitlist form`, and refuses `no`, `yes`, `phone call` and `Waitlist Form`)
+
+**My prediction:** 88 pass, 2 fail.
+
+**Actual result:** `4 failed, 86 passed`. The four refusing tests fail with `DID NOT RAISE ValidationError`. The accepting test passes.
+
+**Was I right?** Not the count: I said 2 would fail, and 4 did.
