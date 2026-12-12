@@ -16,6 +16,11 @@ class Subscriber(BaseModel, frozen=True):
     joined_on: date
     consent: str = Field(min_length=1)
 
+    @field_validator("first_name", "consent", mode="before")
+    @classmethod
+    def trim_spaces(cls, value: str) -> str:
+        return value.strip()
+
     @field_validator("joined_on", mode="before")
     @classmethod
     def check_joined_on(cls, value: str) -> str:

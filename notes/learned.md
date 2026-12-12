@@ -113,6 +113,8 @@ Status:
 | A rule the model cannot hold alone | "Not in the future" needs the run date, which is not in the row. So `check_rows` compares `subscriber.joined_on > run` after the model has handed back the checked `Subscriber` | 21 | used, not confirmed |
 | `@field_validator("field", mode="before")` | Your own check inside a Pydantic model for one field. `mode="before"` gives it the raw text before Pydantic converts it; `return value` passes the text on, `raise ValueError("reason")` refuses it, and the reason arrives in the `ValidationError` | 22 (learn) | confirmed (prediction.md, Step 22 `@field_validator` demo, `"04"` answered at Investigate) |
 | A new test can pass before the code | If the program already behaves as the test expects, the test passes straight away (Bilal: a blank last name was already accepted). It stays as a guard against a later change | 22b | confirmed (prediction.md, Step 22b tests before the code, corrected at Investigate) |
+| `pytest.raises(SomeError)` | `with pytest.raises(ValidationError):` with the call indented under it: the test passes only if that code stops with that error. No error gives `DID NOT RAISE`; a different error also fails the test. Used to test that the model refuses a row | 22c (learn) | confirmed (prediction.md, Step 22c `pytest.raises` demo) |
+| A validator that changes the value | `trim_spaces` returns `value.strip()` with `mode="before"`, so Pydantic checks and holds the trimmed text; `"   "` becomes `""` and `Field(min_length=1)` refuses it. One `@field_validator` can name two fields | 22c | confirmed (prediction.md, Step 22c tests after the code) |
 
 ## Seen before the rewrite (no longer in the code)
 

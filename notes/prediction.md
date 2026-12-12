@@ -852,3 +852,35 @@ Before running any code, write your guess here. After running it, add what actua
 **Actual result:** `first_name='   ' last_name='Malik' ...`, accepted; exit code 0.
 
 **Was I right?** Yes. `min_length=1` counts spaces as characters, so the "only spaces" part of the rule is held by `read_rows`, not by the model.
+
+## Step 22c `pytest.raises` demo
+
+**Command:** `uv run pytest test_raises_demo.py` (scratch file: three tests, each expecting `ValueError`, around `int("four")`, `int("4")` and `prices["radiator"]` on a dictionary without that key)
+
+**My prediction:** one passes, two and three fail.
+
+**Actual result:** `2 failed, 1 passed`. Two: `DID NOT RAISE ValueError`. Three: `KeyError: 'radiator'`.
+
+**Was I right?** Yes, all three.
+
+## Step 22c spaces rule inside the model, tests before the code
+
+**Command:** `uv run pytest` (85 tests, 3 of them new: the model refuses a first name of only spaces, refuses consent of only spaces, and holds `" Sara "` as `"Sara"`)
+
+**My prediction:** the three new ones fail, because the behaviour is not written yet, and all the others pass.
+
+**Actual result:** `3 failed, 82 passed`. The first two: `DID NOT RAISE ValidationError`. The third: `AssertionError: assert ' Sara ' == 'Sara'`.
+
+**Was I right?** Yes.
+
+**Investigate:** why does the third test say `AssertionError`? My answer: Sara still has spaces, and the test wants it without spaces, so they are not equal. Right.
+
+## Step 22c spaces rule inside the model, tests after the code
+
+**Command:** `uv run pytest`
+
+**My prediction:** all pass; `.strip()` makes the name empty, so `min_length` refuses it.
+
+**Actual result:** `85 passed`.
+
+**Was I right?** Yes, the count and the reason.
