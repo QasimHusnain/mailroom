@@ -1,6 +1,6 @@
 # What I have learned
 
-Baseline: the Agent Factory course up to and including lesson 14.3 (Classes and objects). Updated from 13.8 to 13.10, then to 13.11, on 2026-12-05, to 13.12 on 2026-12-09, to 14.2 on 2026-12-10, and to 14.3 later on 2026-12-10; rows below learned in Steps 1–5 were added when the baseline was still 13.8, and Step 6–7 rows when it was 13.10. The package and `uv add` rows were learned here before 14.1 covered them.
+Baseline: the Agent Factory course up to and including lesson 14.4 (Data models and schemas). Updated from 13.8 to 13.10, then to 13.11, on 2026-12-05, to 13.12 on 2026-12-09, to 14.2 on 2026-12-10, to 14.3 later on 2026-12-10, and to 14.4 on 2026-12-12; rows below learned in Steps 1–5 were added when the baseline was still 13.8, and Step 6–7 rows when it was 13.10. The package and `uv add` rows were learned here before 14.1 covered them.
 This file tracks what this project has added on top of that. The agent updates it at the moments listed in `AGENTS.md` (section 4, "Learning log").
 
 Status:
