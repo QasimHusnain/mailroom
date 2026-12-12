@@ -735,3 +735,13 @@ Before running any code, write your guess here. After running it, add what actua
 **Actual result:** `collected 70 items`, `2 failed, 68 passed`; both failures got `Would send to 24 subscribers on 2026-12-07` (expected `no first_name\nlink not https` and `preview missing`).
 
 **Was I right?** Yes.
+
+## Step 19 tests after the code (send checks more)
+
+**Command:** `uv run pytest`, then `uv run pyright` (`send` runs `find_problems` after `check_issue`; the report loop moved into `problems_report`, shared by `check` and `send`)
+
+**My prediction:** all pass; Pyright 0 errors.
+
+**Actual result:** `collected 70 items`, `70 passed in 0.96s`; Pyright `0 errors, 0 warnings, 0 informations`.
+
+**Was I right?** Yes.

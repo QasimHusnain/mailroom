@@ -12,6 +12,15 @@ def check_exit_code(output: str) -> int:
     return 1
 
 
+def problems_report(problems: list[str]) -> str:
+    report: str = ""
+    for problem in problems:
+        if report != "":
+            report = report + "\n"
+        report = report + problem
+    return report
+
+
 def run_command(args: list[str]) -> str:
     if len(args) < 2:
         return ""
@@ -52,12 +61,7 @@ def run_command(args: list[str]) -> str:
         problems: list[str] = find_problems(issue)
         if problems == []:
             return "OK"
-        report: str = ""
-        for problem in problems:
-            if report != "":
-                report = report + "\n"
-            report = report + problem
-        return report
+        return problems_report(problems)
     if word == "send":
         if len(args) < 3:
             return "Missing file name"
@@ -70,6 +74,9 @@ def run_command(args: list[str]) -> str:
         result: str = check_issue(send_issue)
         if result != "OK":
             return result
+        send_problems: list[str] = find_problems(send_issue)
+        if send_problems != []:
+            return problems_report(send_problems)
         if "--run-date" in args:
             send_position: int = args.index("--run-date")
             send_run_date: str = args[send_position + 1]
