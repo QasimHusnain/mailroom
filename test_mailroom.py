@@ -646,8 +646,11 @@ def test_send_dry_run_no_preview_file_is_preview_missing() -> None:
 # (new-boiler-enquiry, landlord, annual-service), a real date, and consent that is not empty.
 # "import FILE" prints each row as accepted or rejected, with the reason.
 # The user's predictions for data/new-signups.csv:
-#   accepted: Maria, Sara, Tom, Ines
-#   rejected: Omar, Lena, Kofi, Hana
+#   accepted: Maria, Sara, Ines
+#   rejected: Omar, Lena, Kofi, Hana, Tom
+# Future date rule (from the user, 2026-12-12): a joined_on after the run date is rejected.
+# This changed Tom (2027-01-15) from accepted to rejected.
+# The run date comes from "--run-date YYYY-MM-DD"; if it is not given, it is today's date.
 def test_import_accepts_maria() -> None:
     assert "accepted: Maria" in run_command(["mailroom.py", "import", "data/new-signups.csv"])
 
@@ -656,8 +659,8 @@ def test_import_accepts_sara() -> None:
     assert "accepted: Sara" in run_command(["mailroom.py", "import", "data/new-signups.csv"])
 
 
-def test_import_accepts_tom() -> None:
-    assert "accepted: Tom" in run_command(["mailroom.py", "import", "data/new-signups.csv"])
+def test_import_rejects_tom_for_future_date() -> None:
+    assert "rejected: Tom" in run_command(["mailroom.py", "import", "data/new-signups.csv", "--run-date", "2026-12-12"])
 
 
 def test_import_accepts_ines() -> None:
