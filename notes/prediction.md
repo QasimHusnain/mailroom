@@ -894,3 +894,21 @@ Before running any code, write your guess here. After running it, add what actua
 **Actual result:** `4 failed, 86 passed`. The four refusing tests fail with `DID NOT RAISE ValidationError`. The accepting test passes.
 
 **Was I right?** Not the count: I said 2 would fail, and 4 did.
+
+**Investigate:** I asked the agent to compare for me. Its answer: the old rule, `min_length=1`, only looks for one character. `no`, `yes`, `phone call` and `Waitlist Form` all have that, so the model accepted all four and all four tests failed.
+
+## Import test quiz (what the model checks)
+
+**Question 1:** which part of the program refused Tom's row (`2027-01-15`), and what does it need that is not in the row? **My answer:** first only the reason (the date is in the future); then, shown the code, `check_rows`, which compares `subscriber.joined_on > run` using the run date. Right.
+
+**Question 2:** is a row with consent `no` accepted? **My answer:** accepted, because consent has at least 1 character, but I think it is a design gap. Right: `uv run mailroom import` printed `accepted: Nadia Khan`.
+
+## Step 22d consent rule, tests after the code
+
+**Command:** `uv run pytest` (consent is now `Literal["waitlist form"]`)
+
+**My prediction:** 86 pass, 4 fail.
+
+**Actual result:** `90 passed`.
+
+**Was I right?** No. That was the result before the code changed.

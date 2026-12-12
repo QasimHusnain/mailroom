@@ -14,7 +14,7 @@ class Subscriber(BaseModel, frozen=True):
     email: EmailStr
     group: Literal["new-boiler-enquiry", "landlord", "annual-service"]
     joined_on: date
-    consent: str = Field(min_length=1)
+    consent: Literal["waitlist form"]
 
     @field_validator("first_name", "consent", mode="before")
     @classmethod
