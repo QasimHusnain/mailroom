@@ -681,3 +681,9 @@ def test_import_rejects_kofi() -> None:
 
 def test_import_rejects_hana() -> None:
     assert "rejected: Hana" in run_command(["mailroom.py", "import", "data/new-signups.csv"])
+
+
+# Date format rule (from the user): joined_on must be written as YYYY-MM-DD, or the row is rejected.
+# data/number-date-signup.csv has one row, with joined_on written as 0.
+def test_import_rejects_joined_on_written_as_a_number() -> None:
+    assert "rejected: Nadia" in run_command(["mailroom.py", "import", "data/number-date-signup.csv", "--run-date", "2026-12-12"])
