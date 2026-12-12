@@ -912,3 +912,7 @@ Before running any code, write your guess here. After running it, add what actua
 **Actual result:** `90 passed`.
 
 **Was I right?** No. That was the result before the code changed.
+
+**Investigate:** what changed, and why did all four tests pass? My answer: consent now only allows `waitlist form`, so others are refused. Right.
+
+**Modify:** skipped.
