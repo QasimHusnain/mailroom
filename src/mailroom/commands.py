@@ -2,7 +2,7 @@ import sys
 from datetime import date
 
 from mailroom.checks import check_issue, find_problems
-from mailroom.issue import read_issue
+from mailroom.issue import Issue, read_issue
 from mailroom.subscribers import PATH, count_by_group, count_joined_since, count_subscribers, next_send
 
 
@@ -48,8 +48,8 @@ def run_command(args: list[str]) -> str:
         if len(args) < 3:
             return "Missing file name"
         issue_path: str = args[2]
-        issue_text: str = read_issue(issue_path)
-        problems: list[str] = find_problems(issue_text)
+        issue: Issue = read_issue(issue_path)
+        problems: list[str] = find_problems(issue)
         if problems == []:
             return "OK"
         report: str = ""
@@ -66,8 +66,8 @@ def run_command(args: list[str]) -> str:
             return "Missing file name"
         if not "--dry-run" in args:
             return "Sending is not built so use dry-run"
-        send_text: str = read_issue(send_path)
-        result: str = check_issue(send_text)
+        send_issue: Issue = read_issue(send_path)
+        result: str = check_issue(send_issue)
         if result != "OK":
             return result
         if "--run-date" in args:

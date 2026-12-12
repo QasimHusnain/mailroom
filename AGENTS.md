@@ -21,8 +21,8 @@ Read this whole file before doing anything. These rules apply to every change.
 
 It is a package in `src/mailroom/`, run with `uv run mailroom <command>`:
 
-- `subscribers.py`: the subscriber list and dates (`count_subscribers`, `count_by_group`, `count_joined_since`, `next_send`).
-- `issue.py`: reading an issue file (`read_issue`).
+- `subscribers.py`: the subscriber list and dates (`Subscriber`, `read_subscribers`, `count_subscribers`, `count_by_group`, `count_joined_since`, `next_send`).
+- `issue.py`: an issue and reading an issue file (`Issue` with `subject`, `preview`, `body`, `links`, `personalize`; `read_issue`).
 - `checks.py`: checking an issue (`check_issue`, `check_subject`, `find_problems`).
 - `commands.py`: the command line (`run_command`, `check_exit_code`, `main`).
 
@@ -36,6 +36,7 @@ It is a package in `src/mailroom/`, run with `uv run mailroom <command>`:
 - **Use uv for everything:** `uv init`, `uv add`, `uv run`, `uv python`. Never use pip, venv or poetry directly.
 - **Python 3.13**, pinned with uv (`.python-version`).
 - **One module per job.** New code goes in the module whose job it is (see section 2). A new job gets its own module; never put two jobs in one module.
+- **Pass objects, not raw data.** Pass `Subscriber` and `Issue` objects around, never raw rows or raw text. A CSV line becomes a `Subscriber` only in `read_subscribers` (`subscribers.py`); issue text becomes an `Issue` only through `Issue(text)` / `read_issue` (`issue.py`). Any function that works on a subscriber or an issue takes these objects, not text.
 - **Only the commands module prints.** `print` and `sys.exit` appear only in `commands.py`. Every other module returns values.
 - **Dates:** never read today's date inside the logic. Pass the run date in as a parameter. Only the command-line code (`run_command` / `main` in `commands.py`) may read today's date, and only when `--run-date` is not given.
 - **Type hints everywhere:** the user studies modern, type-first Python. Every function has typed parameters and a return type (`-> None` when it returns nothing), and variables are typed when they are created (e.g. `count: int = 0`, `groups: dict[str, int] = {}`).

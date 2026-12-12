@@ -1,14 +1,17 @@
 import grapheme  # pyright: ignore[reportMissingTypeStubs]
 
+from mailroom.issue import Issue
 
-def check_issue(text: str) -> str:
-    lines: list[str] = text.split("\n")
-    first: str = lines[0]
-    if not first.startswith("Subject:"):
+
+def check_issue(issue: Issue) -> str:
+    if issue.subject is None:
         return "Not OK: subject missing"
-    if first.strip() == "Subject:":
+    if issue.subject == "":
         return "Not OK: subject empty"
-    small: str = text.lower()
+    preview: str = ""
+    if issue.preview is not None:
+        preview = issue.preview
+    small: str = (issue.subject + "\n" + preview + "\n" + issue.body).lower()
     words: list[str] = ["toilet", "tap", "drain"]
     for word in words:
         if word in small:
@@ -16,39 +19,31 @@ def check_issue(text: str) -> str:
     return "OK"
 
 
-def check_subject(issue_text: str) -> list[str]:
+def check_subject(issue: Issue) -> list[str]:
     problems: list[str] = []
-    lines: list[str] = issue_text.split("\n")
-    first: str = lines[0]
-    if not first.startswith("Subject:"):
+    if issue.subject is None:
         problems.append("missing")
         return problems
-    subject: str = first[8:].strip()
-    if subject == "":
+    if issue.subject == "":
         problems.append("empty")
-    if grapheme.length(subject) > 50:  # pyright: ignore[reportUnknownMemberType]
+    if grapheme.length(issue.subject) > 50:  # pyright: ignore[reportUnknownMemberType]
         problems.append("too long")
     return problems
 
 
-def find_problems(issue_text: str) -> list[str]:
+def find_problems(issue: Issue) -> list[str]:
     problems: list[str] = []
-    for subject_problem in check_subject(issue_text):
+    for subject_problem in check_subject(issue):
         problems.append("subject " + subject_problem)
-    lines: list[str] = issue_text.split("\n")
+    lines: list[str] = issue.body.split("\n")
 
-    second: str = ""
-    if len(lines) > 1:
-        second = lines[1]
-    if not second.startswith("Preview:"):
+    if issue.preview is None:
         problems.append("preview missing")
-    else:
-        preview: str = second[8:].strip()
-        if grapheme.length(preview) > 90:  # pyright: ignore[reportUnknownMemberType]
-            problems.append("preview too long")
+    elif grapheme.length(issue.preview) > 90:  # pyright: ignore[reportUnknownMemberType]
+        problems.append("preview too long")
 
     greeting: str = ""
-    greeting_index: int = 2
+    greeting_index: int = 0
     while greeting_index < len(lines) and greeting == "":
         line_text: str = lines[greeting_index].strip()
         is_footer: bool = line_text.startswith("You're getting this because you are a Safe Plumbing and Heating Ltd customer") or "Unsubscribe: {{unsubscribe_url}}" in line_text
@@ -58,8 +53,13 @@ def find_problems(issue_text: str) -> list[str]:
     if not "{{first_name}}" in greeting:
         problems.append("no first_name")
 
-    http_links: int = len(issue_text.split("](http://")) - 1
-    https_links: int = len(issue_text.split("](https://")) - 1
+    http_links: int = 0
+    https_links: int = 0
+    for link in issue.links:
+        if link.startswith("http://"):
+            http_links = http_links + 1
+        if link.startswith("https://"):
+            https_links = https_links + 1
     if http_links + https_links != 1:
         problems.append("not exactly one link")
     if http_links > 0:

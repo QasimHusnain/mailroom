@@ -36,5 +36,5 @@ class Issue:
         return self._text.replace("{{first_name}}", first_name)
 
 
-def read_issue(path: str) -> str:
-    return Path(path).read_text(encoding="utf-8")
+def read_issue(path: str) -> Issue:
+    return Issue(Path(path).read_text(encoding="utf-8"))

@@ -40,53 +40,23 @@ def read_subscribers(path: str) -> list[Subscriber]:
 
 
 def count_subscribers(path: str) -> int:
-    text: str = Path(path).read_text(encoding="utf-8")
-    lines: list[str] = text.split("\n")
-    count: int = 0
-    is_header: bool = True
-    for line in lines:
-        if is_header:
-            is_header = False
-            continue
-        if line.strip() == "":
-            continue
-        count = count + 1
-    return count
+    subscribers: list[Subscriber] = read_subscribers(path)
+    return len(subscribers)
 
 
 def count_by_group(path: str) -> dict[str, int]:
-    text: str = Path(path).read_text(encoding="utf-8")
-    lines: list[str] = text.split("\n")
     groups: dict[str, int] = {}
-    is_header: bool = True
-    for line in lines:
-        if is_header:
-            is_header = False
-            continue
-        if line.strip() == "":
-            continue
-        parts: list[str] = line.strip().split(",")
-        group: str = parts[3]
-        groups[group] = groups.get(group, 0) + 1
+    for subscriber in read_subscribers(path):
+        groups[subscriber.group] = groups.get(subscriber.group, 0) + 1
     return groups
 
 
 def count_joined_since(path: str, run_date: str, days: int) -> int:
     run: date = date.fromisoformat(run_date)
     start: date = run - timedelta(days=days)
-    text: str = Path(path).read_text(encoding="utf-8")
-    lines: list[str] = text.split("\n")
     count: int = 0
-    is_header: bool = True
-    for line in lines:
-        if is_header:
-            is_header = False
-            continue
-        if line.strip() == "":
-            continue
-        parts: list[str] = line.strip().split(",")
-        joined: date = date.fromisoformat(parts[4])
-        if joined >= start and joined <= run:
+    for subscriber in read_subscribers(path):
+        if subscriber.joined_on >= start and subscriber.joined_on <= run:
             count = count + 1
     return count
 

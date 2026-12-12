@@ -715,3 +715,13 @@ Before running any code, write your guess here. After running it, add what actua
 **Actual result:** `collected 68 items`, `36 failed, 32 passed`. Every failure: `AttributeError: 'Issue' object has no attribute 'split'` at `checks.py:5` (`lines: list[str] = text.split("\n")`).
 
 **Was I right?** No. Corrected at Investigate: `text` inside `check_issue` is now an `Issue` object, and `Issue` has no `.split`, so every check call stops with `AttributeError`; the 32 tests that do not call a check still pass.
+
+## Step 18 tests after the code (pass objects, not raw data)
+
+**Command:** `uv run pytest`, then `uv run pyright` (checks take an `Issue`, `read_issue` returns an `Issue`, counts loop over `Subscriber` objects)
+
+**My prediction:** all pass; Pyright 0 errors.
+
+**Actual result:** `collected 68 items`, `68 passed in 0.57s`; Pyright `0 errors, 0 warnings, 0 informations`. (Pyright was run once before the guess by mistake; its result was not shown until after.)
+
+**Was I right?** Yes.
