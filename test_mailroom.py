@@ -1,6 +1,9 @@
 from datetime import date
 from pathlib import Path
 
+import pytest
+from pydantic import ValidationError
+
 from mailroom.subscribers import Subscriber, count_subscribers, count_by_group, count_joined_since, next_send, read_subscribers
 from mailroom.checks import check_issue, check_subject, find_problems
 from mailroom.issue import Issue
@@ -706,3 +709,25 @@ def test_import_accepts_empty_last_name() -> None:
 
 def test_import_rejects_first_name_of_only_spaces() -> None:
     assert "rejected:  Malik (first_name:" in run_command(["mailroom.py", "import", "data/blank-name-signups.csv", "--run-date", "2026-12-12"])
+
+
+# Spaces rule (first name rule extended to consent by the user, 2026-12-12):
+# first_name and consent must each have at least one character that is not a space,
+# or the Subscriber model itself refuses the row. Spaces around a first name are
+# removed, so " Sara " is held as "Sara".
+# These tests give the row straight to the model, without read_rows.
+def test_model_refuses_first_name_of_only_spaces() -> None:
+    row: dict[str, str] = {"first_name": "   ", "last_name": "Malik", "email": "malik@example.com", "group": "landlord", "joined_on": "2026-11-10", "consent": "waitlist form"}
+    with pytest.raises(ValidationError):
+        Subscriber.model_validate(row)
+
+
+def test_model_refuses_consent_of_only_spaces() -> None:
+    row: dict[str, str] = {"first_name": "Bilal", "last_name": "Malik", "email": "malik@example.com", "group": "landlord", "joined_on": "2026-11-10", "consent": "   "}
+    with pytest.raises(ValidationError):
+        Subscriber.model_validate(row)
+
+
+def test_model_trims_spaces_around_first_name() -> None:
+    row: dict[str, str] = {"first_name": " Sara ", "last_name": "Ali", "email": "sara.ali@example.com", "group": "landlord", "joined_on": "2026-11-10", "consent": "waitlist form"}
+    assert Subscriber.model_validate(row).first_name == "Sara"
