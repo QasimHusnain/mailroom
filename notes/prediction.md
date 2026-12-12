@@ -806,3 +806,13 @@ Before running any code, write your guess here. After running it, add what actua
 **My decision:** a `joined_on` in the future must be rejected, so Tom (2027-01-15) changes from accepted to rejected.
 
 **Actual result:** `rejected: Tom Lee (joined_on: date is in the future)`; the other 7 rows did not change.
+
+## Step 22 `@field_validator` demo
+
+**Command:** `uv run python radiator_demo.py` (scratch file: a `Job` model with `radiators: int` and a `mode="before"` check that refuses text starting with `0`; the texts are `"4"`, `"04"`, `"four"`)
+
+**My prediction:** Pydantic changes the value into an int and adds 1; on the last value, `four`, the `try` block fails and `ValidationError` happens. `check_radiators` runs, and the `int` enforces the type.
+
+**Actual result:** `ok 5`, `refused 04`, `refused four`; exit code 0.
+
+**Was I right?** Yes for `"4"` and `"four"`. I did not say what happens to `"04"`.

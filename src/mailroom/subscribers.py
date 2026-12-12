@@ -3,7 +3,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel, EmailStr, Field, ValidationError
+from pydantic import BaseModel, EmailStr, Field, ValidationError, field_validator
 
 PATH: str = "data/subscribers.csv"
 
@@ -15,6 +15,13 @@ class Subscriber(BaseModel, frozen=True):
     group: Literal["new-boiler-enquiry", "landlord", "annual-service"]
     joined_on: date
     consent: str = Field(min_length=1)
+
+    @field_validator("joined_on", mode="before")
+    @classmethod
+    def check_joined_on(cls, value: str) -> str:
+        if len(value) != 10 or value[4] != "-" or value[7] != "-":
+            raise ValueError("must be written as YYYY-MM-DD")
+        return value
 
 
 @dataclass(frozen=True)
