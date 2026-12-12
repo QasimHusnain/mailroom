@@ -136,7 +136,8 @@ Likely concepts for the coming steps. Confirm each one when its step starts.
 | `FileNotFoundError` | `check issues/nope.txt` would stop with it; Step 8 Modify was skipped, so this is still to try | later |
 | Reading a real traceback from bad data | A hand-typed `2026-02-30` now reaches `date.fromisoformat` through `subscribers --since-days`; Step 6 Modify was skipped, so this is still to try | later |
 | `isinstance()` | Checking a value's data type in an `assert` (not in the book up to 13.11) | later |
-| Raising errors (`raise`) | Recipient guard must stop with an error before sending | sender |
+| `mode="after"` in `@field_validator` | The check would get the value after Pydantic converts it; Step 22 Modify was skipped, so this is still to try | later |
+| Raising errors (`raise`) outside a model | `raise ValueError(...)` was used inside `@field_validator` in Step 22; the recipient guard must stop with an error before sending | sender |
 | Reading `.env` values | `ALLOWED_RECIPIENTS` and the API key live in `.env` | sender |
 | Sending through a practice mail server | Resend test addresses or Mailpit (you choose before building) | sender |
 | Real `send` without `--dry-run` | It returns "Sending is not built so use dry-run" for now; Step 9 Modify was skipped, so no change to the `send` code has been tried yet | sender |
