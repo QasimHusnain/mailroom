@@ -1012,3 +1012,9 @@ Before running any code, write your guess here. After running it, add what actua
 **Actual result:** `rejected: Kofi Mensah (group: Input should be 'new-boiler-enquiry', 'landlord' or 'annual-service'; consent: Input should be 'waitlist form')`
 
 **Was I right?** Partly. Consent is one reason, but I missed the group. The model checks every field and lists every broken rule; it does not stop at the first one.
+
+## Fix 4: joining on the run date is accepted, prediction before the test
+
+**Command:** `uv run pytest` twice (the 95 tests plus one new one: Ines joined on `2026-11-07`, and the run date is `2026-11-07`). Run 1 has the code as it is, `if subscriber.joined_on > run_date:`. Run 2 has that line changed for a moment to `>=`.
+
+**My prediction:** "All will pass first say greater than and the second say greater than and equal to"
