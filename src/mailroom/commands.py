@@ -3,7 +3,7 @@ from datetime import date
 
 from mailroom.checks import check_issue, find_problems
 from mailroom.issue import Issue, read_issue
-from mailroom.subscribers import PATH, RowResult, check_rows, count_by_group, count_joined_since, count_subscribers, next_send
+from mailroom.subscribers import PATH, RowResult, check_rows, count_by_group, count_joined_since, count_subscribers, next_send, save_signups
 
 
 def check_exit_code(output: str) -> int:
@@ -112,6 +112,8 @@ def run_command(args: list[str]) -> str:
             import_run_date: str = args[import_position + 1]
         else:
             import_run_date = str(date.today())
+        if "--save" in args:
+            return import_report(save_signups(import_path, PATH, import_run_date))
         return import_report(check_rows(import_path, import_run_date))
     return "Unknown command"
 

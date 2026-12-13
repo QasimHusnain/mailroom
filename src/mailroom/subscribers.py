@@ -33,6 +33,7 @@ class Subscriber(BaseModel, frozen=True):
 class RowResult:
     name: str
     problems: list[str]
+    subscriber: Subscriber | None
 
 
 def read_rows(path: str) -> list[dict[str, str]]:
@@ -71,19 +72,45 @@ def check_rows(path: str, run_date: str) -> list[RowResult]:
     for row in read_rows(path):
         name: str = row.get("first_name", "") + " " + row.get("last_name", "")
         problems: list[str] = []
+        accepted: Subscriber | None = None
         try:
             subscriber: Subscriber = Subscriber.model_validate(row)
             if subscriber.joined_on > run:
                 problems.append("joined_on: date is in the future")
+            else:
+                accepted = subscriber
         except ValidationError as error:
             for problem in error.errors():
                 problems.append(str(problem["loc"][0]) + ": " + problem["msg"])
-        results.append(RowResult(name=name, problems=problems))
+        results.append(RowResult(name=name, problems=problems, subscriber=accepted))
     return results
 
 
+def csv_line(subscriber: Subscriber) -> str:
+    return subscriber.first_name + "," + subscriber.last_name + "," + subscriber.email + "," + subscriber.group + "," + str(subscriber.joined_on) + "," + subscriber.consent
+
+
 def save_signups(signups_path: str, list_path: str, run_date: str) -> list[RowResult]:
-    return []
+    emails: list[str] = []
+    for listed in read_subscribers(list_path):
+        emails.append(listed.email)
+    results: list[RowResult] = []
+    new_lines: str = ""
+    for result in check_rows(signups_path, run_date):
+        subscriber: Subscriber | None = result.subscriber
+        if subscriber is None:
+            results.append(result)
+            continue
+        if subscriber.email in emails:
+            results.append(RowResult(name=result.name, problems=["email: already on the list"], subscriber=None))
+            continue
+        emails.append(subscriber.email)
+        new_lines = new_lines + csv_line(subscriber) + "\n"
+        results.append(result)
+    if new_lines != "":
+        text: str = Path(list_path).read_text(encoding="utf-8")
+        Path(list_path).write_text(text.strip() + "\n" + new_lines, encoding="utf-8")
+    return results
 
 
 def count_subscribers(path: str) -> int:
