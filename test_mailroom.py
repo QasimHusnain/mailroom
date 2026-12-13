@@ -60,17 +60,17 @@ def test_groups_command_lists_each_group_in_csv_order() -> None:
 # The day exactly N days back counts.
 # The run date is passed in; the logic never reads today's date.
 def test_7_joined_in_last_30_days() -> None:
-    assert count_joined_since(PATH, "2026-11-20", 30) == 7
+    assert count_joined_since(PATH, date(2026, 11, 20), 30) == 7
 
 
 # Step 4 rule (from the user):
 # The next send is the first Monday of the month after the run date.
 def test_next_send_is_first_monday_of_next_month() -> None:
-    assert next_send("2026-11-20") == "2026-12-07"
+    assert next_send(date(2026, 11, 20)) == date(2026, 12, 7)
 
 
 def test_next_send_from_december_rolls_into_next_year() -> None:
-    assert next_send("2026-12-07") == "2027-01-04"
+    assert next_send(date(2026, 12, 7)) == date(2027, 1, 4)
 
 
 # Step 5 rule (from the user):
