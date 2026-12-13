@@ -807,3 +807,9 @@ def test_check_out_of_scope_word_exits_1(tmp_path: Path) -> None:
     tap_issue: Path = tmp_path / "tap_issue.md"
     tap_issue.write_text(text.replace("Hi {{first_name}},\n", "Hi {{first_name}},\nWe can also fix the tap in your kitchen.\n"), encoding="utf-8")
     assert check_exit_code(run_command(["mailroom.py", "check", str(tap_issue)])) == 1
+
+
+# Same-day rule (from the user, 2026-12-13): a joined_on equal to the run date is accepted.
+# Only a joined_on after the run date is rejected. Ines joined on 2026-11-07.
+def test_import_accepts_joined_on_equal_to_run_date() -> None:
+    assert "accepted: Ines" in run_command(["mailroom.py", "import", "data/new-signups.csv", "--run-date", "2026-11-07"])
