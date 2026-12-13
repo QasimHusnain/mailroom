@@ -654,12 +654,14 @@ def test_send_dry_run_no_preview_file_is_preview_missing() -> None:
 # Future date rule (from the user, 2026-12-12): a joined_on after the run date is rejected.
 # This changed Tom (2027-01-15) from accepted to rejected.
 # The run date comes from "--run-date YYYY-MM-DD"; if it is not given, it is today's date.
+# Email rule (from the user, 2026-12-13): the email must be one of ours (see the end of this file).
+# This changed Sara (sara.ali@gmail.example) from accepted to rejected.
 def test_import_accepts_maria() -> None:
     assert "accepted: Maria" in run_command(["mailroom.py", "import", "data/new-signups.csv"])
 
 
-def test_import_accepts_sara() -> None:
-    assert "accepted: Sara" in run_command(["mailroom.py", "import", "data/new-signups.csv"])
+def test_import_rejects_sara() -> None:
+    assert "rejected: Sara" in run_command(["mailroom.py", "import", "data/new-signups.csv"])
 
 
 def test_import_rejects_tom_for_future_date() -> None:
@@ -763,3 +765,27 @@ def test_model_refuses_consent_with_capitals() -> None:
     row: dict[str, str] = {"first_name": "Nadia", "last_name": "Khan", "email": "nadia.khan@example.com", "group": "landlord", "joined_on": "2026-11-08", "consent": "Waitlist Form"}
     with pytest.raises(ValidationError):
         Subscriber.model_validate(row)
+
+
+# Email rule (from the user, 2026-12-13): a subscriber's email must end with
+# @example.com, @example.org or @example.net. The rule looks at one field of one record,
+# so the Subscriber model itself refuses any other email, and the error names the email field.
+def test_model_accepts_email_at_example_com() -> None:
+    row: dict[str, str] = {"first_name": "Maria", "last_name": "Lopez", "email": "maria.lopez@example.com", "group": "landlord", "joined_on": "2026-11-02", "consent": "waitlist form"}
+    assert Subscriber.model_validate(row).email == "maria.lopez@example.com"
+
+
+def test_model_accepts_email_at_example_net() -> None:
+    row: dict[str, str] = {"first_name": "Ines", "last_name": "Costa", "email": "ines.costa@example.net", "group": "annual-service", "joined_on": "2026-11-07", "consent": "waitlist form"}
+    assert Subscriber.model_validate(row).email == "ines.costa@example.net"
+
+
+def test_model_refuses_email_that_is_not_ours() -> None:
+    row: dict[str, str] = {"first_name": "Sara", "last_name": "Ali", "email": "sara.ali@gmail.example", "group": "new-boiler-enquiry", "joined_on": "2026-11-06", "consent": "waitlist form"}
+    fields: list[str] = []
+    try:
+        Subscriber.model_validate(row)
+    except ValidationError as error:
+        for problem in error.errors():
+            fields.append(str(problem["loc"][0]))
+    assert fields == ["email"]
