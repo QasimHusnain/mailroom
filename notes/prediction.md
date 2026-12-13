@@ -980,3 +980,17 @@ Before running any code, write your guess here. After running it, add what actua
 **Actual result:** before the code, `2 failed, 93 passed`: `check` gave `OK`, and the exit code was 0. After the code, `95 passed`.
 
 **Was I right?** No prediction to check.
+
+## Quiz: shape and meaning
+
+**Question 1:** Ines's row says `2026-11-07`, but suppose she really joined on `2026-10-07`. What does `import` print for her row, and is the mistake in the shape or the meaning?
+
+**My answer:** it goes by the given date.
+
+**Was I right?** Yes about the row: it prints `accepted: Ines Costa`. I did not say shape or meaning; the agent told me it is the meaning.
+
+**Question 2:** Hana's `21/10/2026` and Tom's `2027-01-15` were both refused. Was each one refused for its shape or its meaning, and which code refused it?
+
+**My answer:** Hana's for its shape, because it is not in the required format. Tom's for its meaning, because it is a future date.
+
+**Was I right?** Yes, both. I did not say which code; the agent told me the `Subscriber` model refused Hana, and our own rule in `check_rows` refused Tom.
