@@ -775,6 +775,11 @@ def test_model_accepts_email_at_example_com() -> None:
     assert Subscriber.model_validate(row).email == "maria.lopez@example.com"
 
 
+def test_model_accepts_email_at_example_org() -> None:
+    row: dict[str, str] = {"first_name": "Nadia", "last_name": "Khan", "email": "nadia.khan@example.org", "group": "landlord", "joined_on": "2026-11-09", "consent": "waitlist form"}
+    assert Subscriber.model_validate(row).email == "nadia.khan@example.org"
+
+
 def test_model_accepts_email_at_example_net() -> None:
     row: dict[str, str] = {"first_name": "Ines", "last_name": "Costa", "email": "ines.costa@example.net", "group": "annual-service", "joined_on": "2026-11-07", "consent": "waitlist form"}
     assert Subscriber.model_validate(row).email == "ines.costa@example.net"
