@@ -1018,3 +1018,9 @@ Before running any code, write your guess here. After running it, add what actua
 **Command:** `uv run pytest` twice (the 95 tests plus one new one: Ines joined on `2026-11-07`, and the run date is `2026-11-07`). Run 1 has the code as it is, `if subscriber.joined_on > run_date:`. Run 2 has that line changed for a moment to `>=`.
 
 **My prediction:** "All will pass first say greater than and the second say greater than and equal to"
+
+## Fix 4: joining on the run date is accepted, result
+
+**Actual result:** run 1 (`>`): `96 passed`. Run 2 (`>=`): `1 failed, 95 passed`. The failing test is `test_import_accepts_joined_on_equal_to_run_date`, because the import printed `rejected: Ines Costa (joined_on: date is in the future)`. The line was then changed back to `>`: `96 passed`.
+
+**Was I right?** The agent read my prediction as "all pass in both runs". Run 1: yes. Run 2: no, the new test failed.
