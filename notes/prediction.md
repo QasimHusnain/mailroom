@@ -1024,3 +1024,19 @@ Before running any code, write your guess here. After running it, add what actua
 **Actual result:** run 1 (`>`): `96 passed`. Run 2 (`>=`): `1 failed, 95 passed`. The failing test is `test_import_accepts_joined_on_equal_to_run_date`, because the import printed `rejected: Ines Costa (joined_on: date is in the future)`. The line was then changed back to `>`: `96 passed`.
 
 **Was I right?** The agent read my prediction as "all pass in both runs". Run 1: yes. Run 2: no, the new test failed.
+
+## Quiz: `>` and `>=` on the run date
+
+**Question 1:** Maria joined on `2026-11-02`, the run date is `2026-11-05`, and the line uses `>=`. Is she accepted or rejected?
+
+**My answer:** `False`, because the 02 is not greater than or equal to 05.
+
+**Was I right?** Yes, the comparison is `False`. I did not say accepted or rejected; the agent told me `False` means no problem goes into her list, so she is accepted.
+
+**Question 2:** Maria joined on `2026-11-02` and the run date is also `2026-11-02`. Is she accepted or rejected with `>`, and with `>=`?
+
+**My answer:** with `>` she is accepted, because the condition is false. With `>=` she is rejected, because the condition is true.
+
+**Actual result:** with `>`: `accepted: Maria Lopez`. With `>=` (changed for one run, then changed back): `rejected: Maria Lopez (joined_on: date is in the future)`.
+
+**Was I right?** Yes, both, with the right reasons.
