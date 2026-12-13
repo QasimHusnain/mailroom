@@ -11,7 +11,7 @@ PATH: str = "data/subscribers.csv"
 class Subscriber(BaseModel, frozen=True):
     first_name: str = Field(min_length=1)
     last_name: str
-    email: EmailStr
+    email: EmailStr = Field(pattern=r"@example\.(com|org|net)$")
     group: Literal["new-boiler-enquiry", "landlord", "annual-service"]
     joined_on: date
     consent: Literal["waitlist form"]

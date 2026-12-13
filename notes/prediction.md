@@ -950,3 +950,13 @@ Before running any code, write your guess here. After running it, add what actua
 **Actual result:** `98 passed`.
 
 **Was I right?** Yes, all three.
+
+## Fix 1: the email must be one of ours, tests before the code
+
+**Command:** `uv run pytest` (93 tests: 3 new ones on the model, and Sara's import test now expects `rejected`)
+
+**My prediction:** none. I told the agent to skip predictions for these fixes, because I have already covered everything they use.
+
+**Actual result:** `2 failed, 91 passed`. `test_import_rejects_sara` got `accepted: Sara Ali`, and `test_model_refuses_email_that_is_not_ours` got `[]` instead of `["email"]`. After the pattern was added to the model: `93 passed`.
+
+**Was I right?** No prediction to check.

@@ -118,6 +118,7 @@ Status:
 | Not blank is not the same as valid | `Field(min_length=1)` only checks that there is some text, so consent `no` was accepted. `Literal["waitlist form"]` is a list of allowed values: anything not on it is refused, capitals included | 22d | confirmed (prediction.md, Import test quiz, Question 2) |
 | `Path(...).write_text(text)` | Puts text into a file and replaces everything that was there; makes the file if it is missing. To add to a file: read the old text, join the new text on the end, write it all back | 23 (learn) | confirmed (prediction.md, Step 23 tests after the code) |
 | `tmp_path` | A parameter name pytest fills in: an empty temporary folder, a new one for each test. `tmp_path / "list.csv"` is a file path inside it, so a test that saves never touches the real list | 23 (learn) | used, not confirmed |
+| `Field(pattern=...)` on a field (14.5) | `email: EmailStr = Field(pattern=r"@example\.(com\|org\|net)$")`: the text must end with one of our three endings (`$` is the end of the text), or the model refuses the row and names `email` | fix 1 | used, not confirmed |
 
 Step 23 parked on branch parked/save-signups (not in the lab).
 
