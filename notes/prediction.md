@@ -938,3 +938,15 @@ Before running any code, write your guess here. After running it, add what actua
 **Actual result:** `6 failed, 92 passed`. Five tests fail with `AssertionError: assert 1 == 2`. `test_save_reports_an_email_already_on_the_list` fails with `IndexError: list index out of range`. `test_save_does_not_add_an_email_already_on_the_list` and the no `--save` test pass.
 
 **Was I right?** No. I worked out the counts the rule wants correctly, but not what the code gives now.
+
+**Investigate:** why is the count 1 and not 2 in the first test? My answer: maybe it counted before Maria was included, or Ayesha is already there so only Maria was added. Not right: the count runs after `save_signups`, and the 1 is Ayesha. Maria was never added, because the body was only `return []`, which does not touch the file.
+
+## Step 23 saving signups, tests after the code
+
+**Command:** `uv run pytest` (after asking the agent to walk through the code with a different example)
+
+**My prediction:** Maria reaches the last three lines of the loop, the count is 2, and all 98 pass.
+
+**Actual result:** `98 passed`.
+
+**Was I right?** Yes, all three.
