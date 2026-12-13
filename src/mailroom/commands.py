@@ -75,6 +75,9 @@ def run_command(args: list[str]) -> str:
             return "Missing file name"
         issue_path: str = args[2]
         issue: Issue = read_issue(issue_path)
+        check_result: str = check_issue(issue)
+        if check_result != "OK":
+            return check_result
         problems: list[str] = find_problems(issue)
         if problems == []:
             return "OK"

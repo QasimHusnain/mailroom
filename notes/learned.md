@@ -120,6 +120,7 @@ Status:
 | `tmp_path` | A parameter name pytest fills in: an empty temporary folder, a new one for each test. `tmp_path / "list.csv"` is a file path inside it, so a test that saves never touches the real list | 23 (learn) | used, not confirmed |
 | `Field(pattern=...)` on a field (14.5) | `email: EmailStr = Field(pattern=r"@example\.(com\|org\|net)$")`: the text must end with one of our three endings (`$` is the end of the text), or the model refuses the row and names `email` | fix 1 | used, not confirmed |
 | Dates travel as `date` (14.2) | `count_joined_since`, `next_send` and `check_rows` take a `date`; `--run-date` text becomes a `date` only in `commands.py`, so Pyright reports `"2026-11-20"` passed to the logic before anything runs | fix 2 | used, not confirmed |
+| `check` and `send` agree | `check` runs `check_issue` first and stops if it is not `OK`, then `find_problems`, the same order as `send`; an out-of-scope word now fails `check` too | fix 3 | used, not confirmed |
 
 Step 23 parked on branch parked/save-signups (not in the lab).
 

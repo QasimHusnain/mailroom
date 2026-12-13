@@ -970,3 +970,13 @@ Before running any code, write your guess here. After running it, add what actua
 **Actual result:** before the code, `3 failed, 90 passed`: one `TypeError: fromisoformat: argument must be str` and two `AttributeError: 'datetime.date' object has no attribute 'split'`. After the code, `93 passed`, and Pyright says about the temporary file: `Argument of type "Literal['2026-11-20']" cannot be assigned to parameter "run_date" of type "date" in function "count_joined_since"`.
 
 **Was I right?** No prediction to check.
+
+## Fix 3: check and send must agree, tests before the code
+
+**Command:** `uv run pytest` (95 tests, 2 new: the text `check` prints for the tap issue, and its exit code)
+
+**My prediction:** none (I told the agent to skip predictions for these fixes).
+
+**Actual result:** before the code, `2 failed, 93 passed`: `check` gave `OK`, and the exit code was 0. After the code, `95 passed`.
+
+**Was I right?** No prediction to check.
