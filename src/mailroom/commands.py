@@ -48,9 +48,9 @@ def run_command(args: list[str]) -> str:
             days: int = int(args[days_position + 1])
             if "--run-date" in args:
                 date_position: int = args.index("--run-date")
-                since_run_date: str = args[date_position + 1]
+                since_run_date: date = date.fromisoformat(args[date_position + 1])
             else:
-                since_run_date = str(date.today())
+                since_run_date = date.today()
             joined: int = count_joined_since(PATH, since_run_date, days)
             return "Joined in last " + str(days) + " days: " + str(joined)
         total: int = count_subscribers(PATH)
@@ -66,10 +66,10 @@ def run_command(args: list[str]) -> str:
     if word == "next_send":
         if "--run-date" in args:
             position: int = args.index("--run-date")
-            run_date: str = args[position + 1]
+            run_date: date = date.fromisoformat(args[position + 1])
         else:
-            run_date = str(date.today())
-        return "Next send: " + next_send(run_date)
+            run_date = date.today()
+        return "Next send: " + str(next_send(run_date))
     if word == "check":
         if len(args) < 3:
             return "Missing file name"
@@ -96,11 +96,11 @@ def run_command(args: list[str]) -> str:
             return problems_report(send_problems)
         if "--run-date" in args:
             send_position: int = args.index("--run-date")
-            send_run_date: str = args[send_position + 1]
+            send_run_date: date = date.fromisoformat(args[send_position + 1])
         else:
-            send_run_date = str(date.today())
+            send_run_date = date.today()
         send_total: int = count_subscribers(PATH)
-        return "Would send to " + str(send_total) + " subscribers on " + next_send(send_run_date)
+        return "Would send to " + str(send_total) + " subscribers on " + str(next_send(send_run_date))
     if word == "import":
         if len(args) < 3:
             return "Missing file name"
@@ -109,9 +109,9 @@ def run_command(args: list[str]) -> str:
             return "Missing file name"
         if "--run-date" in args:
             import_position: int = args.index("--run-date")
-            import_run_date: str = args[import_position + 1]
+            import_run_date: date = date.fromisoformat(args[import_position + 1])
         else:
-            import_run_date = str(date.today())
+            import_run_date = date.today()
         return import_report(check_rows(import_path, import_run_date))
     return "Unknown command"
 

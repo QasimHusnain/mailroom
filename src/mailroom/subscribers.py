@@ -65,15 +65,14 @@ def read_subscribers(path: str) -> list[Subscriber]:
     return subscribers
 
 
-def check_rows(path: str, run_date: str) -> list[RowResult]:
-    run: date = date.fromisoformat(run_date)
+def check_rows(path: str, run_date: date) -> list[RowResult]:
     results: list[RowResult] = []
     for row in read_rows(path):
         name: str = row.get("first_name", "") + " " + row.get("last_name", "")
         problems: list[str] = []
         try:
             subscriber: Subscriber = Subscriber.model_validate(row)
-            if subscriber.joined_on > run:
+            if subscriber.joined_on > run_date:
                 problems.append("joined_on: date is in the future")
         except ValidationError as error:
             for problem in error.errors():
@@ -94,18 +93,17 @@ def count_by_group(path: str) -> dict[str, int]:
     return groups
 
 
-def count_joined_since(path: str, run_date: str, days: int) -> int:
-    run: date = date.fromisoformat(run_date)
-    start: date = run - timedelta(days=days)
+def count_joined_since(path: str, run_date: date, days: int) -> int:
+    start: date = run_date - timedelta(days=days)
     count: int = 0
     for subscriber in read_subscribers(path):
-        if subscriber.joined_on >= start and subscriber.joined_on <= run:
+        if subscriber.joined_on >= start and subscriber.joined_on <= run_date:
             count = count + 1
     return count
 
 
-def next_send(run_date: str) -> str:
-    parts: list[str] = run_date.split("-")
+def next_send(run_date: date) -> date:
+    parts: list[str] = str(run_date).split("-")
     year: int = int(parts[0])
     month: int = int(parts[1]) + 1
     if month == 13:
@@ -114,4 +112,4 @@ def next_send(run_date: str) -> str:
     day: date = date(year, month, 1)
     while day.weekday() != 0:
         day = day + timedelta(days=1)
-    return str(day)
+    return day

@@ -960,3 +960,13 @@ Before running any code, write your guess here. After running it, add what actua
 **Actual result:** `2 failed, 91 passed`. `test_import_rejects_sara` got `accepted: Sara Ali`, and `test_model_refuses_email_that_is_not_ours` got `[]` instead of `["email"]`. After the pattern was added to the model: `93 passed`.
 
 **Was I right?** No prediction to check.
+
+## Fix 2: dates travel as date, tests before the code
+
+**Command:** `uv run pytest`, then `uv run pyright` on a temporary file holding `count_joined_since(PATH, "2026-11-20", 30)`
+
+**My prediction:** none (I told the agent to skip predictions for these fixes).
+
+**Actual result:** before the code, `3 failed, 90 passed`: one `TypeError: fromisoformat: argument must be str` and two `AttributeError: 'datetime.date' object has no attribute 'split'`. After the code, `93 passed`, and Pyright says about the temporary file: `Argument of type "Literal['2026-11-20']" cannot be assigned to parameter "run_date" of type "date" in function "count_joined_since"`.
+
+**Was I right?** No prediction to check.
