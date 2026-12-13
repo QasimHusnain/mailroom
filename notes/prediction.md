@@ -994,3 +994,21 @@ Before running any code, write your guess here. After running it, add what actua
 **My answer:** Hana's for its shape, because it is not in the required format. Tom's for its meaning, because it is a future date.
 
 **Was I right?** Yes, both. I did not say which code; the agent told me the `Subscriber` model refused Hana, and our own rule in `check_rows` refused Tom.
+
+## Quiz: two problems in one row
+
+**Question 1:** Suppose Tom Lee's row also had a blank email, and his date stayed `2027-01-15`. What exactly would the import print for Tom, and why?
+
+**My answer:** it is rejected because of the missing email.
+
+**Actual result:** `rejected: Tom Lee (email: value is not a valid email address: An email address must have an @-sign.)`
+
+**Was I right?** Yes about the email. I did not say what happens to the date; the agent told me it is not reported, because the model refuses the row before `check_rows` can compare the date with the run date.
+
+**Question 2:** Suppose Kofi's row kept the group `New Boiler Enquiry` and also had a blank consent. What exactly would the import print for Kofi, and why?
+
+**My answer:** rejected, consent is missing.
+
+**Actual result:** `rejected: Kofi Mensah (group: Input should be 'new-boiler-enquiry', 'landlord' or 'annual-service'; consent: Input should be 'waitlist form')`
+
+**Was I right?** Partly. Consent is one reason, but I missed the group. The model checks every field and lists every broken rule; it does not stop at the first one.

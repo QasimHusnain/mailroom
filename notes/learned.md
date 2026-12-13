@@ -122,6 +122,8 @@ Status:
 | Dates travel as `date` (14.2) | `count_joined_since`, `next_send` and `check_rows` take a `date`; `--run-date` text becomes a `date` only in `commands.py`, so Pyright reports `"2026-11-20"` passed to the logic before anything runs | fix 2 | used, not confirmed |
 | `check` and `send` agree | `check` runs `check_issue` first and stops if it is not `OK`, then `find_problems`, the same order as `send`; an out-of-scope word now fails `check` too | fix 3 | used, not confirmed |
 | Shape vs meaning (14.5) | Shape: is the value written the right way, which the model can tell from the row alone (`21/10/2026` is refused). Meaning: is a well-written value right, which needs other data (`2027-01-15` is refused only because `check_rows` compares it with the run date). A wrong date in the right shape is accepted | direction check (quiz) | confirmed (prediction.md, Quiz: shape and meaning, Question 2) |
+| The model reports every broken field (14.5) | It does not stop at the first problem: a row with a wrong group and a blank consent gets both reasons, joined with `; ` by `import_report` | import test (quiz) | confirmed (prediction.md, Quiz: two problems in one row, Question 2, corrected at Investigate) |
+| Our own rule runs only after the model accepts the row | With a blank email and a future date, only the email is reported: `model_validate` refuses the row, so `check_rows` never compares the date. Fix the email and the next import reports the date | import test (quiz) | used, not confirmed |
 
 Step 23 parked on branch parked/save-signups (not in the lab).
 
