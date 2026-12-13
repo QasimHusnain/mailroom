@@ -789,3 +789,21 @@ def test_model_refuses_email_that_is_not_ours() -> None:
         for problem in error.errors():
             fields.append(str(problem["loc"][0]))
     assert fields == ["email"]
+
+
+# Check and send agree (rule from the user, 2026-12-13): "check" refuses every issue that
+# "send --dry-run" refuses, with the same text.
+# The case is issues/issue-01.md with one line about a tap added right after the greeting line.
+# Each test builds that file in tmp_path, so nothing new goes in issues/.
+def test_check_finds_out_of_scope_word(tmp_path: Path) -> None:
+    text: str = Path("issues/issue-01.md").read_text(encoding="utf-8")
+    tap_issue: Path = tmp_path / "tap_issue.md"
+    tap_issue.write_text(text.replace("Hi {{first_name}},\n", "Hi {{first_name}},\nWe can also fix the tap in your kitchen.\n"), encoding="utf-8")
+    assert run_command(["mailroom.py", "check", str(tap_issue)]) == "Not OK: out-of-scope word: tap"
+
+
+def test_check_out_of_scope_word_exits_1(tmp_path: Path) -> None:
+    text: str = Path("issues/issue-01.md").read_text(encoding="utf-8")
+    tap_issue: Path = tmp_path / "tap_issue.md"
+    tap_issue.write_text(text.replace("Hi {{first_name}},\n", "Hi {{first_name}},\nWe can also fix the tap in your kitchen.\n"), encoding="utf-8")
+    assert check_exit_code(run_command(["mailroom.py", "check", str(tap_issue)])) == 1
