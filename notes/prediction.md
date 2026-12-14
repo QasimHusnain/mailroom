@@ -1198,3 +1198,11 @@ line 3, rejected: Ines Costa (joined_on: date is in the future)
 
 - A is refused because November has 30 days, so it is not a real date. The `Subscriber` model refuses it, so the future check never runs.
 - B is refused for its meaning, not its shape. It is a real date, and only `check_rows`, which has the run date, can tell it is in the future.
+
+## Fix 5: a mistyped flag is one plain sentence, prediction before the tests
+
+**Command:** `uv run mailroom import data/nope.csv --run-date 2026-02-30`, after the fix. It has two mistakes: the file does not exist, and the date is not a real date.
+
+**Questions:** What gets printed? What is the exit code?
+
+**My prediction:** `File is missing: data/nope.csv`, exit code 2.
