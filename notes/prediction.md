@@ -1230,3 +1230,17 @@ line 3, rejected: Ines Costa (joined_on: date is in the future)
 - Right: only Kwame counts, because Kwame is the only person who joined on the 19th.
 - Wrong: I said Kwame's name and date are printed. The command prints how many people joined, not who they are.
 - Wrong: I said exit code 1. It is 0, because the command worked and found no problem.
+
+## Fix 7: a row with too many values is refused, prediction before the tests
+
+**Command:** `uv run mailroom import signups.csv --run-date 2026-11-20`, after the fix, on this file:
+
+```
+first_name,last_name,email,group,joined_on,consent
+Maria,Lopez,maria.lopez@example.com,landlord,2026-11-02,waitlist form,
+Ines,Costa,ines.costa@example.com,annual-service,2026-11-07,waitlist form
+```
+
+**Questions:** What is printed for Maria? What is printed for Ines? What is the exit code?
+
+**My prediction:** Maria is rejected, as it has seven rows, the seventh one an empty row. Maria's row has an extra value. Ines wouldn't print anything, just silently accepted. Exit code for Maria: 1.
