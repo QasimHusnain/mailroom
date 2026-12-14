@@ -940,3 +940,26 @@ def test_send_with_a_bad_row_shows_only_the_problem(tmp_path: Path) -> None:
 # With run date 2026-11-18, only Kwame (line 16, joined 2026-11-19) is in the future.
 def test_subscribers_reports_a_future_date() -> None:
     assert run_with_code(["mailroom.py", "subscribers", "--run-date", "2026-11-18"], PATH) == CommandResult(text="line 16, joined_on: date is in the future\nTotal subscribers: 23", exit_code=1)
+
+
+# A mistyped flag (rule from the user, 2026-12-14, fix 5):
+# Rule: a wrong or missing value after --run-date or --since-days gives one plain sentence
+# that starts with the flag, and exit code 2. This holds for every command that reads the flag.
+def test_run_date_that_is_not_real_is_one_sentence_and_exit_2() -> None:
+    assert run_with_code(["mailroom.py", "subscribers", "--run-date", "2026-02-30"], PATH) == CommandResult(text="--run-date: not a real date, use YYYY-MM-DD: 2026-02-30", exit_code=2)
+
+
+def test_run_date_with_nothing_after_it_is_one_sentence_and_exit_2() -> None:
+    assert run_with_code(["mailroom.py", "subscribers", "--run-date"], PATH) == CommandResult(text="--run-date: date is missing", exit_code=2)
+
+
+def test_since_days_that_is_not_a_number_is_one_sentence_and_exit_2() -> None:
+    assert run_with_code(["mailroom.py", "subscribers", "--run-date", "2026-11-20", "--since-days", "abc"], PATH) == CommandResult(text="--since-days: not a whole number: abc", exit_code=2)
+
+
+def test_since_days_with_nothing_after_it_is_one_sentence_and_exit_2() -> None:
+    assert run_with_code(["mailroom.py", "subscribers", "--run-date", "2026-11-20", "--since-days"], PATH) == CommandResult(text="--since-days: number is missing", exit_code=2)
+
+
+def test_next_send_run_date_that_is_not_real_is_one_sentence_and_exit_2() -> None:
+    assert run_with_code(["mailroom.py", "next_send", "--run-date", "2026-02-30"], PATH) == CommandResult(text="--run-date: not a real date, use YYYY-MM-DD: 2026-02-30", exit_code=2)
