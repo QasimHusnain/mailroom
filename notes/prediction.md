@@ -1117,3 +1117,9 @@ ValueError: days must be zero or more
 **Question:** what does `mailroom subscribers` do?
 
 **My prediction (as typed):** "it will give the total subsciber 24. and exit code 1 missing value"
+
+## Lab step 13: one blank email in the list, today's code, result
+
+**Actual result:** no total was printed. The program stopped with a traceback, ending in `ValidationError: 1 validation error for Subscriber`, `email`, `value is not a valid email address: An email address must have an @-sign.` Exit code 1.
+
+**Was I right?** My answer: "exit code 1 was right, total 24 was wrong". Yes, both. The agent added why: `read_subscribers` stopped at the bad row, so `count_subscribers` never reached `len(subscribers)`.
