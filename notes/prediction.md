@@ -1174,3 +1174,27 @@ ValueError: days must be zero or more
 - Wrong: I said 1 accepted. It is 2, Maria and Ines.
 - Partly: I said Sara's email has the wrong format. It is shaped like a real email address; it is refused because it does not end in one of our three endings.
 - Different words: "no file exist" for `File is missing: data/nope.csv`, and "subscribers 24" for `Total subscribers: 24`.
+
+## Quiz: shape and meaning, second round
+
+**Question 1:** Maria's row says `landlord`, but suppose she really belongs in `annual-service`. What does `import` print for her row, and is the mistake in the shape or the meaning?
+
+**My answer (as typed):** "the mistake in the meaning so it would not catch by the code"
+
+**Was I right?** Yes. It prints `accepted: Maria Lopez`, because `landlord` is one of the three allowed groups.
+
+**Question 2:** Ines's `joined_on` is changed to A: `2026-11-31`, then to B: `2026-12-07`. The run date is `2026-11-20`. Is each one accepted or refused, for its shape or its meaning, and by which code?
+
+**My answer (as typed):** "refused both due to its shape because the both dates are in future"
+
+**Actual result:**
+
+```
+line 2, rejected: Ines Costa (joined_on: Input should be a valid date or datetime, day value is outside expected range)
+line 3, rejected: Ines Costa (joined_on: date is in the future)
+```
+
+**Was I right?** Partly. Both are refused, and A is refused for its shape. The rest the agent told me:
+
+- A is refused because November has 30 days, so it is not a real date. The `Subscriber` model refuses it, so the future check never runs.
+- B is refused for its meaning, not its shape. It is a real date, and only `check_rows`, which has the run date, can tell it is in the future.
