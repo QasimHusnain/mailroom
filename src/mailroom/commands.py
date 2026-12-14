@@ -50,10 +50,27 @@ def import_report(results: list[RowResult]) -> str:
 
 
 def read_run_date(args: list[str]) -> date:
-    if "--run-date" in args:
-        position: int = args.index("--run-date")
-        return date.fromisoformat(args[position + 1])
-    return date.today()
+    if not "--run-date" in args:
+        return date.today()
+    position: int = args.index("--run-date") + 1
+    if position >= len(args):
+        raise ValueError("--run-date: date is missing")
+    try:
+        return date.fromisoformat(args[position])
+    except ValueError:
+        raise ValueError("--run-date: not a real date, use YYYY-MM-DD: " + args[position])
+
+
+def read_since_days(args: list[str]) -> int | None:
+    if not "--since-days" in args:
+        return None
+    position: int = args.index("--since-days") + 1
+    if position >= len(args):
+        raise ValueError("--since-days: number is missing")
+    try:
+        return int(args[position])
+    except ValueError:
+        raise ValueError("--since-days: not a whole number: " + args[position])
 
 
 def check_issue_file(path: str) -> CommandResult:
@@ -69,7 +86,7 @@ def check_issue_file(path: str) -> CommandResult:
     return CommandResult(text=text, exit_code=check_exit_code(text))
 
 
-def list_text(word: str, args: list[str], result: ListResult, run_date: date) -> str:
+def list_text(word: str, result: ListResult, run_date: date, days: int | None) -> str:
     if word == "groups":
         groups: dict[str, int] = count_groups(result.subscribers)
         text: str = ""
@@ -80,9 +97,7 @@ def list_text(word: str, args: list[str], result: ListResult, run_date: date) ->
         return text
     if word == "send":
         return "Would send to " + str(len(result.subscribers)) + " subscribers on " + str(next_send(run_date))
-    if "--since-days" in args:
-        position: int = args.index("--since-days")
-        days: int = int(args[position + 1])
+    if days is not None:
         return "Joined in last " + str(days) + " days: " + str(count_joined(result.subscribers, run_date, days))
     return "Total subscribers: " + str(len(result.subscribers))
 
@@ -92,7 +107,11 @@ def run_with_code(args: list[str], list_path: str) -> CommandResult:
         return CommandResult(text="", exit_code=0)
     word: str = args[1]
     if word == "next_send":
-        return CommandResult(text="Next send: " + str(next_send(read_run_date(args))), exit_code=0)
+        try:
+            send_from: date = read_run_date(args)
+        except ValueError as error:
+            return CommandResult(text=str(error), exit_code=2)
+        return CommandResult(text="Next send: " + str(next_send(send_from)), exit_code=0)
     if word == "check":
         if len(args) < 3:
             return CommandResult(text="Missing file name", exit_code=1)
@@ -113,8 +132,11 @@ def run_with_code(args: list[str], list_path: str) -> CommandResult:
         if issue_result.exit_code != 0:
             return issue_result
 
-    run_date: date = read_run_date(args)
+    days: int | None = None
     try:
+        run_date: date = read_run_date(args)
+        if word == "subscribers":
+            days = read_since_days(args)
         result: ListResult = read_list(path, run_date)
     except FileNotFoundError:
         return CommandResult(text="File is missing: " + path, exit_code=2)
@@ -130,7 +152,7 @@ def run_with_code(args: list[str], list_path: str) -> CommandResult:
     for problem in result.problems:
         lines.append(problem_text(problem))
     if word != "send" or exit_code == 0:
-        lines.append(list_text(word, args, result, run_date))
+        lines.append(list_text(word, result, run_date, days))
     return CommandResult(text=problems_report(lines), exit_code=exit_code)
 
 
