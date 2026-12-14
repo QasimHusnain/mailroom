@@ -34,6 +34,7 @@ class Subscriber(BaseModel, frozen=True):
 class Row:
     line: int
     values: dict[str, str]
+    value_count: int
 
 
 @dataclass(frozen=True)
@@ -86,7 +87,7 @@ def read_rows(path: str) -> list[Row]:
             if position < len(parts):
                 values[column] = parts[position].strip()
             position = position + 1
-        rows.append(Row(line=line_number, values=values))
+        rows.append(Row(line=line_number, values=values, value_count=len(parts)))
     return rows
 
 
@@ -103,6 +104,11 @@ def check_rows(path: str, run_date: date) -> list[RowResult]:
         name: str = row.values.get("first_name", "") + " " + row.values.get("last_name", "")
         subscriber: Subscriber | None = None
         problems: list[Problem] = []
+        if row.value_count > len(COLUMNS):
+            message: str = str(row.value_count) + " values, expected " + str(len(COLUMNS)) + ", check for an extra comma"
+            problems.append(Problem(line=row.line, field="row", message=message))
+            results.append(RowResult(name=name, subscriber=None, problems=problems))
+            continue
         try:
             checked: Subscriber = Subscriber.model_validate(row.values)
             if checked.joined_on > run_date:
