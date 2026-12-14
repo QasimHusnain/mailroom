@@ -6,6 +6,8 @@ from mailroom.checks import check_issue, find_problems
 from mailroom.issue import Issue, read_issue
 from mailroom.subscribers import PATH, ListResult, Problem, RowResult, count_groups, count_joined, next_send, read_list
 
+MAX_SINCE_DAYS: int = 365
+
 
 @dataclass(frozen=True)
 class CommandResult:
@@ -68,9 +70,14 @@ def read_since_days(args: list[str]) -> int | None:
     if position >= len(args):
         raise ValueError("--since-days: number is missing")
     try:
-        return int(args[position])
+        days: int = int(args[position])
     except ValueError:
         raise ValueError("--since-days: not a whole number: " + args[position])
+    if days < 0:
+        raise ValueError("--since-days: must be 0 or more: " + str(days))
+    if days > MAX_SINCE_DAYS:
+        raise ValueError("--since-days: must be " + str(MAX_SINCE_DAYS) + " or less: " + str(days))
+    return days
 
 
 def check_issue_file(path: str) -> CommandResult:
