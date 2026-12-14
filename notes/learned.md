@@ -127,6 +127,8 @@ Status:
 | A test at the edge value | `>` and `>=` differ only when the two dates are equal, so only a test where `joined_on` is the run date can tell them apart; the other 95 tests passed with either one | fix 4 | confirmed (prediction.md, Quiz: `>` and `>=` on the run date, Question 2) |
 | `raise` in ordinary code (14.6) | `raise ValueError("reason")` makes your own function stop on that line with an error; nothing after it in the function runs, and the error travels up to whoever called it until an `except` catches it | lab 13 (learn) | confirmed (prediction.md, Lab step 13 demo, corrected at Investigate) |
 | `except FileNotFoundError` (14.6) | Catches only the error Python raises when a file is not there, so the program can say one plain sentence; any other kind of error still gets through | lab 13 (learn) | confirmed (prediction.md, Lab step 13 demo) |
+| Collect, do not stop at the first (14.6) | `read_list` checks every row and gives back the good subscribers plus a list of problems, each with its line and field, so the owner can fix the whole file in one go | lab 13 | used, not confirmed |
+| What exit codes 0, 1 and 2 mean here | 0: everything is fine; 1: the file was read but something in it has a problem; 2: the file could not be used at all. One number for the whole run, so the messages say which line | lab 13 | used, not confirmed |
 
 Step 23 parked on branch parked/save-signups (not in the lab).
 

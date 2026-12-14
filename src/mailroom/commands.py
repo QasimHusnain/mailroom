@@ -4,7 +4,7 @@ from datetime import date
 
 from mailroom.checks import check_issue, find_problems
 from mailroom.issue import Issue, read_issue
-from mailroom.subscribers import PATH, RowResult, check_rows, count_by_group, count_joined_since, count_subscribers, next_send
+from mailroom.subscribers import PATH, ListResult, Problem, RowResult, count_groups, count_joined, next_send, read_list
 
 
 @dataclass(frozen=True)
@@ -28,6 +28,10 @@ def problems_report(problems: list[str]) -> str:
     return report
 
 
+def problem_text(problem: Problem) -> str:
+    return "line " + str(problem.line) + ", " + problem.field + ": " + problem.message
+
+
 def import_report(results: list[RowResult]) -> str:
     report: str = ""
     for result in results:
@@ -40,100 +44,102 @@ def import_report(results: list[RowResult]) -> str:
             for problem in result.problems:
                 if reasons != "":
                     reasons = reasons + "; "
-                reasons = reasons + problem
-            report = report + "rejected: " + result.name + " (" + reasons + ")"
+                reasons = reasons + problem.field + ": " + problem.message
+            report = report + "line " + str(result.problems[0].line) + ", rejected: " + result.name + " (" + reasons + ")"
     return report
 
 
-def run_command(args: list[str]) -> str:
-    if len(args) < 2:
-        return ""
-    word: str = args[1]
-    if word == "subscribers":
-        if "--since-days" in args:
-            days_position: int = args.index("--since-days")
-            days: int = int(args[days_position + 1])
-            if "--run-date" in args:
-                date_position: int = args.index("--run-date")
-                since_run_date: date = date.fromisoformat(args[date_position + 1])
-            else:
-                since_run_date = date.today()
-            joined: int = count_joined_since(PATH, since_run_date, days)
-            return "Joined in last " + str(days) + " days: " + str(joined)
-        total: int = count_subscribers(PATH)
-        return "Total subscribers: " + str(total)
+def read_run_date(args: list[str]) -> date:
+    if "--run-date" in args:
+        position: int = args.index("--run-date")
+        return date.fromisoformat(args[position + 1])
+    return date.today()
+
+
+def check_issue_file(path: str) -> CommandResult:
+    try:
+        issue: Issue = read_issue(path)
+    except FileNotFoundError:
+        return CommandResult(text="File is missing: " + path, exit_code=2)
+    text: str = check_issue(issue)
+    if text == "OK":
+        problems: list[str] = find_problems(issue)
+        if problems != []:
+            text = problems_report(problems)
+    return CommandResult(text=text, exit_code=check_exit_code(text))
+
+
+def list_text(word: str, args: list[str], result: ListResult, run_date: date) -> str:
     if word == "groups":
-        groups: dict[str, int] = count_by_group(PATH)
+        groups: dict[str, int] = count_groups(result.subscribers)
         text: str = ""
         for group in groups:
             if text != "":
                 text = text + "\n"
             text = text + group + ": " + str(groups[group])
         return text
+    if word == "send":
+        return "Would send to " + str(len(result.subscribers)) + " subscribers on " + str(next_send(run_date))
+    if "--since-days" in args:
+        position: int = args.index("--since-days")
+        days: int = int(args[position + 1])
+        return "Joined in last " + str(days) + " days: " + str(count_joined(result.subscribers, run_date, days))
+    return "Total subscribers: " + str(len(result.subscribers))
+
+
+def run_with_code(args: list[str], list_path: str) -> CommandResult:
+    if len(args) < 2:
+        return CommandResult(text="", exit_code=0)
+    word: str = args[1]
     if word == "next_send":
-        if "--run-date" in args:
-            position: int = args.index("--run-date")
-            run_date: date = date.fromisoformat(args[position + 1])
-        else:
-            run_date = date.today()
-        return "Next send: " + str(next_send(run_date))
+        return CommandResult(text="Next send: " + str(next_send(read_run_date(args))), exit_code=0)
     if word == "check":
         if len(args) < 3:
-            return "Missing file name"
-        issue_path: str = args[2]
-        issue: Issue = read_issue(issue_path)
-        check_result: str = check_issue(issue)
-        if check_result != "OK":
-            return check_result
-        problems: list[str] = find_problems(issue)
-        if problems == []:
-            return "OK"
-        return problems_report(problems)
-    if word == "send":
-        if len(args) < 3:
-            return "Missing file name"
-        send_path: str = args[2]
-        if send_path.startswith("--"):
-            return "Missing file name"
-        if not "--dry-run" in args:
-            return "Sending is not built so use dry-run"
-        send_issue: Issue = read_issue(send_path)
-        result: str = check_issue(send_issue)
-        if result != "OK":
-            return result
-        send_problems: list[str] = find_problems(send_issue)
-        if send_problems != []:
-            return problems_report(send_problems)
-        if "--run-date" in args:
-            send_position: int = args.index("--run-date")
-            send_run_date: date = date.fromisoformat(args[send_position + 1])
-        else:
-            send_run_date = date.today()
-        send_total: int = count_subscribers(PATH)
-        return "Would send to " + str(send_total) + " subscribers on " + str(next_send(send_run_date))
+            return CommandResult(text="Missing file name", exit_code=1)
+        return check_issue_file(args[2])
+    if not word in ["subscribers", "groups", "send", "import"]:
+        return CommandResult(text="Unknown command", exit_code=0)
+
+    path: str = list_path
+    if word == "send" or word == "import":
+        if len(args) < 3 or args[2].startswith("--"):
+            return CommandResult(text="Missing file name", exit_code=0)
     if word == "import":
-        if len(args) < 3:
-            return "Missing file name"
-        import_path: str = args[2]
-        if import_path.startswith("--"):
-            return "Missing file name"
-        if "--run-date" in args:
-            import_position: int = args.index("--run-date")
-            import_run_date: date = date.fromisoformat(args[import_position + 1])
-        else:
-            import_run_date = date.today()
-        return import_report(check_rows(import_path, import_run_date))
-    return "Unknown command"
+        path = args[2]
+    if word == "send":
+        if not "--dry-run" in args:
+            return CommandResult(text="Sending is not built so use dry-run", exit_code=0)
+        issue_result: CommandResult = check_issue_file(args[2])
+        if issue_result.exit_code != 0:
+            return issue_result
+
+    run_date: date = read_run_date(args)
+    try:
+        result: ListResult = read_list(path, run_date)
+    except FileNotFoundError:
+        return CommandResult(text="File is missing: " + path, exit_code=2)
+    except ValueError as error:
+        return CommandResult(text=str(error), exit_code=2)
+
+    exit_code: int = 0
+    if result.problems != []:
+        exit_code = 1
+    if word == "import":
+        return CommandResult(text=import_report(result.rows), exit_code=exit_code)
+    lines: list[str] = []
+    for problem in result.problems:
+        lines.append(problem_text(problem))
+    if word != "send" or exit_code == 0:
+        lines.append(list_text(word, args, result, run_date))
+    return CommandResult(text=problems_report(lines), exit_code=exit_code)
 
 
-# Placeholder: today's behaviour, always exit code 0, until the tests have failed.
-def run_with_code(args: list[str], list_path: str) -> CommandResult:
-    return CommandResult(text=run_command(args), exit_code=0)
+def run_command(args: list[str]) -> str:
+    return run_with_code(args, PATH).text
 
 
 def main() -> None:
-    output: str = run_command(sys.argv)
-    if output != "":
-        print(output)
-    if len(sys.argv) > 1 and sys.argv[1] == "check":
-        sys.exit(check_exit_code(output))
+    result: CommandResult = run_with_code(sys.argv, PATH)
+    if result.text != "":
+        print(result.text)
+    sys.exit(result.exit_code)

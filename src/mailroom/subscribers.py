@@ -6,6 +6,7 @@ from typing import Literal
 from pydantic import BaseModel, EmailStr, Field, ValidationError, field_validator
 
 PATH: str = "data/subscribers.csv"
+COLUMNS: list[str] = ["first_name", "last_name", "email", "group", "joined_on", "consent"]
 
 
 class Subscriber(BaseModel, frozen=True):
@@ -30,9 +31,9 @@ class Subscriber(BaseModel, frozen=True):
 
 
 @dataclass(frozen=True)
-class RowResult:
-    name: str
-    problems: list[str]
+class Row:
+    line: int
+    values: dict[str, str]
 
 
 @dataclass(frozen=True)
@@ -43,60 +44,88 @@ class Problem:
 
 
 @dataclass(frozen=True)
+class RowResult:
+    name: str
+    subscriber: Subscriber | None
+    problems: list[Problem]
+
+
+@dataclass(frozen=True)
 class ListResult:
+    rows: list[RowResult]
     subscribers: list[Subscriber]
     problems: list[Problem]
 
 
-# Placeholder: gives back nothing until the tests have failed.
-def read_list(path: str, run_date: date) -> ListResult:
-    return ListResult(subscribers=[], problems=[])
+def check_columns(columns: list[str]) -> None:
+    for column in COLUMNS:
+        if not column in columns:
+            raise ValueError("Column is missing: " + column)
+    for column in columns:
+        if not column in COLUMNS:
+            raise ValueError("No extra column: " + column)
 
 
-def read_rows(path: str) -> list[dict[str, str]]:
+def read_rows(path: str) -> list[Row]:
     text: str = Path(path).read_text(encoding="utf-8")
     lines: list[str] = text.split("\n")
     columns: list[str] = lines[0].strip().split(",")
-    rows: list[dict[str, str]] = []
-    is_header: bool = True
+    check_columns(columns)
+    rows: list[Row] = []
+    line_number: int = 0
     for line in lines:
-        if is_header:
-            is_header = False
+        line_number = line_number + 1
+        if line_number == 1:
             continue
         if line.strip() == "":
             continue
         parts: list[str] = line.strip().split(",")
-        row: dict[str, str] = {}
+        values: dict[str, str] = {}
         position: int = 0
         for column in columns:
             if position < len(parts):
-                row[column] = parts[position].strip()
+                values[column] = parts[position].strip()
             position = position + 1
-        rows.append(row)
+        rows.append(Row(line=line_number, values=values))
     return rows
 
 
 def read_subscribers(path: str) -> list[Subscriber]:
     subscribers: list[Subscriber] = []
     for row in read_rows(path):
-        subscribers.append(Subscriber.model_validate(row))
+        subscribers.append(Subscriber.model_validate(row.values))
     return subscribers
 
 
 def check_rows(path: str, run_date: date) -> list[RowResult]:
     results: list[RowResult] = []
     for row in read_rows(path):
-        name: str = row.get("first_name", "") + " " + row.get("last_name", "")
-        problems: list[str] = []
+        name: str = row.values.get("first_name", "") + " " + row.values.get("last_name", "")
+        subscriber: Subscriber | None = None
+        problems: list[Problem] = []
         try:
-            subscriber: Subscriber = Subscriber.model_validate(row)
-            if subscriber.joined_on > run_date:
-                problems.append("joined_on: date is in the future")
+            checked: Subscriber = Subscriber.model_validate(row.values)
+            if checked.joined_on > run_date:
+                problems.append(Problem(line=row.line, field="joined_on", message="date is in the future"))
+            else:
+                subscriber = checked
         except ValidationError as error:
             for problem in error.errors():
-                problems.append(str(problem["loc"][0]) + ": " + problem["msg"])
-        results.append(RowResult(name=name, problems=problems))
+                problems.append(Problem(line=row.line, field=str(problem["loc"][0]), message=problem["msg"]))
+        results.append(RowResult(name=name, subscriber=subscriber, problems=problems))
     return results
+
+
+def read_list(path: str, run_date: date) -> ListResult:
+    rows: list[RowResult] = check_rows(path, run_date)
+    subscribers: list[Subscriber] = []
+    problems: list[Problem] = []
+    for row in rows:
+        if row.subscriber is not None:
+            subscribers.append(row.subscriber)
+        for problem in row.problems:
+            problems.append(problem)
+    return ListResult(rows=rows, subscribers=subscribers, problems=problems)
 
 
 def count_subscribers(path: str) -> int:
@@ -104,20 +133,28 @@ def count_subscribers(path: str) -> int:
     return len(subscribers)
 
 
-def count_by_group(path: str) -> dict[str, int]:
+def count_groups(subscribers: list[Subscriber]) -> dict[str, int]:
     groups: dict[str, int] = {}
-    for subscriber in read_subscribers(path):
+    for subscriber in subscribers:
         groups[subscriber.group] = groups.get(subscriber.group, 0) + 1
     return groups
 
 
-def count_joined_since(path: str, run_date: date, days: int) -> int:
+def count_by_group(path: str) -> dict[str, int]:
+    return count_groups(read_subscribers(path))
+
+
+def count_joined(subscribers: list[Subscriber], run_date: date, days: int) -> int:
     start: date = run_date - timedelta(days=days)
     count: int = 0
-    for subscriber in read_subscribers(path):
+    for subscriber in subscribers:
         if subscriber.joined_on >= start and subscriber.joined_on <= run_date:
             count = count + 1
     return count
+
+
+def count_joined_since(path: str, run_date: date, days: int) -> int:
+    return count_joined(read_subscribers(path), run_date, days)
 
 
 def next_send(run_date: date) -> date:

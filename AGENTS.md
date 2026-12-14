@@ -21,10 +21,10 @@ Read this whole file before doing anything. These rules apply to every change.
 
 It is a package in `src/mailroom/`, run with `uv run mailroom <command>`:
 
-- `subscribers.py`: the subscriber list and dates (`Subscriber`, the Pydantic model; `RowResult`; `read_rows`, `read_subscribers`, `check_rows`, `count_subscribers`, `count_by_group`, `count_joined_since`, `next_send`).
+- `subscribers.py`: the subscriber list and dates (`Subscriber`, the Pydantic model; `Row`, `Problem`, `RowResult`, `ListResult`; `check_columns`, `read_rows`, `read_subscribers`, `check_rows`, `read_list`, `count_subscribers`, `count_groups`, `count_by_group`, `count_joined`, `count_joined_since`, `next_send`).
 - `issue.py`: an issue and reading an issue file (`Issue` with `subject`, `preview`, `body`, `links`, `personalize`; `read_issue`).
 - `checks.py`: checking an issue (`check_issue`, `check_subject`, `find_problems`).
-- `commands.py`: the command line (`run_command`, `import_report`, `check_exit_code`, `main`).
+- `commands.py`: the command line (`CommandResult`, the text and exit code of one command; `run_with_code`, `run_command`, `check_issue_file`, `import_report`, `check_exit_code`, `main`).
 
 ## 3. Hard rules (never break these)
 
@@ -39,8 +39,10 @@ It is a package in `src/mailroom/`, run with `uv run mailroom <command>`:
 - **Pass objects, not raw data.** Pass `Subscriber` and `Issue` objects around, never raw rows or raw text. A CSV row becomes a `Subscriber` only through `Subscriber.model_validate(row)`, inside `subscribers.py` (`read_subscribers`, `check_rows`); issue text becomes an `Issue` only through `Issue(text)` / `read_issue` (`issue.py`). Any function that works on a subscriber or an issue takes these objects, not text.
 - **Data from outside goes through the model before any code uses it.** Every row from a file, form or API is checked by its Pydantic model (a subscriber row by `Subscriber`, in `subscribers.py`) where it enters the program. Code uses only the object the model hands back, never the unchecked row. A refused row is reported with its reason, never fixed or dropped silently.
 - **The model checks the shape of one record.** Our own rules, written after the model, check meaning that needs other data, such as the run date.
+- **Report every problem with its row.** Reading the subscriber list (`read_list`) checks every row and gives back the good subscribers plus every problem, each with its line number in the file (the header is line 1) and its field. Never stop at the first bad row. A command that finds problems prints all of them and ends with exit code 1.
+- **No traceback for a user's mistake.** A missing file, a missing column or an extra column gives one plain sentence and exit code 2. Every `except` names the error it expects and reports it; never a bare `except:`, and never one that hides an error.
 - **Only the commands module prints.** `print` and `sys.exit` appear only in `commands.py`. Every other module returns values.
-- **Dates:** never read today's date inside the logic. Pass the run date in as a parameter. Only the command-line code (`run_command` / `main` in `commands.py`) may read today's date, and only when `--run-date` is not given.
+- **Dates:** never read today's date inside the logic. Pass the run date in as a parameter. Only the command-line code (`read_run_date` in `commands.py`) may read today's date, and only when `--run-date` is not given.
 - **Type hints everywhere:** the user studies modern, type-first Python. Every function has typed parameters and a return type (`-> None` when it returns nothing), and variables are typed when they are created (e.g. `count: int = 0`, `groups: dict[str, int] = {}`).
 - **Pyright must be clean:** `uv run pyright` (strict mode, set in `pyproject.toml`) must report `0 errors` before every commit, alongside `uv run pytest`. When Pyright reports a mismatch, fix the call (the value passed in), not the hint. Change a hint only if the user agrees the hint itself is wrong.
 - **Secrets:** API keys go in `.env` only. `.env` is in `.gitignore`. `.env.example` holds fake values and is committed. This repo is **public**: run `git status` before every commit and never commit a key.
