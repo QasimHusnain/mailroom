@@ -1109,3 +1109,11 @@ ValueError: days must be zero or more
 - Wrong: I said `refused: valueerror`. `str(error)` is the message written in the `raise`, not the name of the error.
 - Wrong: I said `the end` is printed. Nothing catches the last `ValueError`, so the program stops there.
 - Not answered: the exit code. It is 1, because an uncaught error stopped the program.
+
+## Lab step 13: one blank email in the list, today's code, prediction before the run
+
+**Command:** `uv run mailroom subscribers`, on a copy of `data/subscribers.csv` where one of the 24 people has a blank email. The code is unchanged.
+
+**Question:** what does `mailroom subscribers` do?
+
+**My prediction (as typed):** "it will give the total subsciber 24. and exit code 1 missing value"
