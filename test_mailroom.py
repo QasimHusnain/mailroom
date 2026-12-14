@@ -987,3 +987,34 @@ def test_since_days_365_is_allowed() -> None:
 # Only Kwame joined on 2026-11-19.
 def test_since_days_0_counts_who_joined_on_the_run_date() -> None:
     assert run_with_code(["mailroom.py", "subscribers", "--since-days", "0", "--run-date", "2026-11-19"], PATH) == CommandResult(text="Joined in last 0 days: 1", exit_code=0)
+
+
+# A row with too many values (rule from the user, 2026-12-14, fix 7):
+# Rule: a row with more than 6 values is refused with one problem that gives the count and
+# what to fix. Its other fields are not checked, because a stray comma moves every value
+# after it into the wrong column. The exit code is 1.
+def write_signups(tmp_path: Path, rows: str) -> str:
+    signups: Path = tmp_path / "signups.csv"
+    signups.write_text("first_name,last_name,email,group,joined_on,consent\n" + rows, encoding="utf-8")
+    return str(signups)
+
+
+def test_import_refuses_a_row_with_an_extra_value(tmp_path: Path) -> None:
+    path: str = write_signups(tmp_path, "Maria,Lopez,maria.lopez@example.com,landlord,2026-11-02,waitlist form,surprise\n")
+    assert run_with_code(["mailroom.py", "import", path, "--run-date", "2026-11-20"], PATH) == CommandResult(text="line 2, rejected: Maria Lopez (row: 7 values, expected 6, check for an extra comma)", exit_code=1)
+
+
+def test_import_refuses_a_row_that_ends_with_a_comma(tmp_path: Path) -> None:
+    path: str = write_signups(tmp_path, "Maria,Lopez,maria.lopez@example.com,landlord,2026-11-02,waitlist form,\nInes,Costa,ines.costa@example.com,annual-service,2026-11-07,waitlist form\n")
+    assert run_with_code(["mailroom.py", "import", path, "--run-date", "2026-11-20"], PATH) == CommandResult(text="line 2, rejected: Maria Lopez (row: 7 values, expected 6, check for an extra comma)\naccepted: Ines Costa", exit_code=1)
+
+
+# The comma inside the last name moves every later value one column along.
+def test_a_row_with_a_stray_comma_has_only_the_count_problem(tmp_path: Path) -> None:
+    path: str = write_signups(tmp_path, "Maria,Lopez,Garcia,maria.lopez@example.com,landlord,2026-11-02,waitlist form\n")
+    assert run_with_code(["mailroom.py", "import", path, "--run-date", "2026-11-20"], PATH) == CommandResult(text="line 2, rejected: Maria Lopez (row: 7 values, expected 6, check for an extra comma)", exit_code=1)
+
+
+def test_subscribers_reports_a_row_with_an_extra_value(tmp_path: Path) -> None:
+    path: str = write_signups(tmp_path, "Maria,Lopez,maria.lopez@example.com,landlord,2026-11-02,waitlist form,surprise\nInes,Costa,ines.costa@example.com,annual-service,2026-11-07,waitlist form\n")
+    assert run_with_code(["mailroom.py", "subscribers", "--run-date", "2026-11-20"], path) == CommandResult(text="line 2, row: 7 values, expected 6, check for an extra comma\nTotal subscribers: 1", exit_code=1)
