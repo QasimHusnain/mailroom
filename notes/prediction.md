@@ -1220,3 +1220,13 @@ line 3, rejected: Ines Costa (joined_on: date is in the future)
 **Questions:** What gets printed? What is the exit code?
 
 **My prediction:** `Kwame,2026-11-19`, exit code 1. The count starts from 0, so any person who joined from 0 onward will be printed. Kwame is the only person who joined on the 19th.
+
+## Fix 6: `--since-days` allows 0 to 365, result
+
+**Actual result:** `Joined in last 0 days: 1`. Exit code 0.
+
+**Was I right?** Partly. The agent compared for me.
+
+- Right: only Kwame counts, because Kwame is the only person who joined on the 19th.
+- Wrong: I said Kwame's name and date are printed. The command prints how many people joined, not who they are.
+- Wrong: I said exit code 1. It is 0, because the command worked and found no problem.
