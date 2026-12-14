@@ -35,6 +35,24 @@ class RowResult:
     problems: list[str]
 
 
+@dataclass(frozen=True)
+class Problem:
+    line: int
+    field: str
+    message: str
+
+
+@dataclass(frozen=True)
+class ListResult:
+    subscribers: list[Subscriber]
+    problems: list[Problem]
+
+
+# Placeholder: gives back nothing until the tests have failed.
+def read_list(path: str, run_date: date) -> ListResult:
+    return ListResult(subscribers=[], problems=[])
+
+
 def read_rows(path: str) -> list[dict[str, str]]:
     text: str = Path(path).read_text(encoding="utf-8")
     lines: list[str] = text.split("\n")

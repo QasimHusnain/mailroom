@@ -4,10 +4,10 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from mailroom.subscribers import Subscriber, count_subscribers, count_by_group, count_joined_since, next_send, read_subscribers
+from mailroom.subscribers import Subscriber, count_subscribers, count_by_group, count_joined_since, next_send, read_list, read_subscribers
 from mailroom.checks import check_issue, check_subject, find_problems
 from mailroom.issue import Issue
-from mailroom.commands import run_command, check_exit_code
+from mailroom.commands import CommandResult, run_command, run_with_code, check_exit_code
 
 PATH: str = "data/subscribers.csv"
 
@@ -818,3 +818,124 @@ def test_check_out_of_scope_word_exits_1(tmp_path: Path) -> None:
 # Only a joined_on after the run date is rejected. Ines joined on 2026-11-07.
 def test_import_accepts_joined_on_equal_to_run_date() -> None:
     assert "accepted: Ines" in run_command(["mailroom.py", "import", "data/new-signups.csv", "--run-date", "2026-11-07"])
+
+
+# Errors as design (rules from the user, 2026-12-14, lab step 13):
+# - Reading the list gives the good subscribers plus every problem, each with its line
+#   number in the file (the header is line 1) and its field.
+# - A row with a problem: the command prints every problem and ends with exit code 1.
+#   "subscribers" and "groups" then print the count of the good rows; "send --dry-run" stops.
+# - A joined_on after the run date is a problem for every command that reads the list.
+# - A missing file, a missing column or an extra column: one plain sentence, exit code 2.
+#   The six columns may be in any order.
+# run_with_code(args, list_path) gives the text and the exit code of one command. list_path is
+# the subscriber list, so a test can use a copy in tmp_path.
+def write_list_without_toms_email(tmp_path: Path) -> str:
+    text: str = Path(PATH).read_text(encoding="utf-8")
+    bad_list: Path = tmp_path / "bad_list.csv"
+    bad_list.write_text(text.replace("tom.becker@example.com", ""), encoding="utf-8")
+    return str(bad_list)
+
+
+BLANK_EMAIL: str = "line 3, email: value is not a valid email address: An email address must have an @-sign."
+
+
+def test_read_list_gives_the_2_good_subscribers() -> None:
+    names: list[str] = []
+    for subscriber in read_list("data/new-signups.csv", date(2026, 11, 20)).subscribers:
+        names.append(subscriber.first_name)
+    assert names == ["Maria", "Ines"]
+
+
+def test_read_list_gives_6_problems_with_line_and_field() -> None:
+    found: list[str] = []
+    for problem in read_list("data/new-signups.csv", date(2026, 11, 20)).problems:
+        found.append(str(problem.line) + " " + problem.field)
+    assert found == ["3 email", "4 consent", "5 group", "6 joined_on", "7 email", "8 joined_on"]
+
+
+def test_line_number_counts_blank_lines(tmp_path: Path) -> None:
+    gap_list: Path = tmp_path / "gap_list.csv"
+    gap_list.write_text("first_name,last_name,email,group,joined_on,consent\n\nTom,Becker,,landlord,2026-09-22,waitlist form\n", encoding="utf-8")
+    assert read_list(str(gap_list), date(2026, 11, 20)).problems[0].line == 3
+
+
+def test_import_shows_kofis_line_and_field() -> None:
+    result: CommandResult = run_with_code(["mailroom.py", "import", "data/new-signups.csv", "--run-date", "2026-11-20"], PATH)
+    assert "rejected: Kofi Mensah (line 5, group: Input should be 'new-boiler-enquiry', 'landlord' or 'annual-service')" in result.text
+
+
+def test_import_shows_toms_line_and_field() -> None:
+    result: CommandResult = run_with_code(["mailroom.py", "import", "data/new-signups.csv", "--run-date", "2026-11-20"], PATH)
+    assert "rejected: Tom Lee (line 8, joined_on: date is in the future)" in result.text
+
+
+def test_import_with_problems_exits_1() -> None:
+    assert run_with_code(["mailroom.py", "import", "data/new-signups.csv", "--run-date", "2026-11-20"], PATH).exit_code == 1
+
+
+def test_import_with_no_problems_exits_0() -> None:
+    assert run_with_code(["mailroom.py", "import", PATH, "--run-date", "2026-11-20"], PATH).exit_code == 0
+
+
+def test_import_missing_file_is_one_sentence_and_exit_2() -> None:
+    assert run_with_code(["mailroom.py", "import", "data/nope.csv"], PATH) == CommandResult(text="File is missing: data/nope.csv", exit_code=2)
+
+
+def test_check_missing_issue_is_one_sentence_and_exit_2() -> None:
+    assert run_with_code(["mailroom.py", "check", "issues/nope.md"], PATH) == CommandResult(text="File is missing: issues/nope.md", exit_code=2)
+
+
+def test_send_missing_issue_is_one_sentence_and_exit_2() -> None:
+    assert run_with_code(["mailroom.py", "send", "issues/nope.md", "--dry-run"], PATH) == CommandResult(text="File is missing: issues/nope.md", exit_code=2)
+
+
+def test_subscribers_missing_list_is_one_sentence_and_exit_2() -> None:
+    assert run_with_code(["mailroom.py", "subscribers"], "data/nope.csv") == CommandResult(text="File is missing: data/nope.csv", exit_code=2)
+
+
+def test_import_missing_column_is_one_sentence_and_exit_2(tmp_path: Path) -> None:
+    no_email: Path = tmp_path / "no_email.csv"
+    no_email.write_text("first_name,last_name,group,joined_on,consent\nMaria,Lopez,landlord,2026-11-02,waitlist form\n", encoding="utf-8")
+    assert run_with_code(["mailroom.py", "import", str(no_email)], PATH) == CommandResult(text="Column is missing: email", exit_code=2)
+
+
+def test_import_extra_column_is_one_sentence_and_exit_2(tmp_path: Path) -> None:
+    with_phone: Path = tmp_path / "with_phone.csv"
+    with_phone.write_text("first_name,last_name,email,group,joined_on,consent,phone\nMaria,Lopez,maria.lopez@example.com,landlord,2026-11-02,waitlist form,none\n", encoding="utf-8")
+    assert run_with_code(["mailroom.py", "import", str(with_phone)], PATH) == CommandResult(text="No extra column: phone", exit_code=2)
+
+
+def test_import_accepts_columns_in_another_order(tmp_path: Path) -> None:
+    other_order: Path = tmp_path / "other_order.csv"
+    other_order.write_text("email,first_name,last_name,consent,group,joined_on\nmaria.lopez@example.com,Maria,Lopez,waitlist form,landlord,2026-11-02\n", encoding="utf-8")
+    assert run_with_code(["mailroom.py", "import", str(other_order), "--run-date", "2026-11-20"], PATH) == CommandResult(text="accepted: Maria Lopez", exit_code=0)
+
+
+def test_subscribers_with_all_rows_good_exits_0() -> None:
+    assert run_with_code(["mailroom.py", "subscribers", "--run-date", "2026-11-20"], PATH) == CommandResult(text="Total subscribers: 24", exit_code=0)
+
+
+def test_subscribers_with_a_bad_row_shows_problem_then_total(tmp_path: Path) -> None:
+    bad_list: str = write_list_without_toms_email(tmp_path)
+    assert run_with_code(["mailroom.py", "subscribers", "--run-date", "2026-11-20"], bad_list) == CommandResult(text=BLANK_EMAIL + "\nTotal subscribers: 23", exit_code=1)
+
+
+def test_since_days_with_a_bad_row_shows_problem_then_count(tmp_path: Path) -> None:
+    bad_list: str = write_list_without_toms_email(tmp_path)
+    assert run_with_code(["mailroom.py", "subscribers", "--since-days", "30", "--run-date", "2026-11-20"], bad_list) == CommandResult(text=BLANK_EMAIL + "\nJoined in last 30 days: 7", exit_code=1)
+
+
+def test_groups_with_a_bad_row_shows_problem_then_groups(tmp_path: Path) -> None:
+    bad_list: str = write_list_without_toms_email(tmp_path)
+    assert run_with_code(["mailroom.py", "groups", "--run-date", "2026-11-20"], bad_list) == CommandResult(text=BLANK_EMAIL + "\nnew-boiler-enquiry: 8\nlandlord: 7\nannual-service: 8", exit_code=1)
+
+
+def test_send_with_a_bad_row_shows_only_the_problem(tmp_path: Path) -> None:
+    bad_list: str = write_list_without_toms_email(tmp_path)
+    assert run_with_code(["mailroom.py", "send", "issues/issue-01.md", "--dry-run", "--run-date", "2026-11-20"], bad_list) == CommandResult(text=BLANK_EMAIL, exit_code=1)
+
+
+# With run date 2026-11-18, only Kwame (line 16, joined 2026-11-19) is in the future.
+def test_subscribers_reports_a_future_date() -> None:
+    assert run_with_code(["mailroom.py", "subscribers", "--run-date", "2026-11-18"], PATH) == CommandResult(text="line 16, joined_on: date is in the future\nTotal subscribers: 23", exit_code=1)

@@ -1,9 +1,16 @@
 import sys
+from dataclasses import dataclass
 from datetime import date
 
 from mailroom.checks import check_issue, find_problems
 from mailroom.issue import Issue, read_issue
 from mailroom.subscribers import PATH, RowResult, check_rows, count_by_group, count_joined_since, count_subscribers, next_send
+
+
+@dataclass(frozen=True)
+class CommandResult:
+    text: str
+    exit_code: int
 
 
 def check_exit_code(output: str) -> int:
@@ -117,6 +124,11 @@ def run_command(args: list[str]) -> str:
             import_run_date = date.today()
         return import_report(check_rows(import_path, import_run_date))
     return "Unknown command"
+
+
+# Placeholder: today's behaviour, always exit code 0, until the tests have failed.
+def run_with_code(args: list[str], list_path: str) -> CommandResult:
+    return CommandResult(text=run_command(args), exit_code=0)
 
 
 def main() -> None:
