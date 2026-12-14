@@ -1206,3 +1206,9 @@ line 3, rejected: Ines Costa (joined_on: date is in the future)
 **Questions:** What gets printed? What is the exit code?
 
 **My prediction:** `File is missing: data/nope.csv`, exit code 2.
+
+## Fix 5: a mistyped flag is one plain sentence, result
+
+**Actual result:** `--run-date: not a real date, use YYYY-MM-DD: 2026-02-30`. Exit code 2.
+
+**Was I right?** Half. The exit code 2 was right. The sentence was wrong: I said `File is missing: data/nope.csv`.
