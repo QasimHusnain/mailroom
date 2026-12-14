@@ -1212,3 +1212,11 @@ line 3, rejected: Ines Costa (joined_on: date is in the future)
 **Actual result:** `--run-date: not a real date, use YYYY-MM-DD: 2026-02-30`. Exit code 2.
 
 **Was I right?** Half. The exit code 2 was right. The sentence was wrong: I said `File is missing: data/nope.csv`.
+
+## Fix 6: `--since-days` allows 0 to 365, prediction before the tests
+
+**Command:** `uv run mailroom subscribers --since-days 0 --run-date 2026-11-19`, after the fix. The latest joining dates in the list are Mateo `2026-11-09`, Elif `2026-11-14`, Yusuf `2026-11-17` and Kwame `2026-11-19`.
+
+**Questions:** What gets printed? What is the exit code?
+
+**My prediction:** `Kwame,2026-11-19`, exit code 1. The count starts from 0, so any person who joined from 0 onward will be printed. Kwame is the only person who joined on the 19th.
