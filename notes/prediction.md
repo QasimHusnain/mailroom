@@ -1123,3 +1123,39 @@ ValueError: days must be zero or more
 **Actual result:** no total was printed. The program stopped with a traceback, ending in `ValidationError: 1 validation error for Subscriber`, `email`, `value is not a valid email address: An email address must have an @-sign.` Exit code 1.
 
 **Was I right?** My answer: "exit code 1 was right, total 24 was wrong". Yes, both. The agent added why: `read_subscribers` stopped at the bad row, so `count_subscribers` never reached `len(subscribers)`.
+
+## Lab step 13: errors as design, my rules and prediction before any test or code
+
+**Rules I decided:**
+
+- A problem shows its line number in the file, counting the header line.
+- Messages keep Pydantic's words, for example `line 5, group: Input should be 'new-boiler-enquiry', 'landlord' or 'annual-service'`.
+- `subscribers` and `groups` print the problems, then the count of the good rows. Exit code 1.
+- `send --dry-run` prints the problems and stops. Exit code 1.
+- A `joined_on` after the run date is a problem for every command that reads the list.
+- A missing file: `File is missing: data/nope.csv`, exit code 2. The same for a missing issue file in `check` and `send`.
+- A missing column: the file is refused with `Column is missing: email`, exit code 2.
+- An extra column: the file is refused with `No extra column: phone`, exit code 2.
+- All six columns in a different order: accepted.
+
+**My prediction (as typed):**
+
+```
+1. mailroom import data/new-signups.csv --run-date 2026-11-20
+   Accepted: _1___
+   Omar: line _3_, field __email__is missing
+   Lena: line 4__, field _consent is missing___
+   Kofi: line _5_, field _wrong group___
+   Hana: line _6_, field _wrong daet format___
+   Sara: line _7_, field _ wrong format___
+   Tom:  line _8_, field _future date___
+   Exit code: 1__
+
+2. mailroom import data/nope.csv
+   Prints: _no file exist___
+   Exit code: _2_
+
+3. mailroom subscribers (our real list, all 24 rows good)
+   Prints: subscribers 24____
+   Exit code: 0__
+```
