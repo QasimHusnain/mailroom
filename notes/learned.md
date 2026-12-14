@@ -130,6 +130,7 @@ Status:
 | Collect, do not stop at the first (14.6) | `read_list` checks every row and gives back the good subscribers plus a list of problems, each with its line and field, so the owner can fix the whole file in one go | lab 13 | confirmed (prediction.md, Lab step 13 result) |
 | What exit codes 0, 1 and 2 mean here | 0: everything is fine; 1: the file was read but something in it has a problem; 2: the file could not be used at all. One number for the whole run, so the messages say which line | lab 13 | confirmed (prediction.md, Lab step 13 result) |
 | A clear message for a wrong flag value (14.6) | `read_run_date` and `read_since_days` check that a word comes after the flag, then catch Python's `ValueError` and `raise ValueError` again with a sentence that names the flag; `run_with_code` catches it, prints the sentence and gives exit code 2 | fix 5 | used, not confirmed |
+| A comma at the end of a row is one more value | `.split(",")` gives an extra `""` after the last comma, so a row of six values that ends with a comma has 7. `check_rows` compares the count with `len(COLUMNS)` before the model sees the row | fix 7 | confirmed (prediction.md, Fix 7) |
 
 Step 23 parked on branch parked/save-signups (not in the lab).
 

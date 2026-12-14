@@ -1244,3 +1244,20 @@ Ines,Costa,ines.costa@example.com,annual-service,2026-11-07,waitlist form
 **Questions:** What is printed for Maria? What is printed for Ines? What is the exit code?
 
 **My prediction:** Maria is rejected, as it has seven rows, the seventh one an empty row. Maria's row has an extra value. Ines wouldn't print anything, just silently accepted. Exit code for Maria: 1.
+
+## Fix 7: a row with too many values is refused, result
+
+**Actual result:** exit code 1, and this output:
+
+```
+line 2, rejected: Maria Lopez (row: 7 values, expected 6, check for an extra comma)
+accepted: Ines Costa
+```
+
+**Was I right?** Mostly. The agent compared for me.
+
+- Right: Maria is rejected, because the comma at the end makes a seventh, empty value.
+- Right: Ines is accepted, and the exit code is 1.
+- Wrong: I said nothing is printed for Ines. `import` prints one line for every row, accepted or rejected.
+- Words: Maria's line is one row with seven values, not seven rows.
+- The exit code is for the whole run, not for Maria alone.
