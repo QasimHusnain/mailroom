@@ -1040,3 +1040,48 @@ Before running any code, write your guess here. After running it, add what actua
 **Actual result:** with `>`: `accepted: Maria Lopez`. With `>=` (changed for one run, then changed back): `rejected: Maria Lopez (joined_on: date is in the future)`.
 
 **Was I right?** Yes, both, with the right reasons.
+
+## Lab step 13: `raise` and `except FileNotFoundError` demo, prediction before the run
+
+**Demo:**
+
+```python
+from pathlib import Path
+
+
+def check_days(days: int) -> int:
+    if days < 0:
+        raise ValueError("days must be zero or more")
+    return days
+
+
+try:
+    print(check_days(30))
+    print(check_days(-5))
+    print("days checked")
+except ValueError as error:
+    print("refused: " + str(error))
+
+try:
+    text: str = Path("data/nope.csv").read_text(encoding="utf-8")
+    print("file read")
+    print(check_days(-1))
+except FileNotFoundError:
+    print("no file at data/nope.csv")
+
+print(check_days(-1))
+print("the end")
+```
+
+**Questions:** What gets printed, and in what order? Does it finish, or stop with an error, and where? What exit code does it end with?
+
+**My prediction (as typed):**
+
+- `print(check_days(30))`: 30
+- `print(check_days(-5))`: value error
+- `print("days checked")`: value error, except block will run - refused: valueerror
+- in second except block run and give - no file at data/nope.csv
+- `print(check_days(-1))`: value error
+- `print("the end")`: the end
+- last two lines out of the block. second last print calls the check days function and the last line just prints
+- exit code: not answered
