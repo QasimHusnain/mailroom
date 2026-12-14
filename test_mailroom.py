@@ -963,3 +963,27 @@ def test_since_days_with_nothing_after_it_is_one_sentence_and_exit_2() -> None:
 
 def test_next_send_run_date_that_is_not_real_is_one_sentence_and_exit_2() -> None:
     assert run_with_code(["mailroom.py", "next_send", "--run-date", "2026-02-30"], PATH) == CommandResult(text="--run-date: not a real date, use YYYY-MM-DD: 2026-02-30", exit_code=2)
+
+
+# The range of --since-days (rule from the user, 2026-12-14, fix 6):
+# Rule: --since-days allows 0 to 365. 0 means joined on the run date. A number outside that
+# range gives one plain sentence that says what to use, and exit code 2.
+def test_since_days_below_0_is_one_sentence_and_exit_2() -> None:
+    assert run_with_code(["mailroom.py", "subscribers", "--since-days", "-5", "--run-date", "2026-11-20"], PATH) == CommandResult(text="--since-days: must be 0 or more: -5", exit_code=2)
+
+
+def test_since_days_far_above_365_is_one_sentence_and_exit_2() -> None:
+    assert run_with_code(["mailroom.py", "subscribers", "--since-days", "999999", "--run-date", "2026-11-20"], PATH) == CommandResult(text="--since-days: must be 365 or less: 999999", exit_code=2)
+
+
+def test_since_days_366_is_one_sentence_and_exit_2() -> None:
+    assert run_with_code(["mailroom.py", "subscribers", "--since-days", "366", "--run-date", "2026-11-20"], PATH) == CommandResult(text="--since-days: must be 365 or less: 366", exit_code=2)
+
+
+def test_since_days_365_is_allowed() -> None:
+    assert run_with_code(["mailroom.py", "subscribers", "--since-days", "365", "--run-date", "2026-11-20"], PATH) == CommandResult(text="Joined in last 365 days: 24", exit_code=0)
+
+
+# Only Kwame joined on 2026-11-19.
+def test_since_days_0_counts_who_joined_on_the_run_date() -> None:
+    assert run_with_code(["mailroom.py", "subscribers", "--since-days", "0", "--run-date", "2026-11-19"], PATH) == CommandResult(text="Joined in last 0 days: 1", exit_code=0)
