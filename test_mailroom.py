@@ -862,12 +862,12 @@ def test_line_number_counts_blank_lines(tmp_path: Path) -> None:
 
 def test_import_shows_kofis_line_and_field() -> None:
     result: CommandResult = run_with_code(["mailroom.py", "import", "data/new-signups.csv", "--run-date", "2026-11-20"], PATH)
-    assert "rejected: Kofi Mensah (line 5, group: Input should be 'new-boiler-enquiry', 'landlord' or 'annual-service')" in result.text
+    assert "line 5, rejected: Kofi Mensah (group: Input should be 'new-boiler-enquiry', 'landlord' or 'annual-service')" in result.text
 
 
 def test_import_shows_toms_line_and_field() -> None:
     result: CommandResult = run_with_code(["mailroom.py", "import", "data/new-signups.csv", "--run-date", "2026-11-20"], PATH)
-    assert "rejected: Tom Lee (line 8, joined_on: date is in the future)" in result.text
+    assert "line 8, rejected: Tom Lee (joined_on: date is in the future)" in result.text
 
 
 def test_import_with_problems_exits_1() -> None:
@@ -926,9 +926,10 @@ def test_since_days_with_a_bad_row_shows_problem_then_count(tmp_path: Path) -> N
     assert run_with_code(["mailroom.py", "subscribers", "--since-days", "30", "--run-date", "2026-11-20"], bad_list) == CommandResult(text=BLANK_EMAIL + "\nJoined in last 30 days: 7", exit_code=1)
 
 
+# The groups stay in CSV order of the good rows. Without Tom, the first annual-service row comes before the first landlord row.
 def test_groups_with_a_bad_row_shows_problem_then_groups(tmp_path: Path) -> None:
     bad_list: str = write_list_without_toms_email(tmp_path)
-    assert run_with_code(["mailroom.py", "groups", "--run-date", "2026-11-20"], bad_list) == CommandResult(text=BLANK_EMAIL + "\nnew-boiler-enquiry: 8\nlandlord: 7\nannual-service: 8", exit_code=1)
+    assert run_with_code(["mailroom.py", "groups", "--run-date", "2026-11-20"], bad_list) == CommandResult(text=BLANK_EMAIL + "\nnew-boiler-enquiry: 8\nannual-service: 8\nlandlord: 7", exit_code=1)
 
 
 def test_send_with_a_bad_row_shows_only_the_problem(tmp_path: Path) -> None:
