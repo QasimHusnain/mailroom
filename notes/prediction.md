@@ -1159,3 +1159,18 @@ ValueError: days must be zero or more
    Prints: subscribers 24____
    Exit code: 0__
 ```
+
+## Lab step 13: errors as design, result
+
+**Actual result:**
+
+- `import data/new-signups.csv --run-date 2026-11-20`: accepted Maria and Ines; rejected Omar (line 3, email), Lena (line 4, consent), Kofi (line 5, group), Hana (line 6, joined_on), Sara (line 7, email), Tom (line 8, joined_on). Exit code 1.
+- `import data/nope.csv`: `File is missing: data/nope.csv`. Exit code 2.
+- `subscribers`: `Total subscribers: 24`. Exit code 0.
+
+**Was I right?** Mostly. I asked the agent to compare for me.
+
+- Right: all six line numbers, what was wrong with Omar, Lena, Kofi, Hana and Tom, and all three exit codes.
+- Wrong: I said 1 accepted. It is 2, Maria and Ines.
+- Partly: I said Sara's email has the wrong format. It is shaped like a real email address; it is refused because it does not end in one of our three endings.
+- Different words: "no file exist" for `File is missing: data/nope.csv`, and "subscribers 24" for `Total subscribers: 24`.
