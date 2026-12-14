@@ -1085,3 +1085,27 @@ print("the end")
 - `print("the end")`: the end
 - last two lines out of the block. second last print calls the check days function and the last line just prints
 - exit code: not answered
+
+## Lab step 13: `raise` and `except FileNotFoundError` demo, result
+
+**Actual result:** exit code 1, and this output:
+
+```
+30
+refused: days must be zero or more
+no file at data/nope.csv
+Traceback (most recent call last):
+  ...
+    print(check_days(-1))
+  ...
+    raise ValueError("days must be zero or more")
+ValueError: days must be zero or more
+```
+
+**Was I right?** Mostly. I asked the agent to compare for me.
+
+- Right: `30`; the `-5` call raises `ValueError` and the `except` block runs; `no file at data/nope.csv`; the second last line is outside any `try`, so it raises `ValueError`.
+- Partly: I wrote "value error" for `print("days checked")`. That line never runs; the error came from the line above it.
+- Wrong: I said `refused: valueerror`. `str(error)` is the message written in the `raise`, not the name of the error.
+- Wrong: I said `the end` is printed. Nothing catches the last `ValueError`, so the program stops there.
+- Not answered: the exit code. It is 1, because an uncaught error stopped the program.

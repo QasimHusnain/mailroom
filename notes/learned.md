@@ -125,6 +125,8 @@ Status:
 | The model reports every broken field (14.5) | It does not stop at the first problem: a row with a wrong group and a blank consent gets both reasons, joined with `; ` by `import_report` | import test (quiz) | confirmed (prediction.md, Quiz: two problems in one row, Question 2, corrected at Investigate) |
 | Our own rule runs only after the model accepts the row | With a blank email and a future date, only the email is reported: `model_validate` refuses the row, so `check_rows` never compares the date. Fix the email and the next import reports the date | import test (quiz) | used, not confirmed |
 | A test at the edge value | `>` and `>=` differ only when the two dates are equal, so only a test where `joined_on` is the run date can tell them apart; the other 95 tests passed with either one | fix 4 | confirmed (prediction.md, Quiz: `>` and `>=` on the run date, Question 2) |
+| `raise` in ordinary code (14.6) | `raise ValueError("reason")` makes your own function stop on that line with an error; nothing after it in the function runs, and the error travels up to whoever called it until an `except` catches it | lab 13 (learn) | confirmed (prediction.md, Lab step 13 demo, corrected at Investigate) |
+| `except FileNotFoundError` (14.6) | Catches only the error Python raises when a file is not there, so the program can say one plain sentence; any other kind of error still gets through | lab 13 (learn) | confirmed (prediction.md, Lab step 13 demo) |
 
 Step 23 parked on branch parked/save-signups (not in the lab).
 
@@ -148,11 +150,9 @@ Likely concepts for the coming steps. Confirm each one when its step starts.
 
 | Concept | Why it will be needed | Step |
 | ------- | --------------------- | ---- |
-| `FileNotFoundError` | `check issues/nope.txt` would stop with it; Step 8 Modify was skipped, so this is still to try | later |
 | Reading a real traceback from bad data | A hand-typed `2026-02-30` now reaches `date.fromisoformat` through `subscribers --since-days`; Step 6 Modify was skipped, so this is still to try | later |
 | `isinstance()` | Checking a value's data type in an `assert` (not in the book up to 13.11) | later |
 | `mode="after"` in `@field_validator` | The check would get the value after Pydantic converts it; Step 22 Modify was skipped, so this is still to try | later |
-| Raising errors (`raise`) outside a model | `raise ValueError(...)` was used inside `@field_validator` in Step 22; the recipient guard must stop with an error before sending | sender |
 | Reading `.env` values | `ALLOWED_RECIPIENTS` and the API key live in `.env` | sender |
 | Sending through a practice mail server | Resend test addresses or Mailpit (you choose before building) | sender |
 | Real `send` without `--dry-run` | It returns "Sending is not built so use dry-run" for now; Step 9 Modify was skipped, so no change to the `send` code has been tried yet | sender |
