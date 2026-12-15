@@ -1349,3 +1349,11 @@ Finish or error: not answered.
 
 - Line 1: `text` is one long piece of text, not a list, so `text[0]` is its first character, `[`. My answer is what `back[0]` holds.
 - Line 4: JSON has no date type, so `dumps` refuses a `date` and the program stops. Nothing is printed for this line.
+
+## Lab step 14: JSON demo, Modify, prediction before the run
+
+**Change:** the last line becomes `print(json.dumps({"run_date": str(date(2026, 12, 7))}))`.
+
+**Question:** What exactly does this line print?
+
+**My prediction:** `{"run_date": "2026-12-07"}`
