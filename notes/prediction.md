@@ -1404,3 +1404,9 @@ Finish or error: not answered.
 **Question:** Which address does `outbox/plan.json` show right now, and which will it show after the dry run is run again?
 
 **My prediction:** It will show the old address now, and change to the new one after the dry run.
+
+## Fix 10: Bradford address and our own unsubscribe link, result
+
+**Actual result:** before the run, all 24 entries showed `12 heating Lane, Portland, OR 97201`. After the dry run, all 24 show `12 Heating Lane, Bradford` and `https://safeplumbingandheating.example/unsubscribe`. All 143 tests passed and Pyright reported 0 errors.
+
+**Was I right?** Yes, both parts. Changing the code does not change a file the program wrote earlier; the file changes only when the program writes it again.
