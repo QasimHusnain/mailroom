@@ -1357,3 +1357,9 @@ Finish or error: not answered.
 **Question:** What exactly does this line print?
 
 **My prediction:** `{"run_date": "2026-12-07"}`
+
+## Lab step 14: JSON demo, Modify, result
+
+**Actual result:** `{"run_date": "2026-12-07"}`, and the program finished with exit code 0.
+
+**Was I right?** Yes, character for character.
