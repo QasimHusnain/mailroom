@@ -135,6 +135,8 @@ Status:
 | `except` order matters | Python runs the first `except` that matches. `UnicodeDecodeError` is a kind of `ValueError`, so `except UnicodeDecodeError` must come before `except ValueError` in `run_with_code`, or the general one catches it first and prints Python's own message | fix 9 | used, not confirmed |
 | `json.dumps` / `json.loads` (14.7) | JSON is a standard way to write lists and dictionaries as plain text. `dumps` turns data into that text, `loads` turns the text back into data. It holds text, numbers, true/false, null, lists and dictionaries. It has no date type, so a `date` stops with `TypeError` until `str(...)` turns it into text | lab 14 (learn) | confirmed (prediction.md, Lab step 14 JSON demo, explained by the agent at Investigate, and its Modify run) |
 | `Path("outbox").mkdir(exist_ok=True)` | Makes a folder; `exist_ok=True` means do nothing if it is already there. `write_text` makes a file, but not the folder it goes in | lab 14 (learn) | used, not confirmed |
+| JSON from a file is outside data again | `Subscriber` checked the objects in memory, not the file. `plan.json` can be edited or damaged after it is written, so the sender must check every entry when it reads the file | lab 14 (quiz) | confirmed (prediction.md, Quiz: why JSON from a file is checked again, Question 2; Question 1 corrected by the agent) |
+| What `python -m json.tool` checks | Only that the text is proper JSON (quotes, commas, brackets). `ayesha.khan@example` passes it, because it is proper text; a model refuses it as an email. A well-formed address for the wrong person passes both, and only comparing with the subscriber list catches it | lab 14 (quiz) | used, not confirmed |
 
 Step 23 parked on branch parked/save-signups (not in the lab).
 

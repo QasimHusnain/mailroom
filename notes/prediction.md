@@ -1410,3 +1410,19 @@ Finish or error: not answered.
 **Actual result:** before the run, all 24 entries showed `12 heating Lane, Portland, OR 97201`. After the dry run, all 24 show `12 Heating Lane, Bradford` and `https://safeplumbingandheating.example/unsubscribe`. All 143 tests passed and Pyright reported 0 errors.
 
 **Was I right?** Yes, both parts. Changing the code does not change a file the program wrote earlier; the file changes only when the program writes it again.
+
+## Quiz: why JSON from a file is checked again
+
+**Question 1:** Our program wrote `plan.json` from subscribers that `Subscriber` had already checked. Later, the sender will read that file back. Why should it check the entries again?
+
+**My answer:** to ensure that the correct subscribers, with the correct group, are being sent an email.
+
+**Was I right?** Partly. Sending to the correct subscribers is the goal. The reason is that the first check was on the `Subscriber` objects in memory, not on the file: someone could edit or damage `plan.json` before it is read, so it is outside data again. The plan has no group, only `to`, `subject` and `text`, and a model cannot tell that a well-formed address belongs to the wrong person.
+
+**Question 2:** Someone opens `plan.json` and changes one entry's `to` from `ayesha.khan@example.com` to `ayesha.khan@example`. `python -m json.tool` still reads the file with no error. Why doesn't it catch this, and what would?
+
+**My answer:** because the subscribers had already been checked by the model, and now they are in the JSON from which they will be sent, so the changes that happened in the JSON will not be checked again.
+
+**Actual result:** `json.tool` accepted `{"to": "ayesha.khan@example"}` with exit code 0. `Subscriber` refused the same address: `email: value is not a valid email address: The part after the @-sign is not valid. It should have a period.`
+
+**Was I right?** Partly. Yes, the model's check came before the change, so it does not cover it. I did not say why `json.tool` misses it, or what would catch it; the agent told me: `json.tool` checks only that the text is proper JSON, and a model run when the file is read would refuse the address.
