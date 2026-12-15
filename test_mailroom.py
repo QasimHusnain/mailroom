@@ -1018,3 +1018,18 @@ def test_a_row_with_a_stray_comma_has_only_the_count_problem(tmp_path: Path) -> 
 def test_subscribers_reports_a_row_with_an_extra_value(tmp_path: Path) -> None:
     path: str = write_signups(tmp_path, "Maria,Lopez,maria.lopez@example.com,landlord,2026-11-02,waitlist form,surprise\nInes,Costa,ines.costa@example.com,annual-service,2026-11-07,waitlist form\n")
     assert run_with_code(["mailroom.py", "subscribers", "--run-date", "2026-11-20"], path) == CommandResult(text="line 2, row: 7 values, expected 6, check for an extra comma\nTotal subscribers: 1", exit_code=1)
+
+
+# A file saved by Excel (rule from the user, 2026-12-15, fix 8):
+# Rule: a file that starts with the invisible mark (BOM) is read exactly like the same file
+# without it. This holds for subscriber lists and issue files.
+def test_import_reads_a_list_that_starts_with_the_mark(tmp_path: Path) -> None:
+    excel_list: Path = tmp_path / "excel_list.csv"
+    excel_list.write_text("first_name,last_name,email,group,joined_on,consent\nMaria,Lopez,maria.lopez@example.com,landlord,2026-11-02,waitlist form\n", encoding="utf-8-sig")
+    assert run_with_code(["mailroom.py", "import", str(excel_list), "--run-date", "2026-11-20"], PATH) == CommandResult(text="accepted: Maria Lopez", exit_code=0)
+
+
+def test_check_reads_an_issue_that_starts_with_the_mark(tmp_path: Path) -> None:
+    excel_issue: Path = tmp_path / "excel_issue.md"
+    excel_issue.write_text(Path("issues/issue-01.md").read_text(encoding="utf-8"), encoding="utf-8-sig")
+    assert run_with_code(["mailroom.py", "check", str(excel_issue)], PATH) == CommandResult(text="OK", exit_code=0)
