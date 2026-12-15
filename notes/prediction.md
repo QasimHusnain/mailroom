@@ -1305,3 +1305,38 @@ Before this prediction I ran `uv run mailroom check data/new-signups.csv` myself
 **Actual result:** `File cannot be opened: data`. Exit code 2.
 
 **Was I right?** Yes, both the sentence and the exit code.
+
+## Lab step 14: JSON demo, prediction before the run
+
+**Demo:**
+
+```python
+import json
+from datetime import date
+from pathlib import Path
+
+entries: list[dict[str, str]] = [
+    {"to": "tom.becker@example.com", "subject": "Boiler service"},
+    {"to": "priya.nair@example.com", "subject": "Boiler service"},
+]
+text: str = json.dumps(entries)
+Path("demo").mkdir(exist_ok=True)
+Path("demo/list.json").write_text(text, encoding="utf-8")
+
+back: list[dict[str, str]] = json.loads(Path("demo/list.json").read_text(encoding="utf-8"))
+print(text[0])
+print(len(back))
+print(back[1]["to"])
+print(json.dumps({"run_date": date(2026, 12, 7)}))
+```
+
+**Questions:** What does each of the four `print` lines show, in order? Does it finish, or stop with an error? If it stops, where?
+
+**My prediction:**
+
+1. `print(text[0])`: `{"to": "tom.becker@example.com", "subject": "Boiler service"}`
+2. `print(len(back))`: `2`
+3. `print(back[1]["to"])`: `priya.nair@example.com`
+4. `print(json.dumps({"run_date": date(2026, 12, 7)}))`: I am confused about this line, as `dumps` turns the JSON into text. It would be `run_date:2026 -12 - 7`.
+
+Finish or error: not answered.
