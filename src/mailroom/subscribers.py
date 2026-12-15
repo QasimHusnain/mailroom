@@ -68,7 +68,7 @@ def check_columns(columns: list[str]) -> None:
 
 
 def read_rows(path: str) -> list[Row]:
-    text: str = Path(path).read_text(encoding="utf-8")
+    text: str = Path(path).read_text(encoding="utf-8-sig")
     lines: list[str] = text.split("\n")
     columns: list[str] = lines[0].strip().split(",")
     check_columns(columns)
