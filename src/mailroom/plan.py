@@ -6,8 +6,8 @@ from mailroom.issue import Issue
 from mailroom.subscribers import Subscriber
 
 PLAN_FILE: str = "plan.json"
-COMPANY_ADDRESS: str = "12 Leaf Lane, Portland, OR 97201"
-UNSUBSCRIBE_URL: str = "https://kettlebird.example/unsubscribe"
+COMPANY_ADDRESS: str = "12 Heating Lane, Bradford"
+UNSUBSCRIBE_URL: str = "https://safeplumbingandheating.example/unsubscribe"
 
 
 def fill_issue(issue: Issue, subscriber: Subscriber) -> Issue:
