@@ -1289,3 +1289,13 @@ print(len(Path("plain.csv").read_text(encoding="utf-8-sig")))
 
 - At Investigate I fixed the first two myself: reading `excel.csv` with `utf-8` keeps the mark, so it is 6; with `utf-8-sig` the mark is taken off, so it is 5.
 - Last line: 5 was right, but I said `plain.csv` was written with the mark. It was written with `utf-8`, so it has no mark; `utf-8-sig` finds no mark to take off and the text stays 5.
+
+## Fix 9: a file that cannot be read is one plain sentence, prediction before the tests
+
+Before this prediction I ran `uv run mailroom check data/new-signups.csv` myself and saw `Not OK: subject missing`. The agent explained that `check` reads any file as an issue, so the first line without `Subject:` is the first problem it finds, and gave me a new command to predict.
+
+**Command:** `uv run mailroom send data --dry-run`, after the fix. `data` is a folder, not a file.
+
+**Questions:** What exactly gets printed? What is the exit code?
+
+**My prediction:** `File cannot be opened: data`, exit code 2.
