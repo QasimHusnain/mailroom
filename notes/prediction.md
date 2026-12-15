@@ -1396,3 +1396,11 @@ Finish or error: not answered.
 - Question 1: no. `Sending is not built so use dry-run` is printed only when `--dry-run` is missing. Exit code 0 was right for the first command, not for the second.
 - Question 2: yes, 24 entries and Ayesha first. The entry holds only `to`, `subject` and `text`, so her group is not in it.
 - Question 3: yes, the 24 entries are still there.
+
+## Fix 10: Bradford address and our own unsubscribe link, prediction before the run
+
+**Change:** in `plan.py`, `COMPANY_ADDRESS` becomes `12 Heating Lane, Bradford` and `UNSUBSCRIBE_URL` becomes `https://safeplumbingandheating.example/unsubscribe`.
+
+**Question:** Which address does `outbox/plan.json` show right now, and which will it show after the dry run is run again?
+
+**My prediction:** It will show the old address now, and change to the new one after the dry run.
