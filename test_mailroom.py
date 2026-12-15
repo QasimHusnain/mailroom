@@ -1,3 +1,4 @@
+import json
 from datetime import date
 from pathlib import Path
 
@@ -7,7 +8,7 @@ from pydantic import ValidationError
 from mailroom.subscribers import Subscriber, count_subscribers, count_by_group, count_joined_since, next_send, read_list, read_subscribers
 from mailroom.checks import check_issue, check_subject, find_problems
 from mailroom.issue import Issue
-from mailroom.commands import CommandResult, run_command, run_with_code, check_exit_code
+from mailroom.commands import CommandResult, run_command, run_with_code, run_with_outbox, check_exit_code
 
 PATH: str = "data/subscribers.csv"
 
@@ -1066,3 +1067,38 @@ def test_check_folder_is_one_sentence_and_exit_2(tmp_path: Path) -> None:
 
 def test_send_folder_is_one_sentence_and_exit_2(tmp_path: Path) -> None:
     assert run_with_code(["mailroom.py", "send", str(tmp_path), "--dry-run"], PATH) == CommandResult(text="File cannot be opened: " + str(tmp_path), exit_code=2)
+
+
+# Send plan rule (from the user):
+# "send FILE --dry-run" checks the issue first, then writes plan.json in the outbox folder:
+# the run date, and one entry per subscriber with to, subject and the text with every placeholder filled
+# (first name, company address, unsubscribe link). An issue that fails the check writes no plan.
+# Each test uses its own temporary outbox, so it never touches the real one.
+def read_plan_entries(outbox: str) -> list[dict[str, str]]:
+    entries: list[dict[str, str]] = json.loads(Path(outbox + "/plan.json").read_text(encoding="utf-8"))["entries"]
+    return entries
+
+
+def test_send_plan_has_24_entries(tmp_path: Path) -> None:
+    outbox: str = str(tmp_path / "outbox")
+    run_with_outbox(["mailroom.py", "send", "issues/issue-01.md", "--dry-run", "--run-date", "2026-12-07"], PATH, outbox)
+    assert len(read_plan_entries(outbox)) == 24
+
+
+def test_send_plan_first_entry_is_to_ayesha(tmp_path: Path) -> None:
+    outbox: str = str(tmp_path / "outbox")
+    run_with_outbox(["mailroom.py", "send", "issues/issue-01.md", "--dry-run", "--run-date", "2026-12-07"], PATH, outbox)
+    assert read_plan_entries(outbox)[0]["to"] == "ayesha.khan@example.com"
+
+
+def test_send_plan_first_text_says_hi_ayesha(tmp_path: Path) -> None:
+    outbox: str = str(tmp_path / "outbox")
+    run_with_outbox(["mailroom.py", "send", "issues/issue-01.md", "--dry-run", "--run-date", "2026-12-07"], PATH, outbox)
+    assert "Hi Ayesha" in read_plan_entries(outbox)[0]["text"]
+
+
+def test_send_issue_that_fails_the_check_writes_no_plan(tmp_path: Path) -> None:
+    outbox: str = str(tmp_path / "outbox")
+    run_with_outbox(["mailroom.py", "send", "issues/broken_issue.md", "--dry-run", "--run-date", "2026-12-07"], PATH, outbox)
+    with pytest.raises(FileNotFoundError):
+        Path(outbox + "/plan.json").read_text(encoding="utf-8")
