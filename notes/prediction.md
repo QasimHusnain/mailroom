@@ -1261,3 +1261,22 @@ accepted: Ines Costa
 - Wrong: I said nothing is printed for Ines. `import` prints one line for every row, accepted or rejected.
 - Words: Maria's line is one row with seven values, not seven rows.
 - The exit code is for the whole run, not for Maria alone.
+
+## Fix 8: `utf-8-sig` demo, prediction before the run
+
+**Demo:**
+
+```python
+from pathlib import Path
+
+Path("excel.csv").write_text("email", encoding="utf-8-sig")
+Path("plain.csv").write_text("email", encoding="utf-8")
+
+print(len(Path("excel.csv").read_text(encoding="utf-8")))
+print(len(Path("excel.csv").read_text(encoding="utf-8-sig")))
+print(len(Path("plain.csv").read_text(encoding="utf-8-sig")))
+```
+
+**Questions:** What three numbers are printed, in order? Does it finish, or stop with an error? If it stops, where?
+
+**My prediction:** 5, 6, 5. I am unsure about the last line: would it count the mark, when the file was written without it? I think it stays 5. Finish or error: not answered.
