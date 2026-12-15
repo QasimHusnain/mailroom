@@ -7,6 +7,8 @@ from mailroom.issue import Issue, read_issue
 from mailroom.subscribers import PATH, ListResult, Problem, RowResult, count_groups, count_joined, next_send, read_list
 
 MAX_SINCE_DAYS: int = 365
+CANNOT_OPEN: str = "File cannot be opened: "
+NOT_UTF_8: str = "File is not UTF-8 text, save it again as UTF-8: "
 
 
 @dataclass(frozen=True)
@@ -85,6 +87,12 @@ def check_issue_file(path: str) -> CommandResult:
         issue: Issue = read_issue(path)
     except FileNotFoundError:
         return CommandResult(text="File is missing: " + path, exit_code=2)
+    except PermissionError:
+        return CommandResult(text=CANNOT_OPEN + path, exit_code=2)
+    except IsADirectoryError:
+        return CommandResult(text=CANNOT_OPEN + path, exit_code=2)
+    except UnicodeDecodeError:
+        return CommandResult(text=NOT_UTF_8 + path, exit_code=2)
     text: str = check_issue(issue)
     if text == "OK":
         problems: list[str] = find_problems(issue)
@@ -147,6 +155,12 @@ def run_with_code(args: list[str], list_path: str) -> CommandResult:
         result: ListResult = read_list(path, run_date)
     except FileNotFoundError:
         return CommandResult(text="File is missing: " + path, exit_code=2)
+    except PermissionError:
+        return CommandResult(text=CANNOT_OPEN + path, exit_code=2)
+    except IsADirectoryError:
+        return CommandResult(text=CANNOT_OPEN + path, exit_code=2)
+    except UnicodeDecodeError:
+        return CommandResult(text=NOT_UTF_8 + path, exit_code=2)
     except ValueError as error:
         return CommandResult(text=str(error), exit_code=2)
 

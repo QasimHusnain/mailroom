@@ -132,6 +132,7 @@ Status:
 | A clear message for a wrong flag value (14.6) | `read_run_date` and `read_since_days` check that a word comes after the flag, then catch Python's `ValueError` and `raise ValueError` again with a sentence that names the flag; `run_with_code` catches it, prints the sentence and gives exit code 2 | fix 5 | used, not confirmed |
 | A comma at the end of a row is one more value | `.split(",")` gives an extra `""` after the last comma, so a row of six values that ends with a comma has 7. `check_rows` compares the count with `len(COLUMNS)` before the model sees the row | fix 7 | confirmed (prediction.md, Fix 7) |
 | `encoding="utf-8-sig"` | Excel's "CSV UTF-8" puts one invisible character (the BOM, three bytes `EF BB BF`) at the start of the file. Reading with `utf-8` keeps it as the first character; `utf-8-sig` takes it off, and leaves a file without it unchanged. Writing with `utf-8-sig` adds it | fix 8 (learn) | confirmed (prediction.md, Fix 8 `utf-8-sig` demo, corrected at Investigate) |
+| `except` order matters | Python runs the first `except` that matches. `UnicodeDecodeError` is a kind of `ValueError`, so `except UnicodeDecodeError` must come before `except ValueError` in `run_with_code`, or the general one catches it first and prints Python's own message | fix 9 | used, not confirmed |
 
 Step 23 parked on branch parked/save-signups (not in the lab).
 
