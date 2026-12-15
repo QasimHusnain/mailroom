@@ -1033,3 +1033,36 @@ def test_check_reads_an_issue_that_starts_with_the_mark(tmp_path: Path) -> None:
     excel_issue: Path = tmp_path / "excel_issue.md"
     excel_issue.write_text(Path("issues/issue-01.md").read_text(encoding="utf-8"), encoding="utf-8-sig")
     assert run_with_code(["mailroom.py", "check", str(excel_issue)], PATH) == CommandResult(text="OK", exit_code=0)
+
+
+# A file that cannot be read (rule from the user, 2026-12-15, fix 9):
+# Rule: a list or issue file that is not UTF-8 gives "File is not UTF-8 text, save it again
+# as UTF-8: PATH". A path that cannot be opened (a folder, no right to read it, or a file
+# another program has locked) gives "File cannot be opened: PATH". Both end with exit code 2.
+# "cp1252" is what Excel uses for a plain "CSV" on Windows; its é is not valid UTF-8.
+def test_import_list_that_is_not_utf_8_is_one_sentence_and_exit_2(tmp_path: Path) -> None:
+    old_list: Path = tmp_path / "old_list.csv"
+    old_list.write_text("first_name,last_name,email,group,joined_on,consent\nZoé,Lopez,zoe.lopez@example.com,landlord,2026-11-02,waitlist form\n", encoding="cp1252")
+    assert run_with_code(["mailroom.py", "import", str(old_list)], PATH) == CommandResult(text="File is not UTF-8 text, save it again as UTF-8: " + str(old_list), exit_code=2)
+
+
+def test_check_issue_that_is_not_utf_8_is_one_sentence_and_exit_2(tmp_path: Path) -> None:
+    old_issue: Path = tmp_path / "old_issue.md"
+    old_issue.write_text("Subject: Café news\n", encoding="cp1252")
+    assert run_with_code(["mailroom.py", "check", str(old_issue)], PATH) == CommandResult(text="File is not UTF-8 text, save it again as UTF-8: " + str(old_issue), exit_code=2)
+
+
+def test_import_folder_is_one_sentence_and_exit_2(tmp_path: Path) -> None:
+    assert run_with_code(["mailroom.py", "import", str(tmp_path)], PATH) == CommandResult(text="File cannot be opened: " + str(tmp_path), exit_code=2)
+
+
+def test_subscribers_with_a_folder_as_the_list_is_one_sentence_and_exit_2(tmp_path: Path) -> None:
+    assert run_with_code(["mailroom.py", "subscribers"], str(tmp_path)) == CommandResult(text="File cannot be opened: " + str(tmp_path), exit_code=2)
+
+
+def test_check_folder_is_one_sentence_and_exit_2(tmp_path: Path) -> None:
+    assert run_with_code(["mailroom.py", "check", str(tmp_path)], PATH) == CommandResult(text="File cannot be opened: " + str(tmp_path), exit_code=2)
+
+
+def test_send_folder_is_one_sentence_and_exit_2(tmp_path: Path) -> None:
+    assert run_with_code(["mailroom.py", "send", str(tmp_path), "--dry-run"], PATH) == CommandResult(text="File cannot be opened: " + str(tmp_path), exit_code=2)
