@@ -1280,3 +1280,12 @@ print(len(Path("plain.csv").read_text(encoding="utf-8-sig")))
 **Questions:** What three numbers are printed, in order? Does it finish, or stop with an error? If it stops, where?
 
 **My prediction:** 5, 6, 5. I am unsure about the last line: would it count the mark, when the file was written without it? I think it stays 5. Finish or error: not answered.
+
+## Fix 8: `utf-8-sig` demo, result
+
+**Actual result:** `6`, `5`, `5`, and it finished with exit code 0.
+
+**Was I right?** Partly. The last number was right; the first two were the wrong way round.
+
+- At Investigate I fixed the first two myself: reading `excel.csv` with `utf-8` keeps the mark, so it is 6; with `utf-8-sig` the mark is taken off, so it is 5.
+- Last line: 5 was right, but I said `plain.csv` was written with the mark. It was written with `utf-8`, so it has no mark; `utf-8-sig` finds no mark to take off and the text stays 5.
