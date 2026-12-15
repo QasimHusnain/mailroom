@@ -1340,3 +1340,12 @@ print(json.dumps({"run_date": date(2026, 12, 7)}))
 4. `print(json.dumps({"run_date": date(2026, 12, 7)}))`: I am confused about this line, as `dumps` turns the JSON into text. It would be `run_date:2026 -12 - 7`.
 
 Finish or error: not answered.
+
+## Lab step 14: JSON demo, result
+
+**Actual result:** `[`, `2`, `priya.nair@example.com`, then it stopped on line 17 with `TypeError: Object of type date is not JSON serializable`. Exit code 1.
+
+**Was I right?** Lines 2 and 3 yes, lines 1 and 4 no. I asked the agent to compare my guess with the output, so the agent explained the differences:
+
+- Line 1: `text` is one long piece of text, not a list, so `text[0]` is its first character, `[`. My answer is what `back[0]` holds.
+- Line 4: JSON has no date type, so `dumps` refuses a `date` and the program stops. Nothing is printed for this line.
