@@ -1382,3 +1382,17 @@ Finish or error: not answered.
 1. `Sending is not built so use dry-run`, exit code 0. I gave one answer, not one per command.
 2. All the subscribers, 24. The first is to Ayesha Khan, `ayesha.khan@example.com`, new-boiler-enquiry. Start of the `text`: not answered.
 3. In the outbox there will be 24 entries.
+
+## Lab step 14: `send` writes `outbox/plan.json`, result
+
+**Actual result:**
+
+1. The first command printed `Would send to 24 subscribers on 2027-01-04`, exit code 0. The second printed `no first_name` and `link not https`, one per line, exit code 1.
+2. `outbox/plan.json` has 24 entries. The first is to `ayesha.khan@example.com`, and its `text` starts with a blank line, then `Hi Ayesha,`.
+3. After the second command the `outbox` folder still holds one file, `plan.json`, with the same 24 entries from the first command. The broken issue did not write or change it.
+
+**Was I right?** Partly.
+
+- Question 1: no. `Sending is not built so use dry-run` is printed only when `--dry-run` is missing. Exit code 0 was right for the first command, not for the second.
+- Question 2: yes, 24 entries and Ayesha first. The entry holds only `to`, `subject` and `text`, so her group is not in it.
+- Question 3: yes, the 24 entries are still there.
