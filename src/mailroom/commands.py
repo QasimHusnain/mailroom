@@ -4,9 +4,11 @@ from datetime import date
 
 from mailroom.checks import check_issue, find_problems
 from mailroom.issue import Issue, read_issue
+from mailroom.plan import PLAN_FILE, write_plan
 from mailroom.subscribers import PATH, ListResult, Problem, RowResult, count_groups, count_joined, next_send, read_list
 
 MAX_SINCE_DAYS: int = 365
+OUTBOX: str = "outbox"
 CANNOT_OPEN: str = "File cannot be opened: "
 NOT_UTF_8: str = "File is not UTF-8 text, save it again as UTF-8: "
 
@@ -117,7 +119,8 @@ def list_text(word: str, result: ListResult, run_date: date, days: int | None) -
     return "Total subscribers: " + str(len(result.subscribers))
 
 
-def run_with_code(args: list[str], list_path: str) -> CommandResult:
+# outbox is the folder for the send plan; None means write no plan file.
+def run_with_outbox(args: list[str], list_path: str, outbox: str | None) -> CommandResult:
     if len(args) < 2:
         return CommandResult(text="", exit_code=0)
     word: str = args[1]
@@ -174,7 +177,18 @@ def run_with_code(args: list[str], list_path: str) -> CommandResult:
         lines.append(problem_text(problem))
     if word != "send" or exit_code == 0:
         lines.append(list_text(word, result, run_date, days))
+    if word == "send" and exit_code == 0 and outbox is not None:
+        try:
+            write_plan(read_issue(args[2]), result.subscribers, run_date, outbox)
+        except PermissionError:
+            return CommandResult(text=CANNOT_OPEN + outbox + "/" + PLAN_FILE, exit_code=2)
+        except FileExistsError:
+            return CommandResult(text="Not a folder: " + outbox, exit_code=2)
     return CommandResult(text=problems_report(lines), exit_code=exit_code)
+
+
+def run_with_code(args: list[str], list_path: str) -> CommandResult:
+    return run_with_outbox(args, list_path, None)
 
 
 def run_command(args: list[str]) -> str:
@@ -182,7 +196,7 @@ def run_command(args: list[str]) -> str:
 
 
 def main() -> None:
-    result: CommandResult = run_with_code(sys.argv, PATH)
+    result: CommandResult = run_with_outbox(sys.argv, PATH, OUTBOX)
     if result.text != "":
         print(result.text)
     sys.exit(result.exit_code)

@@ -24,7 +24,8 @@ It is a package in `src/mailroom/`, run with `uv run mailroom <command>`:
 - `subscribers.py`: the subscriber list and dates (`Subscriber`, the Pydantic model; `Row`, `Problem`, `RowResult`, `ListResult`; `check_columns`, `read_rows`, `read_subscribers`, `check_rows`, `read_list`, `count_subscribers`, `count_groups`, `count_by_group`, `count_joined`, `count_joined_since`, `next_send`).
 - `issue.py`: an issue and reading an issue file (`Issue` with `subject`, `preview`, `body`, `links`, `personalize`; `read_issue`).
 - `checks.py`: checking an issue (`check_issue`, `check_subject`, `find_problems`).
-- `commands.py`: the command line (`CommandResult`, the text and exit code of one command; `run_with_code`, `run_command`, `check_issue_file`, `import_report`, `check_exit_code`, `main`).
+- `plan.py`: the send plan (`fill_issue`, `plan_entry`, `write_plan`): writes `outbox/plan.json`, which is never committed.
+- `commands.py`: the command line (`CommandResult`, the text and exit code of one command; `run_with_outbox`, `run_with_code`, `run_command`, `check_issue_file`, `import_report`, `check_exit_code`, `main`).
 
 ## 3. Hard rules (never break these)
 
@@ -37,7 +38,7 @@ It is a package in `src/mailroom/`, run with `uv run mailroom <command>`:
 - **Python 3.13**, pinned with uv (`.python-version`).
 - **One module per job.** New code goes in the module whose job it is (see section 2). A new job gets its own module; never put two jobs in one module.
 - **Pass objects, not raw data.** Pass `Subscriber` and `Issue` objects around, never raw rows or raw text. A CSV row becomes a `Subscriber` only through `Subscriber.model_validate(row)`, inside `subscribers.py` (`read_subscribers`, `check_rows`); issue text becomes an `Issue` only through `Issue(text)` / `read_issue` (`issue.py`). Any function that works on a subscriber or an issue takes these objects, not text.
-- **Data from outside goes through the model before any code uses it.** Every row from a file, form or API is checked by its Pydantic model (a subscriber row by `Subscriber`, in `subscribers.py`) where it enters the program. Code uses only the object the model hands back, never the unchecked row. A refused row is reported with its reason, never fixed or dropped silently.
+- **Data from outside goes through the model before any code uses it.** Every row from a file, form or API is checked by its Pydantic model (a subscriber row by `Subscriber`, in `subscribers.py`) where it enters the program. Code uses only the object the model hands back, never the unchecked row. A refused row is reported with its reason, never fixed or dropped silently. JSON read from a file is outside data, so it goes through a model too.
 - **The model checks the shape of one record.** Our own rules, written after the model, check meaning that needs other data, such as the run date.
 - **Report every problem with its row.** Reading the subscriber list (`read_list`) checks every row and gives back the good subscribers plus every problem, each with its line number in the file (the header is line 1) and its field. Never stop at the first bad row. A command that finds problems prints all of them and ends with exit code 1.
 - **No traceback for a user's mistake.** A missing file, a file that cannot be opened or is not UTF-8, a missing column, an extra column, or a wrong or missing value after a flag gives one plain sentence and exit code 2. Every `except` names the error it expects and reports it; never a bare `except:`, and never one that hides an error.

@@ -14,5 +14,8 @@ wheels/
 .env.*
 !.env.example
 
+# Send plans written by the send command
+outbox/
+
 # Local Claude Code settings
 .claude/settings.local.json

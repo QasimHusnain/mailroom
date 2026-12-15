@@ -133,6 +133,8 @@ Status:
 | A comma at the end of a row is one more value | `.split(",")` gives an extra `""` after the last comma, so a row of six values that ends with a comma has 7. `check_rows` compares the count with `len(COLUMNS)` before the model sees the row | fix 7 | confirmed (prediction.md, Fix 7) |
 | `encoding="utf-8-sig"` | Excel's "CSV UTF-8" puts one invisible character (the BOM, three bytes `EF BB BF`) at the start of the file. Reading with `utf-8` keeps it as the first character; `utf-8-sig` takes it off, and leaves a file without it unchanged. Writing with `utf-8-sig` adds it | fix 8 (learn) | confirmed (prediction.md, Fix 8 `utf-8-sig` demo, corrected at Investigate) |
 | `except` order matters | Python runs the first `except` that matches. `UnicodeDecodeError` is a kind of `ValueError`, so `except UnicodeDecodeError` must come before `except ValueError` in `run_with_code`, or the general one catches it first and prints Python's own message | fix 9 | used, not confirmed |
+| `json.dumps` / `json.loads` (14.7) | JSON is a standard way to write lists and dictionaries as plain text. `dumps` turns data into that text, `loads` turns the text back into data. It holds text, numbers, true/false, null, lists and dictionaries. It has no date type, so a `date` stops with `TypeError` until `str(...)` turns it into text | lab 14 (learn) | confirmed (prediction.md, Lab step 14 JSON demo, explained by the agent at Investigate, and its Modify run) |
+| `Path("outbox").mkdir(exist_ok=True)` | Makes a folder; `exist_ok=True` means do nothing if it is already there. `write_text` makes a file, but not the folder it goes in | lab 14 (learn) | used, not confirmed |
 
 Step 23 parked on branch parked/save-signups (not in the lab).
 
