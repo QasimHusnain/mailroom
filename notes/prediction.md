@@ -1299,3 +1299,9 @@ Before this prediction I ran `uv run mailroom check data/new-signups.csv` myself
 **Questions:** What exactly gets printed? What is the exit code?
 
 **My prediction:** `File cannot be opened: data`, exit code 2.
+
+## Fix 9: a file that cannot be read is one plain sentence, result
+
+**Actual result:** `File cannot be opened: data`. Exit code 2.
+
+**Was I right?** Yes, both the sentence and the exit code.
