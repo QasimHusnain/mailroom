@@ -1363,3 +1363,22 @@ Finish or error: not answered.
 **Actual result:** `{"run_date": "2026-12-07"}`, and the program finished with exit code 0.
 
 **Was I right?** Yes, character for character.
+
+## Lab step 14: `send` writes `outbox/plan.json`, prediction before the tests
+
+**Commands, in this order, after the code is written:**
+
+1. `uv run mailroom send issues/issue-01.md --dry-run --run-date 2026-12-07`
+2. `uv run mailroom send issues/broken_issue.md --dry-run --run-date 2026-12-07`
+
+**Questions:**
+
+1. What does each command print, and what is its exit code?
+2. After the first command, how many entries are in `outbox/plan.json`, and what are the first entry's `to` and the start of its `text`?
+3. After the second command, what is in the `outbox` folder?
+
+**My prediction:**
+
+1. `Sending is not built so use dry-run`, exit code 0. I gave one answer, not one per command.
+2. All the subscribers, 24. The first is to Ayesha Khan, `ayesha.khan@example.com`, new-boiler-enquiry. Start of the `text`: not answered.
+3. In the outbox there will be 24 entries.
