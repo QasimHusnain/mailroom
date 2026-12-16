@@ -1213,6 +1213,8 @@ def test_send_one_list_with_a_bad_row_sends_nothing(tmp_path: Path) -> None:
 
 # When a send fails (rule from the user, 2026-12-16, lab step 16):
 # Rule: when the server answers 422, send-one prints the server's own message, exit code 1.
+# Rule: when the server answers a send with 401, send-one says the server refused the key, shows
+# the server's own message and says to check RESEND_API_KEY, exit code 1.
 # Rule: when the server answers 404, send-one says the email id is unknown, exit code 1.
 # Rule: when there is no connection, send-one says the practice server is not running and how to
 # start it, exit code 2.
@@ -1228,6 +1230,10 @@ class FailingServer:
     def missing_subject(self, request: httpx.Request) -> httpx.Response:
         self.requests.append(request.method)
         return httpx.Response(422, json={"statusCode": 422, "name": "validation_error", "message": "Missing required field: subject"})
+
+    def invalid_key(self, request: httpx.Request) -> httpx.Response:
+        self.requests.append(request.method)
+        return httpx.Response(401, json={"statusCode": 401, "name": "validation_error", "message": "API key is invalid"})
 
     # Accepts the email, then does not know its id.
     def unknown_id(self, request: httpx.Request) -> httpx.Response:
@@ -1249,6 +1255,17 @@ def test_send_one_422_shows_the_servers_message() -> None:
 def test_send_one_422_is_sent_once() -> None:
     server: FailingServer = FailingServer()
     run_send_one(send_one_args("issues/issue-01.md", "delivered@resend.dev"), PATH, LOCAL_URL, "re_practice", httpx.Client(transport=httpx.MockTransport(server.missing_subject)))
+    assert server.requests == ["POST"]
+
+
+def test_send_one_401_says_to_check_the_key() -> None:
+    server: FailingServer = FailingServer()
+    assert run_send_one(send_one_args("issues/issue-01.md", "delivered@resend.dev"), PATH, LOCAL_URL, "re_practice", httpx.Client(transport=httpx.MockTransport(server.invalid_key))) == CommandResult(text="Server refused the key: API key is invalid. Check RESEND_API_KEY", exit_code=1)
+
+
+def test_send_one_401_is_sent_once() -> None:
+    server: FailingServer = FailingServer()
+    run_send_one(send_one_args("issues/issue-01.md", "delivered@resend.dev"), PATH, LOCAL_URL, "re_practice", httpx.Client(transport=httpx.MockTransport(server.invalid_key)))
     assert server.requests == ["POST"]
 
 
