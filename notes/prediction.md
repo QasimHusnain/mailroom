@@ -1619,3 +1619,14 @@ I skipped Modify. I asked the agent for questions and a recommended answer to ea
 
 1. Server off: `Practice server is not running. Start it with: npx emulate@0.12.3 start --service resend`, exit code 2. Server on: the command runs successfully, exit code 0.
 2. It holds one email.
+
+## Lab step 16: `send-one`, result of the real run
+
+**Actual result:**
+
+1. Server off: `Practice server is not running. Start it with: npx emulate@0.12.3 start --service resend`, exit code 2.
+2. Server on: `200`, `68999b6f-9c6b-4a1f-bbb3-bbc821dd7d43`, `email.delivered`, one per line, exit code 0.
+
+The practice server held 0 emails before the second run and 1 after it.
+
+**Was I right?** Yes, on all of it: the message and both exit codes, and one email.
