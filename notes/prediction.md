@@ -1580,3 +1580,15 @@ I gave no separate answer labelled run 3.
 ## Lab step 16: run 3, prediction made clear before the run
 
 "Not connected to the server, exit code 2" was my guess for run 3, `send-one` with the server stopped. It was not for `print(second.text)`, so I gave no guess for the body of run 2. I said this after seeing runs 1 and 2, and before run 3.
+
+## Lab step 16: what the server sends on a failure, result
+
+**Actual result:**
+
+1. `POST /emails` with no `subject`: `422`, `{"statusCode":422,"name":"validation_error","message":"Missing required field: subject"}`
+2. `GET /emails/does-not-exist`: `404`, `{"statusCode":404,"name":"not_found","message":"Email not found"}`
+3. `send-one` with the server stopped: a traceback ending in `httpx.ConnectError: [WinError 10061] No connection could be made because the target machine actively refused it`, exit code 1.
+
+Runs 1 and 2 were one script, which finished with exit code 0.
+
+**Was I right?** Partly. At Investigate I said: 404 matched, 422 and exit code 1 differed. I had guessed 200 for the missing subject, and exit code 2 for the stopped server.
