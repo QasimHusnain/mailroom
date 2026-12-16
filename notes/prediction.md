@@ -1636,3 +1636,11 @@ The practice server held 0 emails before the second run and 1 after it.
 I asked what Mailroom would do with a 401 from the real service. It never gets one, because `send_email` refuses any server that is not `localhost` before a request is made. If a 401 did arrive, it would print Pydantic's own error text, because nothing handles a 401 yet. Resend's documentation lists `API key is invalid` as a 401 when sending.
 
 I chose the agent's recommended message: when the server answers a send with 401, print `Server refused the key: `, the server's own message, then `. Check RESEND_API_KEY`. Exit code 1 and sent once, from my earlier rules.
+
+## Lab step 16: the 401 tests, prediction before the code
+
+**Command:** `uv run pytest`, with two new tests added (`test_send_one_401_says_to_check_the_key` and `test_send_one_401_is_sent_once`) and `sender.py` unchanged. Before them there are 164 tests, all passing.
+
+**Question:** How many pass, how many fail, and which ones?
+
+**My prediction:** 164 pass and 2 fail, because the tests are written but there is no code for them to test yet. I also asked what the two tests are for: I think the first checks the key and the second sends the email.
