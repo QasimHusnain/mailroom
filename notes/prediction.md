@@ -1668,3 +1668,13 @@ Asked after testing the failures on the practice server, with no project files c
 **My answer:** No, it is still not worth trying, as the server is not running and the exit code will be 2. If the real server is out of service for a moment, a retry may send 2 emails, so it is worth doing carefully.
 
 **Was I right?** Partly. An immediate retry does fail again with exit code 2. Corrected by the agent: when the connection is refused, nothing was sent, so a later retry cannot send twice, and it can work if the server is back. The risk of 2 emails belongs to a different failure: the server was reached, but its reply never came back.
+
+## Quiz: what `sent` and `back` hold
+
+Asked after I had thought that `sent` was the sending itself, and that `GET` was the server's reply.
+
+**Question:** When the server refuses an email with a 422, which variable holds that 422, `sent` or `back`, and what is in the other one at that moment?
+
+**My answer:** `sent` holds the reply from the server: 422, `Server refused the email: Missing required field: subject`, or anything else the Pydantic model makes sure the issue has. `back` holds something only when the email was sent successfully: status code 200 and `email.delivered`.
+
+**Was I right?** Yes on the main point: `sent` holds the 422, and `back` is only filled after a successful `POST`. Corrected by the agent: `sent` holds the server's own words, `Missing required field: subject`, and Mailroom adds `Server refused the email: ` in front. The server decides that a subject is required, not our Pydantic model; `ErrorReply` only checks that the reply has a `message`. At that moment `back` does not exist yet, because `raise` stops `send_email` before that line. `back` can also hold a 404.
