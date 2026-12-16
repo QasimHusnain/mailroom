@@ -24,6 +24,11 @@ class StoredEmail(BaseModel, frozen=True):
     last_event: str
 
 
+# The server's reply when it refuses a request.
+class ErrorReply(BaseModel, frozen=True):
+    message: str
+
+
 @dataclass(frozen=True)
 class SendResult:
     status_code: int
@@ -49,6 +54,7 @@ def check_recipient(email: str) -> Recipient:
 
 
 # issue is already filled in for this recipient. Both guards run before any request is made.
+# A 422 or a 404 raises ValueError. Each request is made once, never again after a failure.
 def send_email(issue: Issue, to: str, url: str, key: str, client: httpx.Client) -> SendResult:
     check_server(url)
     recipient: Recipient = check_recipient(to)
@@ -57,7 +63,11 @@ def send_email(issue: Issue, to: str, url: str, key: str, client: httpx.Client) 
     headers: dict[str, str] = {"Authorization": "Bearer " + key}
     email: dict[str, str] = {"from": FROM_EMAIL, "to": recipient.email, "subject": issue.subject, "text": issue.body}
     sent: httpx.Response = client.post(url + "/emails", headers=headers, json=email)
+    if sent.status_code == 422:
+        raise ValueError("Server refused the email: " + ErrorReply.model_validate(sent.json()).message)
     email_id: str = SentEmail.model_validate(sent.json()).id
     back: httpx.Response = client.get(url + "/emails/" + email_id, headers=headers)
+    if back.status_code == 404:
+        raise ValueError("Unknown email id: " + email_id)
     stored: StoredEmail = StoredEmail.model_validate(back.json())
     return SendResult(status_code=sent.status_code, email_id=email_id, last_event=stored.last_event)

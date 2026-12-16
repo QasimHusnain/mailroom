@@ -15,6 +15,7 @@ MAX_SINCE_DAYS: int = 365
 OUTBOX: str = "outbox"
 CANNOT_OPEN: str = "File cannot be opened: "
 NOT_UTF_8: str = "File is not UTF-8 text, save it again as UTF-8: "
+NOT_RUNNING: str = "Practice server is not running. Start it with: npx emulate@0.12.3 start --service resend"
 
 
 @dataclass(frozen=True)
@@ -240,7 +241,12 @@ def run_send_one(args: list[str], list_path: str, url: str, key: str, client: ht
             lines.append(problem_text(problem))
         return CommandResult(text=problems_report(lines), exit_code=1)
     filled: Issue = fill_issue(read_issue(args[2]), find_first_name(result.subscribers, to))
-    sent: SendResult = send_email(filled, to, url, key, client)
+    try:
+        sent: SendResult = send_email(filled, to, url, key, client)
+    except httpx.ConnectError:
+        return CommandResult(text=NOT_RUNNING, exit_code=2)
+    except ValueError as error:
+        return CommandResult(text=str(error), exit_code=1)
     return CommandResult(text=str(sent.status_code) + "\n" + sent.email_id + "\n" + sent.last_event, exit_code=0)
 
 
