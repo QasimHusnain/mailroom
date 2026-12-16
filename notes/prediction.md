@@ -1426,3 +1426,44 @@ Finish or error: not answered.
 **Actual result:** `json.tool` accepted `{"to": "ayesha.khan@example"}` with exit code 0. `Subscriber` refused the same address: `email: value is not a valid email address: The part after the @-sign is not valid. It should have a period.`
 
 **Was I right?** Partly. Yes, the model's check came before the change, so it does not cover it. I did not say why `json.tool` misses it, or what would catch it; the agent told me: `json.tool` checks only that the text is proper JSON, and a model run when the file is read would refuse the address.
+
+## Lab step 15: `httpx` demo, prediction before the run
+
+**Demo:** `DEMO_KEY` is not set, and the real practice server is running with no emails in it.
+
+```python
+import os
+
+import httpx
+
+
+def pretend_server(request: httpx.Request) -> httpx.Response:
+    if request.method == "POST":
+        return httpx.Response(200, json={"id": "abc"})
+    return httpx.Response(404, json={"message": "not found"})
+
+
+key: str = os.environ.get("DEMO_KEY", "re_practice")
+headers: dict[str, str] = {"Authorization": "Bearer " + key}
+client: httpx.Client = httpx.Client(transport=httpx.MockTransport(pretend_server))
+
+sent: httpx.Response = client.post("http://localhost:4000/emails", headers=headers, json={"to": "delivered@resend.dev"})
+print(sent.status_code)
+print(sent.json()["id"])
+
+back: httpx.Response = client.get("http://localhost:4000/emails/abc", headers=headers)
+print(back.status_code)
+print(headers["Authorization"])
+```
+
+**Questions:**
+
+1. What does each of the four `print` lines show, in order?
+2. Does it finish, or stop with an error? If it stops, where?
+3. How many emails does the real practice server hold afterwards?
+
+**My prediction:**
+
+1. `200`, `abc`, `200`, `Bearer re_practice`
+2. Not answered.
+3. Not answered.
