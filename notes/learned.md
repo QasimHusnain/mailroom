@@ -144,6 +144,7 @@ Status:
 | `httpx.MockTransport` | Hands each request to your own function instead of a real server, so a test needs no server | lab 15 (learn) | used, not confirmed |
 | `httpx.URL(url).host` | Cuts a web address into its parts; `.host` is only the server's name. `http://localhost.example.com:4000` starts with `http://localhost`, but its host is `localhost.example.com`, so comparing the host refuses it and `.startswith` would not | lab 15 | used, not confirmed |
 | A guard runs before the request | `send_email` checks the server and the recipient first, so a refused send never reaches any server and the key is never used | lab 15 | confirmed (prediction.md, Lab step 15 `send-one` real run, corrected at Investigate) |
+| Where the key comes from, and why | `run_main` asks the environment for `RESEND_API_KEY` first and uses `DEFAULT_KEY` (`re_practice`) only if it is not set. A real key stays out of the code because this repo is public and git history keeps it even after it is deleted; the fallback can be in the code because it is fake | lab 15 (quiz) | confirmed (prediction.md, Quiz: where the key comes from, and why) |
 
 Step 23 parked on branch parked/save-signups (not in the lab).
 

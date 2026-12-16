@@ -1535,3 +1535,21 @@ The practice server held 1 email after all three, and its greeting is `Hi Dear C
 - First command: yes, delivered, exit code 0.
 - Second command: exit code 1 was right, but there is no `ValueError`, as I said at Investigate. The check gives back a list of problems and the command prints them.
 - Third command: refused, but not because of the key. As I said at Investigate, it was refused because the address is not localhost. That guard runs before any request, so the key was never used.
+
+## Quiz: where the key comes from, and why
+
+Asked after three sending tests, with no project files changed: the email to `delivered@resend.dev` was in the practice server's list, and a gmail recipient and the server `https://api.resend.com` were each refused with exit code 2 and 0 network attempts.
+
+**Question 1:** When you run `send-one`, where does the program get the key from? Name the place it looks first, and what it uses if nothing is there.
+
+**My answer:** It takes it from the environment. I also gave three lines from `sender.py`: `DEFAULT_URL`, `DEFAULT_KEY` and `FROM_EMAIL`.
+
+**Was I right?** Yes: the environment first, then `DEFAULT_KEY`, which is `re_practice`. The agent added that only `DEFAULT_KEY` is about the key: `DEFAULT_URL` is the fallback for the server address, and `FROM_EMAIL` is the sender's address, fixed in the code.
+
+**Question 2:** Why does the program read the key from the environment, instead of having a real key written in the code?
+
+**My answer:** Keys are always written in the environment to keep them safe and out of reach of others. The program looks in the environment first, and when the key is not found there it uses the key written in `sender.py`.
+
+**Was I right?** Yes. The agent added two things: this repo is public and git history keeps a key even after it is deleted, and the fallback is safe in the code only because `re_practice` is a fake key.
+
+**Then I asked** which line looks in the environment first. It is in `run_main`, in `commands.py`: `key: str = os.environ.get("RESEND_API_KEY", DEFAULT_KEY)`.
