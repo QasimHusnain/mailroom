@@ -1499,3 +1499,23 @@ print(headers["Authorization"])
 **Actual result:** `Unknown command` for all three, exit code 0 each time.
 
 **Was I right?** The text yes, the exit code no. Our code gives an unknown command exit code 0. Exit code 2 is for a file or a flag value that cannot be used.
+
+## Lab step 15: `send-one`, prediction before the real run
+
+**Commands, in this order, now that the code is built:** the practice server is on, with no emails in it.
+
+1. `uv run mailroom send-one issues/issue-01.md --to delivered@resend.dev`
+2. `uv run mailroom send-one issues/broken_issue.md --to delivered@resend.dev`
+3. The first command again, with `RESEND_API_URL` set to `https://api.resend.com`
+
+**Questions:**
+
+1. What does each command print now, and what is its exit code?
+2. How many emails does the practice server hold after all three?
+3. What greeting is in the stored email or emails?
+
+**My prediction:**
+
+1. First command: delivered successfully, exit code 0. Second: exit code 1, as some values are missing, a `ValueError`. Third: no, there is no real API key. Exit code not answered.
+2. Not answered.
+3. Not answered.
