@@ -143,6 +143,7 @@ Status:
 | `os.environ.get(name, default)` | Reads a setting from the environment, outside the code, or gives the default if it is not set | lab 15 (learn) | confirmed (prediction.md, Lab step 15 `httpx` demo, line 4) |
 | `httpx.MockTransport` | Hands each request to your own function instead of a real server, so a test needs no server | lab 15 (learn) | used, not confirmed |
 | `httpx.URL(url).host` | Cuts a web address into its parts; `.host` is only the server's name. `http://localhost.example.com:4000` starts with `http://localhost`, but its host is `localhost.example.com`, so comparing the host refuses it and `.startswith` would not | lab 15 | used, not confirmed |
+| A guard runs before the request | `send_email` checks the server and the recipient first, so a refused send never reaches any server and the key is never used | lab 15 | confirmed (prediction.md, Lab step 15 `send-one` real run, corrected at Investigate) |
 
 Step 23 parked on branch parked/save-signups (not in the lab).
 

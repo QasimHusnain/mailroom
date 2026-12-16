@@ -1519,3 +1519,19 @@ print(headers["Authorization"])
 1. First command: delivered successfully, exit code 0. Second: exit code 1, as some values are missing, a `ValueError`. Third: no, there is no real API key. Exit code not answered.
 2. Not answered.
 3. Not answered.
+
+## Lab step 15: `send-one`, result of the real run
+
+**Actual result:**
+
+1. `200`, `963d1b19-251c-41fa-a2e5-23aa27fc1612`, `email.delivered`, one per line, exit code 0.
+2. `no first_name` and `link not https`, one per line, exit code 1.
+3. `Server is not localhost: https://api.resend.com`, exit code 2.
+
+The practice server held 1 email after all three, and its greeting is `Hi Dear Customer,`. A made-up gmail recipient was refused too, with exit code 2, and the server still held 1 email.
+
+**Was I right?** Partly.
+
+- First command: yes, delivered, exit code 0.
+- Second command: exit code 1 was right, but there is no `ValueError`, as I said at Investigate. The check gives back a list of problems and the command prints them.
+- Third command: refused, but not because of the key. As I said at Investigate, it was refused because the address is not localhost. That guard runs before any request, so the key was never used.
