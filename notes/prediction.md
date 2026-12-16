@@ -1652,3 +1652,19 @@ I chose the agent's recommended message: when the server answers a send with 401
 **Was I right?** Partly. I guessed 2 failures and there was 1. The second test passed before the code because Mailroom already sent one `POST` and stopped. It is there to catch a retry added later.
 
 **What the two tests are for, corrected by the agent:** neither checks a real key or sends a real email. Both use the pretend server, which always answers 401. The first checks the message and the exit code; the second counts the requests.
+
+## Quiz: which failures are worth retrying
+
+Asked after testing the failures on the practice server, with no project files changed: an empty subject got a 422, an unknown id got a 404, and port 4999, where nothing runs, gave `Practice server is not running...` with exit code 2.
+
+**Question 1:** The server answered 422 because the subject was missing. If Mailroom sent exactly the same request again, what would happen, and is it worth retrying? Why?
+
+**My answer:** Not worth it, because a retry brings the same error again: 422, with exit code 1.
+
+**Was I right?** Yes.
+
+**Question 2:** Nothing was running at port 4999, so no server answered at all. If Mailroom sent exactly the same request again a little later, what could happen, and is it worth retrying? Why?
+
+**My answer:** No, it is still not worth trying, as the server is not running and the exit code will be 2. If the real server is out of service for a moment, a retry may send 2 emails, so it is worth doing carefully.
+
+**Was I right?** Partly. An immediate retry does fail again with exit code 2. Corrected by the agent: when the connection is refused, nothing was sent, so a later retry cannot send twice, and it can work if the server is back. The risk of 2 emails belongs to a different failure: the server was reached, but its reply never came back.

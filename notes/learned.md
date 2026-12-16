@@ -147,6 +147,8 @@ Status:
 | Where the key comes from, and why | `run_main` asks the environment for `RESEND_API_KEY` first and uses `DEFAULT_KEY` (`re_practice`) only if it is not set. A real key stays out of the code because this repo is public and git history keeps it even after it is deleted; the fallback can be in the code because it is fake | lab 15 (quiz) | confirmed (prediction.md, Quiz: where the key comes from, and why) |
 | Python data to request body, and back | In `send_email`, `json=email` in `client.post(...)` turns the dictionary into JSON text, the request body; the key goes separately, in `headers`. `sent.json()` and `back.json()` turn each reply's JSON text back into a dictionary, and `SentEmail` / `StoredEmail` check it before any code uses it. A `GET` sends no body | lab 15 (asked) | used, not confirmed |
 | Each failure handled on purpose (14.7) | `send_email` looks at `.status_code` before it reads the reply: a 401, a 422 or a 404 raises `ValueError` with one sentence (exit code 1). `run_send_one` also catches `httpx.ConnectError`, when no server answers (exit code 2). Each request is made once | lab 16 | confirmed (prediction.md, Lab step 16 `send-one` real run: no connection guessed right; the 401, the 422 and the 404 are shown only by the tests) |
+| A 4xx is not worth retrying | The server got the request and refused it, so the same request gets the same answer: a missing subject gives 422 and exit code 1 every time, until the subject is fixed | lab 16 (quiz) | confirmed (prediction.md, Quiz: which failures are worth retrying, Question 1) |
+| Connection refused vs a lost reply | Refused: nothing was sent, so a later retry cannot send twice and may work if the server is back. Lost reply: the server was reached and may already have sent the email, so a retry can send 2 | lab 16 (quiz) | used, not confirmed (prediction.md, Quiz: which failures are worth retrying, Question 2, corrected by the agent) |
 
 Step 23 parked on branch parked/save-signups (not in the lab).
 
@@ -173,5 +175,6 @@ Likely concepts for the coming steps. Confirm each one when its step starts.
 | Reading a real traceback from bad data | A hand-typed `2026-02-30` now reaches `date.fromisoformat` through `subscribers --since-days`; Step 6 Modify was skipped, so this is still to try | later |
 | `isinstance()` | Checking a value's data type in an `assert` (not in the book up to 13.11) | later |
 | `mode="after"` in `@field_validator` | The check would get the value after Pydantic converts it; Step 22 Modify was skipped, so this is still to try | later |
+| A timeout (`httpx.TimeoutException`) | `run_send_one` catches `httpx.ConnectError` only, so a server that connects but never replies should give a traceback; seen by reading the code, not run yet | later |
 | Reading `.env` values | `send-one` reads the environment, not the `.env` file | later |
 | Real `send` without `--dry-run` | It returns "Sending is not built so use dry-run" for now; Step 9 Modify was skipped, so no change to the `send` code has been tried yet | sender |
