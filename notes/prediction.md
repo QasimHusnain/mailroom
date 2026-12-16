@@ -1576,3 +1576,7 @@ Asked after three sending tests, with no project files changed: the email to `de
 - `print(second.text)`: not connected to the server, exit code 2
 
 I gave no separate answer labelled run 3.
+
+## Lab step 16: run 3, prediction made clear before the run
+
+"Not connected to the server, exit code 2" was my guess for run 3, `send-one` with the server stopped. It was not for `print(second.text)`, so I gave no guess for the body of run 2. I said this after seeing runs 1 and 2, and before run 3.
