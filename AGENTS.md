@@ -16,24 +16,25 @@ Read this whole file before doing anything. These rules apply to every change.
 
 1. Reads the subscriber list.
 2. Checks a newsletter issue before sending.
-3. Sends the issue to each subscriber through a **practice mail server only**: Resend's test recipients (`delivered@resend.dev`, `bounced@resend.dev`, `complained@resend.dev`) or a local catcher such as Mailpit, plus the owner's own inbox only if it is listed in `ALLOWED_RECIPIENTS` (see section 3). Ask the user which one before building the sender.
+3. Sends the issue to each subscriber through a **practice mail server only**: the local one started with `npx emulate@0.12.3 start --service resend`, at `http://localhost:4000`. Sent emails can be read at `http://localhost:4000/inbox`. Built so far: `send-one <issue> --to <email>`, which sends one email.
 4. Has a `--dry-run` mode that prints what would be sent and sends nothing.
 
 It is a package in `src/mailroom/`, run with `uv run mailroom <command>`:
 
-- `subscribers.py`: the subscriber list and dates (`Subscriber`, the Pydantic model; `Row`, `Problem`, `RowResult`, `ListResult`; `check_columns`, `read_rows`, `read_subscribers`, `check_rows`, `read_list`, `count_subscribers`, `count_groups`, `count_by_group`, `count_joined`, `count_joined_since`, `next_send`).
+- `subscribers.py`: the subscriber list and dates (`Subscriber`, the Pydantic model; `Row`, `Problem`, `RowResult`, `ListResult`; `check_columns`, `read_rows`, `read_subscribers`, `check_rows`, `read_list`, `count_subscribers`, `count_groups`, `count_by_group`, `count_joined`, `count_joined_since`, `find_first_name`, `next_send`).
 - `issue.py`: an issue and reading an issue file (`Issue` with `subject`, `preview`, `body`, `links`, `personalize`; `read_issue`).
 - `checks.py`: checking an issue (`check_issue`, `check_subject`, `find_problems`).
 - `plan.py`: the send plan (`fill_issue`, `plan_entry`, `write_plan`): writes `outbox/plan.json`, which is never committed.
-- `commands.py`: the command line (`CommandResult`, the text and exit code of one command; `run_with_outbox`, `run_with_code`, `run_command`, `check_issue_file`, `import_report`, `check_exit_code`, `main`).
+- `sender.py`: sending one email to the practice server and reading it back (`Recipient`, `SentEmail`, `StoredEmail`, the Pydantic models; `SendResult`; `check_server`, `check_recipient`, `send_email`).
+- `commands.py`: the command line (`CommandResult`, the text and exit code of one command; `run_with_outbox`, `run_with_code`, `run_command`, `check_issue_file`, `import_report`, `run_send_one`, `run_main`, `check_exit_code`, `main`).
 
 ## 3. Hard rules (never break these)
 
 - **Never use a real person's email address in code, data or committed files.** Fake subscribers use `@example.com`, `@example.org` or `@example.net`.
-- **Recipient guard in code:** the sender must refuse, with an error and before sending anything, any address that is not an `@resend.dev` test address or listed in `ALLOWED_RECIPIENTS`.
-  - `ALLOWED_RECIPIENTS` lives in `.env` only (never committed). `.env.example` shows it with a fake `@example.com` value.
-  - It may hold only the email the Resend account was signed up with. While no domain is verified, Resend delivers only to that address, so nothing else belongs there.
-  - Agents never add or change this value. Only the user edits it.
+- **Sending works only against localhost.** The sender refuses any server whose host is not `localhost`, with an error and before any request is made.
+- **Recipient guard in code:** the sender refuses, with an error and before any request is made, any address that is not at `@example.com`, `@example.org`, `@example.net` or `@resend.dev`. There is no list of extra allowed addresses.
+- **The key and the address come from the environment:** `RESEND_API_KEY` and `RESEND_API_URL`, read only in `commands.py` (`run_main`). The defaults are `re_practice` and `http://localhost:4000`.
+- **Tests never need the practice server.** They use `httpx.MockTransport` with a pretend server.
 - **Use uv for everything:** `uv init`, `uv add`, `uv run`, `uv python`. Never use pip, venv or poetry directly.
 - **Python 3.13**, pinned with uv (`.python-version`).
 - **One module per job.** New code goes in the module whose job it is (see section 2). A new job gets its own module; never put two jobs in one module.

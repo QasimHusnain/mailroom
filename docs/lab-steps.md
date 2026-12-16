@@ -33,6 +33,7 @@ If a later step changed an earlier result on purpose (for example, step 12 rejec
 - Step 2: the lab's command is next-send. Mine is next_send.
 - Step 7: length counts graphemes (my decision; the lab's sample used len()).
 - Step 12: the lab allows @example.com. I also allow @example.org and @example.net.
+- Step 15 and G16: the lab allows recipients at @example.com or @resend.dev. I also allow @example.org and @example.net, as in step 12. send-one greets a subscriber by first name, and anyone else as Dear Customer.
 - Files: notes/prediction.md (lab: predictions.md); tests in test_mailroom.py at the root (lab: tests/).
 
 ## Steps (lesson. Must have. Done when. Adds)

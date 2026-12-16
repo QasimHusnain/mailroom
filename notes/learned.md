@@ -142,6 +142,7 @@ Status:
 | Bearer header | A line sent with the request that carries the key: `{"Authorization": "Bearer " + key}` | lab 15 (learn) | confirmed (prediction.md, Lab step 15 `httpx` demo, line 4) |
 | `os.environ.get(name, default)` | Reads a setting from the environment, outside the code, or gives the default if it is not set | lab 15 (learn) | confirmed (prediction.md, Lab step 15 `httpx` demo, line 4) |
 | `httpx.MockTransport` | Hands each request to your own function instead of a real server, so a test needs no server | lab 15 (learn) | used, not confirmed |
+| `httpx.URL(url).host` | Cuts a web address into its parts; `.host` is only the server's name. `http://localhost.example.com:4000` starts with `http://localhost`, but its host is `localhost.example.com`, so comparing the host refuses it and `.startswith` would not | lab 15 | used, not confirmed |
 
 Step 23 parked on branch parked/save-signups (not in the lab).
 
@@ -168,6 +169,6 @@ Likely concepts for the coming steps. Confirm each one when its step starts.
 | Reading a real traceback from bad data | A hand-typed `2026-02-30` now reaches `date.fromisoformat` through `subscribers --since-days`; Step 6 Modify was skipped, so this is still to try | later |
 | `isinstance()` | Checking a value's data type in an `assert` (not in the book up to 13.11) | later |
 | `mode="after"` in `@field_validator` | The check would get the value after Pydantic converts it; Step 22 Modify was skipped, so this is still to try | later |
-| Reading `.env` values | `ALLOWED_RECIPIENTS` and the API key live in `.env` | sender |
-| Sending through a practice mail server | Resend test addresses or Mailpit (you choose before building) | sender |
+| Reading `.env` values | `send-one` reads the environment, not the `.env` file | later |
+| Handling each failure on purpose (14.7) | A 422, a 404 or no connection still stops `send-one` with a traceback | lab 16 |
 | Real `send` without `--dry-run` | It returns "Sending is not built so use dry-run" for now; Step 9 Modify was skipped, so no change to the `send` code has been tried yet | sender |

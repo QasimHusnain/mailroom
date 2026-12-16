@@ -1,11 +1,15 @@
+import os
 import sys
 from dataclasses import dataclass
 from datetime import date
 
+import httpx
+
 from mailroom.checks import check_issue, find_problems
 from mailroom.issue import Issue, read_issue
-from mailroom.plan import PLAN_FILE, write_plan
-from mailroom.subscribers import PATH, ListResult, Problem, RowResult, count_groups, count_joined, next_send, read_list
+from mailroom.plan import PLAN_FILE, fill_issue, write_plan
+from mailroom.sender import DEFAULT_KEY, DEFAULT_URL, SendResult, check_recipient, check_server, send_email
+from mailroom.subscribers import PATH, ListResult, Problem, RowResult, count_groups, count_joined, find_first_name, next_send, read_list
 
 MAX_SINCE_DAYS: int = 365
 OUTBOX: str = "outbox"
@@ -82,6 +86,15 @@ def read_since_days(args: list[str]) -> int | None:
     if days > MAX_SINCE_DAYS:
         raise ValueError("--since-days: must be " + str(MAX_SINCE_DAYS) + " or less: " + str(days))
     return days
+
+
+def read_to(args: list[str]) -> str:
+    if not "--to" in args:
+        raise ValueError("--to: email is missing")
+    position: int = args.index("--to") + 1
+    if position >= len(args) or args[position].strip() == "":
+        raise ValueError("--to: email is missing")
+    return args[position]
 
 
 def check_issue_file(path: str) -> CommandResult:
@@ -195,8 +208,53 @@ def run_command(args: list[str]) -> str:
     return run_with_code(args, PATH).text
 
 
+# Sends one email and reads it back. Nothing is sent until every check has passed.
+def run_send_one(args: list[str], list_path: str, url: str, key: str, client: httpx.Client) -> CommandResult:
+    if len(args) < 3 or args[2].startswith("--"):
+        return CommandResult(text="Missing file name", exit_code=2)
+    try:
+        to: str = read_to(args)
+        check_server(url)
+        to = check_recipient(to).email
+        run_date: date = read_run_date(args)
+    except ValueError as error:
+        return CommandResult(text=str(error), exit_code=2)
+    issue_result: CommandResult = check_issue_file(args[2])
+    if issue_result.exit_code != 0:
+        return issue_result
+    try:
+        result: ListResult = read_list(list_path, run_date)
+    except FileNotFoundError:
+        return CommandResult(text="File is missing: " + list_path, exit_code=2)
+    except PermissionError:
+        return CommandResult(text=CANNOT_OPEN + list_path, exit_code=2)
+    except IsADirectoryError:
+        return CommandResult(text=CANNOT_OPEN + list_path, exit_code=2)
+    except UnicodeDecodeError:
+        return CommandResult(text=NOT_UTF_8 + list_path, exit_code=2)
+    except ValueError as error:
+        return CommandResult(text=str(error), exit_code=2)
+    if result.problems != []:
+        lines: list[str] = []
+        for problem in result.problems:
+            lines.append(problem_text(problem))
+        return CommandResult(text=problems_report(lines), exit_code=1)
+    filled: Issue = fill_issue(read_issue(args[2]), find_first_name(result.subscribers, to))
+    sent: SendResult = send_email(filled, to, url, key, client)
+    return CommandResult(text=str(sent.status_code) + "\n" + sent.email_id + "\n" + sent.last_event, exit_code=0)
+
+
+def run_main(args: list[str]) -> CommandResult:
+    if len(args) > 1 and args[1] == "send-one":
+        url: str = os.environ.get("RESEND_API_URL", DEFAULT_URL)
+        key: str = os.environ.get("RESEND_API_KEY", DEFAULT_KEY)
+        # trust_env=False: never pass the request through a proxy named in the environment.
+        return run_send_one(args, PATH, url, key, httpx.Client(trust_env=False))
+    return run_with_outbox(args, PATH, OUTBOX)
+
+
 def main() -> None:
-    result: CommandResult = run_with_outbox(sys.argv, PATH, OUTBOX)
+    result: CommandResult = run_main(sys.argv)
     if result.text != "":
         print(result.text)
     sys.exit(result.exit_code)

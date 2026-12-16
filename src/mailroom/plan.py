@@ -10,15 +10,15 @@ COMPANY_ADDRESS: str = "12 Heating Lane, Bradford"
 UNSUBSCRIBE_URL: str = "https://safeplumbingandheating.example/unsubscribe"
 
 
-def fill_issue(issue: Issue, subscriber: Subscriber) -> Issue:
-    text: str = issue.personalize(subscriber.first_name)
+def fill_issue(issue: Issue, first_name: str) -> Issue:
+    text: str = issue.personalize(first_name)
     text = text.replace("{{company_address}}", COMPANY_ADDRESS)
     text = text.replace("{{unsubscribe_url}}", UNSUBSCRIBE_URL)
     return Issue(text)
 
 
 def plan_entry(issue: Issue, subscriber: Subscriber) -> dict[str, str]:
-    filled: Issue = fill_issue(issue, subscriber)
+    filled: Issue = fill_issue(issue, subscriber.first_name)
     if filled.subject is None:
         raise ValueError("Subject line is missing")
     return {"to": subscriber.email, "subject": filled.subject, "text": filled.body}

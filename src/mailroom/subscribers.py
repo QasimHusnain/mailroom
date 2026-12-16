@@ -7,6 +7,7 @@ from pydantic import BaseModel, EmailStr, Field, ValidationError, field_validato
 
 PATH: str = "data/subscribers.csv"
 COLUMNS: list[str] = ["first_name", "last_name", "email", "group", "joined_on", "consent"]
+NO_NAME: str = "Dear Customer"
 
 
 class Subscriber(BaseModel, frozen=True):
@@ -132,6 +133,13 @@ def read_list(path: str, run_date: date) -> ListResult:
         for problem in row.problems:
             problems.append(problem)
     return ListResult(rows=rows, subscribers=subscribers, problems=problems)
+
+
+def find_first_name(subscribers: list[Subscriber], email: str) -> str:
+    for subscriber in subscribers:
+        if subscriber.email == email:
+            return subscriber.first_name
+    return NO_NAME
 
 
 def count_subscribers(path: str) -> int:
