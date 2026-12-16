@@ -1209,3 +1209,66 @@ def test_send_one_issue_that_fails_the_check_sends_nothing() -> None:
 def test_send_one_list_with_a_bad_row_sends_nothing(tmp_path: Path) -> None:
     bad_list: str = write_list_without_toms_email(tmp_path)
     assert run_send_one(send_one_args("issues/issue-01.md", "delivered@resend.dev"), bad_list, LOCAL_URL, "re_practice", httpx.Client(transport=httpx.MockTransport(no_request_allowed))) == CommandResult(text=BLANK_EMAIL, exit_code=1)
+
+
+# When a send fails (rule from the user, 2026-12-16, lab step 16):
+# Rule: when the server answers 422, send-one prints the server's own message, exit code 1.
+# Rule: when the server answers 404, send-one says the email id is unknown, exit code 1.
+# Rule: when there is no connection, send-one says the practice server is not running and how to
+# start it, exit code 2.
+# Rule: a failed request is sent once. Nothing is retried.
+NOT_RUNNING: str = "Practice server is not running. Start it with: npx emulate@0.12.3 start --service resend"
+
+
+# A pretend server that fails. It writes down the method of every request it gets.
+class FailingServer:
+    def __init__(self) -> None:
+        self.requests: list[str] = []
+
+    def missing_subject(self, request: httpx.Request) -> httpx.Response:
+        self.requests.append(request.method)
+        return httpx.Response(422, json={"statusCode": 422, "name": "validation_error", "message": "Missing required field: subject"})
+
+    # Accepts the email, then does not know its id.
+    def unknown_id(self, request: httpx.Request) -> httpx.Response:
+        self.requests.append(request.method)
+        if request.method == "POST":
+            return httpx.Response(200, json={"id": "does-not-exist"})
+        return httpx.Response(404, json={"statusCode": 404, "name": "not_found", "message": "Email not found"})
+
+    def not_running(self, request: httpx.Request) -> httpx.Response:
+        self.requests.append(request.method)
+        raise httpx.ConnectError("No connection could be made")
+
+
+def test_send_one_422_shows_the_servers_message() -> None:
+    server: FailingServer = FailingServer()
+    assert run_send_one(send_one_args("issues/issue-01.md", "delivered@resend.dev"), PATH, LOCAL_URL, "re_practice", httpx.Client(transport=httpx.MockTransport(server.missing_subject))) == CommandResult(text="Server refused the email: Missing required field: subject", exit_code=1)
+
+
+def test_send_one_422_is_sent_once() -> None:
+    server: FailingServer = FailingServer()
+    run_send_one(send_one_args("issues/issue-01.md", "delivered@resend.dev"), PATH, LOCAL_URL, "re_practice", httpx.Client(transport=httpx.MockTransport(server.missing_subject)))
+    assert server.requests == ["POST"]
+
+
+def test_send_one_404_says_the_id_is_unknown() -> None:
+    server: FailingServer = FailingServer()
+    assert run_send_one(send_one_args("issues/issue-01.md", "delivered@resend.dev"), PATH, LOCAL_URL, "re_practice", httpx.Client(transport=httpx.MockTransport(server.unknown_id))) == CommandResult(text="Unknown email id: does-not-exist", exit_code=1)
+
+
+def test_send_one_404_is_asked_once() -> None:
+    server: FailingServer = FailingServer()
+    run_send_one(send_one_args("issues/issue-01.md", "delivered@resend.dev"), PATH, LOCAL_URL, "re_practice", httpx.Client(transport=httpx.MockTransport(server.unknown_id)))
+    assert server.requests == ["POST", "GET"]
+
+
+def test_send_one_no_connection_says_how_to_start_the_server() -> None:
+    server: FailingServer = FailingServer()
+    assert run_send_one(send_one_args("issues/issue-01.md", "delivered@resend.dev"), PATH, LOCAL_URL, "re_practice", httpx.Client(transport=httpx.MockTransport(server.not_running))) == CommandResult(text=NOT_RUNNING, exit_code=2)
+
+
+def test_send_one_no_connection_is_tried_once() -> None:
+    server: FailingServer = FailingServer()
+    run_send_one(send_one_args("issues/issue-01.md", "delivered@resend.dev"), PATH, LOCAL_URL, "re_practice", httpx.Client(transport=httpx.MockTransport(server.not_running)))
+    assert server.requests == ["POST"]
