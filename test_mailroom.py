@@ -2,13 +2,14 @@ import json
 from datetime import date
 from pathlib import Path
 
+import httpx
 import pytest
 from pydantic import ValidationError
 
 from mailroom.subscribers import Subscriber, count_subscribers, count_by_group, count_joined_since, next_send, read_list, read_subscribers
 from mailroom.checks import check_issue, check_subject, find_problems
 from mailroom.issue import Issue
-from mailroom.commands import CommandResult, run_command, run_with_code, run_with_outbox, check_exit_code
+from mailroom.commands import CommandResult, run_command, run_with_code, run_with_outbox, check_exit_code, run_send_one
 
 PATH: str = "data/subscribers.csv"
 
@@ -1102,3 +1103,109 @@ def test_send_issue_that_fails_the_check_writes_no_plan(tmp_path: Path) -> None:
     run_with_outbox(["mailroom.py", "send", "issues/broken_issue.md", "--dry-run", "--run-date", "2026-12-07"], PATH, outbox)
     with pytest.raises(FileNotFoundError):
         Path(outbox + "/plan.json").read_text(encoding="utf-8")
+
+
+# Sending one email (rule from the user, 2026-12-16, lab step 15):
+# "send-one FILE --to EMAIL" sends one email to the practice server, then reads it back. It prints
+# the status code, the id and the email's own status, one per line.
+# Rule: the server must be localhost, and the recipient must be at @example.com, @example.org,
+# @example.net or @resend.dev. Anything else is refused with one sentence and exit code 2,
+# before any request is made.
+# Rule: the greeting uses the subscriber's first name. An address that is not on the subscriber
+# list gets "Dear Customer" in its place.
+# Rule: an issue that fails the check, or a list with a bad row, sends nothing.
+# These tests never need the practice server: each pretend server below answers instead.
+LOCAL_URL: str = "http://localhost:4000"
+SENT: CommandResult = CommandResult(text="200\nabc\nemail.delivered", exit_code=0)
+
+
+def pretend_server(request: httpx.Request) -> httpx.Response:
+    if request.method == "POST":
+        return httpx.Response(200, json={"id": "abc"})
+    return httpx.Response(200, json={"id": "abc", "last_event": "email.delivered"})
+
+
+# Stops the test if any request is made.
+def no_request_allowed(request: httpx.Request) -> httpx.Response:
+    raise AssertionError("a request was made: " + request.method + " " + str(request.url))
+
+
+# Gives back the greeting of the email it was sent as the id, so a test can read it in the output.
+def greeting_server(request: httpx.Request) -> httpx.Response:
+    if request.method == "POST":
+        email: dict[str, str] = json.loads(request.content)
+        return httpx.Response(200, json={"id": email["text"].strip().split("\n")[0]})
+    return pretend_server(request)
+
+
+# Gives back the key and the sender it was sent as the id.
+def key_and_sender_server(request: httpx.Request) -> httpx.Response:
+    if request.method == "POST":
+        email: dict[str, str] = json.loads(request.content)
+        return httpx.Response(200, json={"id": request.headers["Authorization"] + " " + email["from"]})
+    return pretend_server(request)
+
+
+def send_one_args(issue_path: str, to: str) -> list[str]:
+    return ["mailroom.py", "send-one", issue_path, "--to", to, "--run-date", "2026-12-07"]
+
+
+def test_send_one_prints_status_code_id_and_email_status() -> None:
+    assert run_send_one(send_one_args("issues/issue-01.md", "delivered@resend.dev"), PATH, LOCAL_URL, "re_practice", httpx.Client(transport=httpx.MockTransport(pretend_server))) == SENT
+
+
+def test_send_one_accepts_example_com() -> None:
+    assert run_send_one(send_one_args("issues/issue-01.md", "ayesha.khan@example.com"), PATH, LOCAL_URL, "re_practice", httpx.Client(transport=httpx.MockTransport(pretend_server))) == SENT
+
+
+def test_send_one_accepts_example_org() -> None:
+    assert run_send_one(send_one_args("issues/issue-01.md", "ayesha.khan@example.org"), PATH, LOCAL_URL, "re_practice", httpx.Client(transport=httpx.MockTransport(pretend_server))) == SENT
+
+
+def test_send_one_accepts_example_net() -> None:
+    assert run_send_one(send_one_args("issues/issue-01.md", "ayesha.khan@example.net"), PATH, LOCAL_URL, "re_practice", httpx.Client(transport=httpx.MockTransport(pretend_server))) == SENT
+
+
+def test_send_one_refuses_the_real_resend_server() -> None:
+    assert run_send_one(send_one_args("issues/issue-01.md", "delivered@resend.dev"), PATH, "https://api.resend.com", "re_practice", httpx.Client(transport=httpx.MockTransport(no_request_allowed))) == CommandResult(text="Server is not localhost: https://api.resend.com", exit_code=2)
+
+
+def test_send_one_refuses_a_server_that_only_starts_with_localhost() -> None:
+    assert run_send_one(send_one_args("issues/issue-01.md", "delivered@resend.dev"), PATH, "http://localhost.example.com:4000", "re_practice", httpx.Client(transport=httpx.MockTransport(no_request_allowed))) == CommandResult(text="Server is not localhost: http://localhost.example.com:4000", exit_code=2)
+
+
+def test_send_one_refuses_127_0_0_1() -> None:
+    assert run_send_one(send_one_args("issues/issue-01.md", "delivered@resend.dev"), PATH, "http://127.0.0.1:4000", "re_practice", httpx.Client(transport=httpx.MockTransport(no_request_allowed))) == CommandResult(text="Server is not localhost: http://127.0.0.1:4000", exit_code=2)
+
+
+def test_send_one_refuses_a_recipient_that_only_ends_like_ours() -> None:
+    assert run_send_one(send_one_args("issues/issue-01.md", "someone@notexample.com"), PATH, LOCAL_URL, "re_practice", httpx.Client(transport=httpx.MockTransport(no_request_allowed))) == CommandResult(text="Recipient is not allowed: someone@notexample.com", exit_code=2)
+
+
+def test_send_one_without_to_says_email_is_missing() -> None:
+    assert run_send_one(["mailroom.py", "send-one", "issues/issue-01.md"], PATH, LOCAL_URL, "re_practice", httpx.Client(transport=httpx.MockTransport(no_request_allowed))) == CommandResult(text="--to: email is missing", exit_code=2)
+
+
+def test_send_one_with_nothing_after_to_says_email_is_missing() -> None:
+    assert run_send_one(["mailroom.py", "send-one", "issues/issue-01.md", "--to"], PATH, LOCAL_URL, "re_practice", httpx.Client(transport=httpx.MockTransport(no_request_allowed))) == CommandResult(text="--to: email is missing", exit_code=2)
+
+
+def test_send_one_greets_a_subscriber_by_first_name() -> None:
+    assert "\nHi Ayesha,\n" in run_send_one(send_one_args("issues/issue-01.md", "ayesha.khan@example.com"), PATH, LOCAL_URL, "re_practice", httpx.Client(transport=httpx.MockTransport(greeting_server))).text
+
+
+def test_send_one_greets_an_address_not_on_the_list_as_dear_customer() -> None:
+    assert "\nHi Dear Customer,\n" in run_send_one(send_one_args("issues/issue-01.md", "delivered@resend.dev"), PATH, LOCAL_URL, "re_practice", httpx.Client(transport=httpx.MockTransport(greeting_server))).text
+
+
+def test_send_one_sends_the_key_as_bearer_and_comes_from_onboarding() -> None:
+    assert "\nBearer re_practice onboarding@resend.dev\n" in run_send_one(send_one_args("issues/issue-01.md", "delivered@resend.dev"), PATH, LOCAL_URL, "re_practice", httpx.Client(transport=httpx.MockTransport(key_and_sender_server))).text
+
+
+def test_send_one_issue_that_fails_the_check_sends_nothing() -> None:
+    assert run_send_one(send_one_args("issues/broken_issue.md", "delivered@resend.dev"), PATH, LOCAL_URL, "re_practice", httpx.Client(transport=httpx.MockTransport(no_request_allowed))) == CommandResult(text="no first_name\nlink not https", exit_code=1)
+
+
+def test_send_one_list_with_a_bad_row_sends_nothing(tmp_path: Path) -> None:
+    bad_list: str = write_list_without_toms_email(tmp_path)
+    assert run_send_one(send_one_args("issues/issue-01.md", "delivered@resend.dev"), bad_list, LOCAL_URL, "re_practice", httpx.Client(transport=httpx.MockTransport(no_request_allowed))) == CommandResult(text=BLANK_EMAIL, exit_code=1)

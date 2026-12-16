@@ -1493,3 +1493,9 @@ print(headers["Authorization"])
 1. `Unknown command` for all three, as nothing is built. Exit code 2.
 2. Not answered.
 3. Not answered.
+
+## Lab step 15: `send-one`, result before the code
+
+**Actual result:** `Unknown command` for all three, exit code 0 each time.
+
+**Was I right?** The text yes, the exit code no. Our code gives an unknown command exit code 0. Exit code 2 is for a file or a flag value that cannot be used.
