@@ -1602,3 +1602,20 @@ I skipped Modify. I asked the agent for questions and a recommended answer to ea
 3. No connection: print `Practice server is not running. Start it with: npx emulate@0.12.3 start --service resend`. Exit code 2.
 4. Exit codes: 1 when the server was reached and reported a problem, 2 when the server could not be used at all.
 5. A failed request is sent once. Nothing is retried.
+
+## Lab step 16: `send-one`, prediction before the real run
+
+**Command, run twice now that the code is built:** `uv run mailroom send-one issues/issue-01.md --to delivered@resend.dev`
+
+1. With the practice server off.
+2. After the server is started again.
+
+**Questions:**
+
+1. What does each run print, and what is its exit code?
+2. After both runs, how many emails does the practice server hold?
+
+**My prediction:**
+
+1. Server off: `Practice server is not running. Start it with: npx emulate@0.12.3 start --service resend`, exit code 2. Server on: the command runs successfully, exit code 0.
+2. It holds one email.
