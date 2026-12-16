@@ -1467,3 +1467,9 @@ print(headers["Authorization"])
 1. `200`, `abc`, `200`, `Bearer re_practice`
 2. Not answered.
 3. Not answered.
+
+## Lab step 15: `httpx` demo, result
+
+**Actual result:** `200`, `abc`, `404`, `Bearer re_practice`, and the program finished with exit code 0. The practice server was off during the first run, so the demo was run again with it on: the same output, and the server held 0 emails before and 0 after.
+
+**Was I right?** Lines 1, 2 and 4 yes, line 3 no. I asked the agent to explain each `print`, so the agent explained the difference: `back` came from `client.get(...)`, so `request.method` was `"GET"`, the `if` was false, and `pretend_server` returned its last line, the 404. Questions 2 and 3 I did not answer.
