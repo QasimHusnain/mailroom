@@ -1473,3 +1473,23 @@ print(headers["Authorization"])
 **Actual result:** `200`, `abc`, `404`, `Bearer re_practice`, and the program finished with exit code 0. The practice server was off during the first run, so the demo was run again with it on: the same output, and the server held 0 emails before and 0 after.
 
 **Was I right?** Lines 1, 2 and 4 yes, line 3 no. I asked the agent to explain each `print`, so the agent explained the difference: `back` came from `client.get(...)`, so `request.method` was `"GET"`, the `if` was false, and `pretend_server` returned its last line, the 404. Questions 2 and 3 I did not answer.
+
+## Lab step 15: `send-one`, prediction before the tests
+
+**Commands, in this order:**
+
+1. `uv run mailroom send-one issues/issue-01.md --to delivered@resend.dev`
+2. `uv run mailroom send-one issues/broken_issue.md --to delivered@resend.dev`
+3. `uv run mailroom send-one issues/issue-01.md --to delivered@resend.dev`, with `RESEND_API_URL` set to `https://api.resend.com`
+
+**Questions:**
+
+1. What does each command print, and what is its exit code?
+2. After all three, how many emails does the practice server hold?
+3. What is the first line of text in the stored email or emails?
+
+**My prediction:** this is for the program as it is now, before `send-one` is built.
+
+1. `Unknown command` for all three, as nothing is built. Exit code 2.
+2. Not answered.
+3. Not answered.
