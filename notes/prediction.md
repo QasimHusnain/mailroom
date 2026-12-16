@@ -1553,3 +1553,26 @@ Asked after three sending tests, with no project files changed: the email to `de
 **Was I right?** Yes. The agent added two things: this repo is public and git history keeps a key even after it is deleted, and the fallback is safe in the code only because `re_practice` is a fake key.
 
 **Then I asked** which line looks in the environment first. It is in `run_main`, in `commands.py`: `key: str = os.environ.get("RESEND_API_KEY", DEFAULT_KEY)`.
+
+## Lab step 16: what the server sends on a failure, prediction
+
+**Runs, in this order:**
+
+1. `POST /emails` to the practice server, with no `subject`. Prints `first.status_code`, then `first.text`.
+2. `GET /emails/does-not-exist`. Prints `second.status_code`, then `second.text`.
+3. After I stop the server: `uv run mailroom send-one issues/issue-01.md --to delivered@resend.dev`
+
+**Questions:**
+
+1. Run 1: what status code comes back, and what does the body say?
+2. Run 2: what status code comes back, and what does the body say?
+3. Run 3: what gets printed, and what is the exit code?
+
+**My prediction,** written next to each `print`:
+
+- `print(first.status_code)`: 200
+- `print(first.text)`: `Hello`, exit code 0
+- `print(second.status_code)`: 404, exit code 1
+- `print(second.text)`: not connected to the server, exit code 2
+
+I gave no separate answer labelled run 3.
