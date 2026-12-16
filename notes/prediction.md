@@ -1592,3 +1592,13 @@ I gave no separate answer labelled run 3.
 Runs 1 and 2 were one script, which finished with exit code 0.
 
 **Was I right?** Partly. At Investigate I said: 404 matched, 422 and exit code 1 differed. I had guessed 200 for the missing subject, and exit code 2 for the stopped server.
+
+## Lab step 16: my rule, decided before the tests
+
+I skipped Modify. I asked the agent for questions and a recommended answer to each, and chose the recommended answer for all five:
+
+1. The server answers 422: print `Server refused the email: ` and the server's own message. Exit code 1.
+2. The server answers 404: print `Unknown email id: ` and the id. Exit code 1.
+3. No connection: print `Practice server is not running. Start it with: npx emulate@0.12.3 start --service resend`. Exit code 2.
+4. Exit codes: 1 when the server was reached and reported a problem, 2 when the server could not be used at all.
+5. A failed request is sent once. Nothing is retried.
