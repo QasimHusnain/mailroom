@@ -1644,3 +1644,11 @@ I chose the agent's recommended message: when the server answers a send with 401
 **Question:** How many pass, how many fail, and which ones?
 
 **My prediction:** 164 pass and 2 fail, because the tests are written but there is no code for them to test yet. I also asked what the two tests are for: I think the first checks the key and the second sends the email.
+
+## Lab step 16: the 401 tests, result
+
+**Actual result:** before the code, 1 failed and 165 passed. `test_send_one_401_says_to_check_the_key` failed, because the text was Pydantic's `1 validation error for SentEmail...`. `test_send_one_401_is_sent_once` passed. After the code, 166 passed.
+
+**Was I right?** Partly. I guessed 2 failures and there was 1. The second test passed before the code because Mailroom already sent one `POST` and stopped. It is there to catch a retry added later.
+
+**What the two tests are for, corrected by the agent:** neither checks a real key or sends a real email. Both use the pretend server, which always answers 401. The first checks the message and the exit code; the second counts the requests.
