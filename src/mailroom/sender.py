@@ -54,7 +54,7 @@ def check_recipient(email: str) -> Recipient:
 
 
 # issue is already filled in for this recipient. Both guards run before any request is made.
-# A 422 or a 404 raises ValueError. Each request is made once, never again after a failure.
+# A 401, a 422 or a 404 raises ValueError. Each request is made once, never again after a failure.
 def send_email(issue: Issue, to: str, url: str, key: str, client: httpx.Client) -> SendResult:
     check_server(url)
     recipient: Recipient = check_recipient(to)
@@ -63,6 +63,8 @@ def send_email(issue: Issue, to: str, url: str, key: str, client: httpx.Client) 
     headers: dict[str, str] = {"Authorization": "Bearer " + key}
     email: dict[str, str] = {"from": FROM_EMAIL, "to": recipient.email, "subject": issue.subject, "text": issue.body}
     sent: httpx.Response = client.post(url + "/emails", headers=headers, json=email)
+    if sent.status_code == 401:
+        raise ValueError("Server refused the key: " + ErrorReply.model_validate(sent.json()).message + ". Check RESEND_API_KEY")
     if sent.status_code == 422:
         raise ValueError("Server refused the email: " + ErrorReply.model_validate(sent.json()).message)
     email_id: str = SentEmail.model_validate(sent.json()).id

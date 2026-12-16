@@ -34,7 +34,7 @@ It is a package in `src/mailroom/`, run with `uv run mailroom <command>`:
 - **Sending works only against localhost.** The sender refuses any server whose host is not `localhost`, with an error and before any request is made.
 - **Recipient guard in code:** the sender refuses, with an error and before any request is made, any address that is not at `@example.com`, `@example.org`, `@example.net` or `@resend.dev`. There is no list of extra allowed addresses.
 - **The key and the address come from the environment:** `RESEND_API_KEY` and `RESEND_API_URL`, read only in `commands.py` (`run_main`). The defaults are `re_practice` and `http://localhost:4000`.
-- **Handle each status on purpose; never retry a 4xx.** A 422 shows the server's own message and a 404 says the email id is unknown, both with exit code 1. No connection says the practice server is not running and how to start it, with exit code 2.
+- **Handle each status on purpose; never retry a 4xx.** A 401 to a send says the server refused the key, shows the server's own message and says to check `RESEND_API_KEY`; a 422 shows the server's own message; a 404 says the email id is unknown; all with exit code 1. No connection says the practice server is not running and how to start it, with exit code 2.
 - **Tests never need the practice server.** They use `httpx.MockTransport` with a pretend server.
 - **Use uv for everything:** `uv init`, `uv add`, `uv run`, `uv python`. Never use pip, venv or poetry directly.
 - **Python 3.13**, pinned with uv (`.python-version`).
