@@ -1630,3 +1630,9 @@ I skipped Modify. I asked the agent for questions and a recommended answer to ea
 The practice server held 0 emails before the second run and 1 after it.
 
 **Was I right?** Yes, on all of it: the message and both exit codes, and one email.
+
+## Lab step 16: a 401, my rule, decided before the tests
+
+I asked what Mailroom would do with a 401 from the real service. It never gets one, because `send_email` refuses any server that is not `localhost` before a request is made. If a 401 did arrive, it would print Pydantic's own error text, because nothing handles a 401 yet. Resend's documentation lists `API key is invalid` as a 401 when sending.
+
+I chose the agent's recommended message: when the server answers a send with 401, print `Server refused the key: `, the server's own message, then `. Check RESEND_API_KEY`. Exit code 1 and sent once, from my earlier rules.
